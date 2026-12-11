@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRFPS — מפת כלי המדף וכלי צד שלישי</title>
+<meta name="description" content="מיפוי דו-כיווני בין השכבות, הרכיבים, המנועים והסוכנים של מודל MRFPS לבין כלי המדף וכלי צד שלישי שמממשים אותם.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="תפריט" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <a class="brand" href="#/">MRFPS <span>מפת כלי המדף</span></a>
+  <form class="search" id="searchForm" role="search">
+    <input id="q" type="search" placeholder="חיפוש כלי, רכיב, מנוע או שאלה חופשית…" aria-label="חיפוש" autocomplete="off">
+    <div class="mode" role="radiogroup" aria-label="סוג חיפוש">
+      <label><input type="radio" name="mode" value="text" checked> טקסט</label>
+      <label><input type="radio" name="mode" value="sem"> סמנטי</label>
+    </div>
+    <button type="submit">חיפוש</button>
+  </form>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="ניווט"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script src="data.js"></script>
+<script src="embeddings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

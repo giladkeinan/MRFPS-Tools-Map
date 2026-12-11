@@ -1,0 +1,955 @@
+[
+ {
+  "id": "azure-openai",
+  "url": "https://azure.microsoft.com/en-us/products/ai-services/openai-service",
+  "final": "https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/",
+  "status": 200,
+  "title": "Azure OpenAI in Foundry Models | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "claude",
+  "url": "https://www.anthropic.com/claude",
+  "final": "https://claude.com/product/overview",
+  "status": 200,
+  "title": "Claude | The AI assistant for work",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "langgraph",
+  "url": "https://www.langchain.com/langgraph",
+  "final": "https://www.langchain.com/langgraph",
+  "status": 200,
+  "title": "LangGraph: Agent Orchestration Framework for Reliable AI Agents",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "semantic-kernel",
+  "url": "https://learn.microsoft.com/en-us/semantic-kernel/overview/",
+  "final": "https://learn.microsoft.com/en-us/semantic-kernel/overview/",
+  "status": 200,
+  "title": "Introduction to Semantic Kernel | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "agent-framework",
+  "url": "https://learn.microsoft.com/en-us/agent-framework/overview",
+  "final": "https://learn.microsoft.com/en-us/agent-framework/overview/",
+  "status": 200,
+  "title": "Microsoft Agent Framework Overview | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "autogen",
+  "url": "https://microsoft.github.io/autogen/stable/",
+  "final": "https://microsoft.github.io/autogen/stable/",
+  "status": 200,
+  "title": "AutoGen &#8212; AutoGen",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "crewai",
+  "url": "https://www.crewai.com/",
+  "final": "https://crewai.com/",
+  "status": 200,
+  "title": "CrewAI",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "langchain",
+  "url": "https://www.langchain.com/",
+  "final": "https://www.langchain.com/",
+  "status": 200,
+  "title": "LangChain: The open agent platform to own your intelligence",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "llamaindex",
+  "url": "https://www.llamaindex.ai/",
+  "final": "https://www.llamaindex.ai/",
+  "status": 200,
+  "title": "LlamaIndex – Turn documents into AI-ready context",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "copilot-studio",
+  "url": "https://www.microsoft.com/en-us/copilot/products/copilot-studio",
+  "final": "https://www.microsoft.com/en-us/copilot/products/copilot-studio",
+  "status": 200,
+  "title": "Microsoft Copilot Studio | Create AI Agents",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "vllm",
+  "url": "https://docs.vllm.ai/",
+  "final": "https://docs.vllm.ai/en/latest/",
+  "status": 200,
+  "title": "vLLM",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "dictalm",
+  "url": "https://huggingface.co/dicta-il/dictalm2.0",
+  "final": "https://huggingface.co/dicta-il/dictalm2.0",
+  "status": 200,
+  "title": "dicta-il/dictalm2.0 · Hugging Face",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "azure-ai-search",
+  "url": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",
+  "final": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",
+  "status": 200,
+  "title": "Introduction to Foundry IQ (Azure AI Search) - Foundry IQ (Azure AI Search) | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "elasticsearch",
+  "url": "https://www.elastic.co/elasticsearch",
+  "final": "https://www.elastic.co/elasticsearch",
+  "status": 200,
+  "title": "Elasticsearch: The Official Distributed Search &amp; Analytics Engine | Elastic",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "kibana",
+  "url": "https://www.elastic.co/kibana",
+  "final": "https://www.elastic.co/kibana",
+  "status": 200,
+  "title": "Kibana: Visualize, explore, and manage data in Elasticsearch | Elastic",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "opensearch",
+  "url": "https://opensearch.org/",
+  "final": "https://opensearch.org/",
+  "status": 200,
+  "title": "Home - OpenSearch",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "neo4j",
+  "url": "https://neo4j.com/",
+  "final": "https://neo4j.com/",
+  "status": 200,
+  "title": "Neo4j Graph Intelligence Platform",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "neo4j-graphrag",
+  "url": "https://neo4j.com/docs/neo4j-graphrag-python/current/",
+  "final": "https://neo4j.com/docs/neo4j-graphrag-python/current/",
+  "status": 200,
+  "title": "GraphRAG for Python &#8212; neo4j-graphrag-python documentation",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "neo4j-gds",
+  "url": "https://neo4j.com/docs/graph-data-science/current/",
+  "final": "https://neo4j.com/docs/graph-data-science/current/",
+  "status": 200,
+  "title": "The Neo4j Graph Data Science Library Manual v2026.11 - Neo4j Graph Data Science",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "neo4j-bloom",
+  "url": "https://neo4j.com/docs/bloom-user-guide/current/",
+  "final": "https://neo4j.com/docs/bloom-user-guide/current/",
+  "status": 200,
+  "title": "Neo4j Bloom 2.39 - Neo4j Bloom",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "linkurious",
+  "url": "https://linkurious.com/",
+  "final": "https://linkurious.com/",
+  "status": 200,
+  "title": "Linkurious: Graph-Powered Decision Intelligence Solutions",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "graphiti",
+  "url": "https://github.com/getzep/graphiti",
+  "final": "https://github.com/getzep/graphiti",
+  "status": 200,
+  "title": "GitHub - getzep/graphiti: Build Real-Time Knowledge Graphs for AI Agents · GitHub",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "amazon-neptune",
+  "url": "https://aws.amazon.com/neptune/",
+  "final": "https://aws.amazon.com/neptune/",
+  "status": 200,
+  "title": "Managed Graph Database – Amazon Neptune – AWS",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "bedrock-kb",
+  "url": "https://aws.amazon.com/bedrock/knowledge-bases/",
+  "final": "https://aws.amazon.com/bedrock/knowledge-bases/",
+  "status": 200,
+  "title": "Foundation Models for RAG - Amazon Bedrock Knowledge Bases - AWS",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "ms-graphrag",
+  "url": "https://microsoft.github.io/graphrag/",
+  "final": "https://microsoft.github.io/graphrag/",
+  "status": 200,
+  "title": "Welcome - GraphRAG",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "memgraph",
+  "url": "https://memgraph.com/",
+  "final": "https://memgraph.com/",
+  "status": 200,
+  "title": "Memgraph | The In-Memory Graph Engine for AI Context",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "falkordb",
+  "url": "https://www.falkordb.com/",
+  "final": "https://www.falkordb.com/",
+  "status": 200,
+  "title": "FalkorDB: Open Source Graph Database for AI Agents &amp; GraphRAG",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "protege",
+  "url": "https://protege.stanford.edu/",
+  "final": "https://protege.stanford.edu/",
+  "status": 200,
+  "title": "Protégé",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "pgvector",
+  "url": "https://github.com/pgvector/pgvector",
+  "final": "https://github.com/pgvector/pgvector",
+  "status": 200,
+  "title": "GitHub - pgvector/pgvector: Open-source vector similarity search for Postgres · GitHub",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "multilingual-e5",
+  "url": "https://huggingface.co/intfloat/multilingual-e5-small",
+  "final": "https://huggingface.co/intfloat/multilingual-e5-small",
+  "status": 200,
+  "title": "intfloat/multilingual-e5-small · Hugging Face",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "bge-m3",
+  "url": "https://huggingface.co/BAAI/bge-m3",
+  "final": "https://huggingface.co/BAAI/bge-m3",
+  "status": 200,
+  "title": "BAAI/bge-m3 · Hugging Face",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "postgresql",
+  "url": "https://www.postgresql.org/",
+  "final": "https://www.postgresql.org/",
+  "status": 200,
+  "title": "PostgreSQL: The world's most advanced open source database",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "azure-data-factory",
+  "url": "https://azure.microsoft.com/en-us/products/data-factory",
+  "final": "https://azure.microsoft.com/en-us/products/data-factory",
+  "status": 200,
+  "title": "Azure Data Factory - Data Integration Service | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "kafka",
+  "url": "https://kafka.apache.org/",
+  "final": "https://kafka.apache.org/",
+  "status": 200,
+  "title": "Apache Kafka",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "event-hubs",
+  "url": "https://azure.microsoft.com/en-us/products/event-hubs",
+  "final": "https://azure.microsoft.com/en-us/products/event-hubs",
+  "status": 200,
+  "title": "Event Hubs—Real-Time Data Ingestion | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "debezium",
+  "url": "https://debezium.io/",
+  "final": "https://debezium.io/",
+  "status": 200,
+  "title": "Debezium",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "redis",
+  "url": "https://redis.io/",
+  "final": "https://redis.io/",
+  "status": 200,
+  "title": "Redis - Real-time data for agents &amp; apps",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "azure-data-explorer",
+  "url": "https://azure.microsoft.com/en-us/products/data-explorer",
+  "final": "https://azure.microsoft.com/en-us/products/data-explorer",
+  "status": 200,
+  "title": "Data Explorer – Exploration and Analytics Service | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "stream-analytics",
+  "url": "https://azure.microsoft.com/en-us/products/stream-analytics",
+  "final": "https://azure.microsoft.com/en-us/products/stream-analytics",
+  "status": 200,
+  "title": "Azure Stream Analytics | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "flink",
+  "url": "https://flink.apache.org/",
+  "final": "https://flink.apache.org/",
+  "status": 200,
+  "title": "Apache Flink® — Stateful Computations over Data Streams | Apache Flink",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "clickhouse",
+  "url": "https://clickhouse.com/",
+  "final": "https://clickhouse.com/",
+  "status": 200,
+  "title": "ClickHouse | Built for Data-Intensive Workloads",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "databricks",
+  "url": "https://www.databricks.com/",
+  "final": "https://www.databricks.com/",
+  "status": 200,
+  "title": "",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "nifi",
+  "url": "https://nifi.apache.org/",
+  "final": "https://nifi.apache.org/",
+  "status": 200,
+  "title": "Apache NiFi",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "airbyte",
+  "url": "https://airbyte.com/",
+  "final": "https://airbyte.com/",
+  "status": 200,
+  "title": "Airbyte | Open-Source Data Integration Platform for AI Agents",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "airflow",
+  "url": "https://airflow.apache.org/",
+  "final": "https://airflow.apache.org/",
+  "status": 200,
+  "title": "Apache Airflow",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "fabric",
+  "url": "https://www.microsoft.com/en-us/microsoft-fabric",
+  "final": "https://www.microsoft.com/en-us/microsoft-fabric",
+  "status": 200,
+  "title": "Data Analytics Platform | Microsoft Fabric",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "doc-intelligence",
+  "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-document-intelligence",
+  "final": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/document-intelligence",
+  "status": 200,
+  "title": "Azure Document Intelligence (now part of Azure Content Understanding in Foundry Tools) | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "unstructured",
+  "url": "https://unstructured.io/",
+  "final": "https://unstructured.io/",
+  "status": 200,
+  "title": "Convert Documents into Structured, AI-Ready Data | Unstructured",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "tika",
+  "url": "https://tika.apache.org/",
+  "final": "https://tika.apache.org/",
+  "status": 200,
+  "title": "Apache Tika &#x2013; Apache Tika",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "sharepoint",
+  "url": "https://learn.microsoft.com/en-us/sharepoint/",
+  "final": "https://learn.microsoft.com/en-us/sharepoint/",
+  "status": 200,
+  "title": "SharePoint documentation | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "alfresco",
+  "url": "https://github.com/Alfresco/alfresco-community-repo",
+  "final": "https://github.com/Alfresco/alfresco-community-repo",
+  "status": 200,
+  "title": "GitHub - Alfresco/alfresco-community-repo: Community Content Service Repository · GitHub",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "splink",
+  "url": "https://moj-analytical-services.github.io/splink/",
+  "final": "https://moj-analytical-services.github.io/splink/",
+  "status": 200,
+  "title": "Splink",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "dedupe",
+  "url": "https://github.com/dedupeio/dedupe",
+  "final": "https://github.com/dedupeio/dedupe",
+  "status": 200,
+  "title": "GitHub - dedupeio/dedupe: :id: A python library for accurate and scalable fuzzy matching, record deduplication and entit",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "great-expectations",
+  "url": "https://greatexpectations.io/",
+  "final": "https://greatexpectations.io/",
+  "status": 200,
+  "title": "GX Core: Open Source Data Quality Platform | Great Expectations • Great Expectations",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "ragas",
+  "url": "https://docs.ragas.io/",
+  "final": "https://docs.ragas.io/en/stable/",
+  "status": 200,
+  "title": "Ragas",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "deepeval",
+  "url": "https://deepeval.com/",
+  "final": "https://deepeval.com/",
+  "status": 200,
+  "title": "DeepEval - The LLM Evaluation Framework",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "dictabert",
+  "url": "https://huggingface.co/dicta-il/dictabert",
+  "final": "https://huggingface.co/dicta-il/dictabert",
+  "status": 200,
+  "title": "dicta-il/dictabert · Hugging Face",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "pgmpy",
+  "url": "https://pgmpy.org/",
+  "final": "https://pgmpy.org/",
+  "status": 200,
+  "title": "Documentation — pgmpy &#8212; pgmpy",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "networkx",
+  "url": "https://networkx.org/",
+  "final": "https://networkx.org/",
+  "status": 200,
+  "title": "",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "pyod",
+  "url": "https://pyod.readthedocs.io/",
+  "final": "https://pyod.readthedocs.io/en/latest/",
+  "status": 200,
+  "title": "pyod 3.6.9 documentation",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "scikit-learn",
+  "url": "https://scikit-learn.org/stable/",
+  "final": "https://scikit-learn.org/stable/",
+  "status": 200,
+  "title": "scikit-learn: machine learning in Python &#8212; scikit-learn 1.10.0 documentation",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "prophet",
+  "url": "https://meta.github.io/prophet/",
+  "final": "https://meta.github.io/prophet/",
+  "status": 200,
+  "title": "Prophet | Forecasting at scale.",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "bertopic",
+  "url": "https://maartengr.github.io/BERTopic/",
+  "final": "https://maartengr.github.io/BERTopic/",
+  "status": 200,
+  "title": "BERTopic",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "azure-ml",
+  "url": "https://azure.microsoft.com/en-us/products/machine-learning",
+  "final": "https://azure.microsoft.com/en-us/products/machine-learning",
+  "status": 200,
+  "title": "Azure Machine Learning - ML as a Service | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "pm4py",
+  "url": "https://processintelligence.solutions/pm4py",
+  "final": "https://processintelligence.solutions/pm4py",
+  "status": 200,
+  "title": "PM4Py - Open-Source Process Mining for Python",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "python",
+  "url": "https://www.python.org/",
+  "final": "https://www.python.org/",
+  "status": 200,
+  "title": "Welcome to Python.org",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "temporal",
+  "url": "https://temporal.io/",
+  "final": "https://temporal.io/",
+  "status": 200,
+  "title": "Durable Execution Solutions | Temporal",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "camunda",
+  "url": "https://camunda.com/",
+  "final": "https://camunda.com/",
+  "status": 200,
+  "title": "Agentic Orchestration Platform | Camunda",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "drools",
+  "url": "https://www.drools.org/",
+  "final": "https://kie.apache.org/",
+  "status": 200,
+  "title": "Apache KIE (incubating)",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "opa",
+  "url": "https://www.openpolicyagent.org/",
+  "final": "https://www.openpolicyagent.org/",
+  "status": 200,
+  "title": "Open Policy Agent - Homepage | Open Policy Agent",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "flowable",
+  "url": "https://www.flowable.com/",
+  "final": "https://www.flowable.com/",
+  "status": 200,
+  "title": "Flowable | The Agentic Case Platform for Regulated Industries",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "power-automate",
+  "url": "https://www.microsoft.com/en-us/power-platform/products/power-automate",
+  "final": "https://www.microsoft.com/en-us/power-platform/products/power-automate",
+  "status": 200,
+  "title": "Power Automate: Business Process Workflow Automation | Microsoft Power Platform",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "servicenow",
+  "url": "https://www.servicenow.com/",
+  "ok": true,
+  "why": "verified manually in a browser on 2026-12-11 (site blocks scripted requests)",
+  "manual": true,
+  "title": "ServiceNow - Put AI to Work"
+ },
+ {
+  "id": "jira",
+  "url": "https://www.atlassian.com/software/jira",
+  "final": "https://www.atlassian.com/software/jira",
+  "status": 200,
+  "title": "Jira | Project Management for the AI Era | Atlassian",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "planner",
+  "url": "https://learn.microsoft.com/en-us/planner/",
+  "final": "https://learn.microsoft.com/en-us/planner/",
+  "status": 200,
+  "title": "Microsoft Planner for admins - Microsoft Planner | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "monday",
+  "url": "https://monday.com/",
+  "final": "https://monday.com/",
+  "status": 200,
+  "title": "The AI Workspace for People &amp; Agents | monday.com",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "archer",
+  "url": "https://www.archerirm.com/",
+  "final": "https://www.archerirm.com/",
+  "status": 200,
+  "title": "Archer® | Regulatory Change Management",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "eramba",
+  "url": "https://www.eramba.org/",
+  "final": "https://www.eramba.org/",
+  "status": 200,
+  "title": "eramba: Free, Open GRC and Compliance Software",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "ciso-assistant",
+  "url": "https://github.com/intuitem/ciso-assistant-community",
+  "final": "https://github.com/intuitem/ciso-assistant-community",
+  "status": 200,
+  "title": "GitHub - intuitem/ciso-assistant-community: CISO Assistant is a one-stop-shop GRC platform for Risk Management, AppSec, ",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "git",
+  "url": "https://git-scm.com/",
+  "final": "https://git-scm.com/",
+  "status": 200,
+  "title": "Git",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "power-apps",
+  "url": "https://www.microsoft.com/en-us/power-platform/products/power-apps",
+  "final": "https://www.microsoft.com/en-us/power-platform/products/power-apps",
+  "status": 200,
+  "title": "Microsoft Power Apps: Low-Code AI App Builder | Microsoft",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "react",
+  "url": "https://react.dev/",
+  "final": "https://react.dev/",
+  "status": 200,
+  "title": "React",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "power-bi",
+  "url": "https://www.microsoft.com/en-us/power-platform/products/power-bi",
+  "final": "https://www.microsoft.com/en-us/microsoft-fabric/features/power-bi",
+  "status": 200,
+  "title": "Power BI - Data Visualization | Microsoft Power Platform",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "grafana",
+  "url": "https://grafana.com/",
+  "final": "https://grafana.com/",
+  "status": 200,
+  "title": "Full-stack observability for the agentic era | Grafana Labs",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "superset",
+  "url": "https://superset.apache.org/",
+  "final": "https://superset.apache.org/",
+  "status": 200,
+  "title": "Welcome | Superset",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "metabase",
+  "url": "https://www.metabase.com/",
+  "final": "https://www.metabase.com/",
+  "status": 200,
+  "title": "Open source AI analytics you can verify | Metabase",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "cytoscape",
+  "url": "https://js.cytoscape.org/",
+  "final": "https://js.cytoscape.org/",
+  "status": 200,
+  "title": "Cytoscape.js",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "moodle",
+  "url": "https://moodle.com/",
+  "final": "https://moodle.com/",
+  "status": 200,
+  "title": "Moodle: online learning platforms for education and work.",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "viva-learning",
+  "url": "https://www.microsoft.com/en-us/microsoft-viva/learning",
+  "final": "https://www.microsoft.com/en-us/microsoft-viva/learning",
+  "status": 200,
+  "title": "Employee Learning and Training Platform | Microsoft Viva",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "teams",
+  "url": "https://learn.microsoft.com/en-us/microsoftteams/teams-overview",
+  "final": "https://learn.microsoft.com/en-us/microsoftteams/teams-overview",
+  "status": 200,
+  "title": "Introduction to Microsoft Teams for admins - Microsoft Teams | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "ms-forms",
+  "url": "https://forms.office.com/",
+  "final": "https://forms.cloud.microsoft/",
+  "status": 200,
+  "title": "Microsoft Forms - Free tool to create online surveys, forms, polls, and quizzes",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "qualtrics",
+  "url": "https://www.qualtrics.com/",
+  "final": "https://www.qualtrics.com/",
+  "status": 200,
+  "title": "Qualtrics XM AI: The Future of Experience Management",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "entra-id",
+  "url": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id",
+  "final": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id",
+  "status": 200,
+  "title": "Microsoft Entra ID (Formerly Azure AD) | Microsoft Security",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "keycloak",
+  "url": "https://www.keycloak.org/",
+  "final": "https://www.keycloak.org/",
+  "status": 200,
+  "title": "Keycloak",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "purview",
+  "url": "https://www.microsoft.com/en-us/security/business/microsoft-purview",
+  "final": "https://www.microsoft.com/en-us/security/business/microsoft-purview",
+  "status": 200,
+  "title": "Microsoft Purview: Data Security and Governance | Microsoft Security",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "presidio",
+  "url": "https://data-privacy-stack.github.io/presidio/",
+  "final": "https://presidio.dataprivacystack.org/",
+  "status": 200,
+  "title": "Home - Presidio",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "ms-graph",
+  "url": "https://learn.microsoft.com/en-us/graph/overview",
+  "final": "https://learn.microsoft.com/en-us/graph/overview",
+  "status": 200,
+  "title": "Microsoft Graph overview - Microsoft Graph | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "content-safety",
+  "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety",
+  "final": "https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety",
+  "status": 200,
+  "title": "Content Safety in Foundry Control Plane | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "private-link",
+  "url": "https://azure.microsoft.com/en-us/products/private-link",
+  "final": "https://azure.microsoft.com/en-us/products/private-link",
+  "status": 200,
+  "title": "Azure Private Link | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "immutable-blob",
+  "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview",
+  "final": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview",
+  "status": 200,
+  "title": "Immutable Storage for Blob Data Overview - Azure Storage | Microsoft Learn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "immudb",
+  "url": "https://immudb.io/",
+  "final": "https://immudb.io/",
+  "status": 200,
+  "title": "immudb",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "opentelemetry",
+  "url": "https://opentelemetry.io/",
+  "final": "https://opentelemetry.io/",
+  "status": 200,
+  "title": "OpenTelemetry",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "azure-monitor",
+  "url": "https://azure.microsoft.com/en-us/products/monitor",
+  "final": "https://azure.microsoft.com/en-us/products/monitor",
+  "status": 200,
+  "title": "Azure Monitor | Microsoft Azure",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "datadog",
+  "url": "https://www.datadoghq.com/",
+  "final": "https://www.datadoghq.com/",
+  "status": 200,
+  "title": "Cloud Monitoring as a Service | Datadog",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "langfuse",
+  "url": "https://langfuse.com/",
+  "final": "https://langfuse.com/",
+  "status": 200,
+  "title": "Langfuse: Open Source Agent Evals &amp; Observability",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "id": "mlflow",
+  "url": "https://mlflow.org/",
+  "final": "https://mlflow.org/",
+  "status": 200,
+  "title": "MLflow - Open Source AI Platform for Agents, LLMs & Models",
+  "ok": true,
+  "why": ""
+ }
+]
