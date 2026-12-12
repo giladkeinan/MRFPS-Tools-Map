@@ -1,0 +1,3059 @@
+{
+ "great-expectations": {
+  "title": "Great Expectations עוצר שתי רשומות פגומות לפני שהן נכנסות לגרף",
+  "scenario": "ב-2026-11-02 בערב, צנרת הקליטה של רכיבים 2 ו-3 הכינה אצווה של 4 רשומות: שתי ראיות שחולצו מדוחות ושתי רשומות מצב שהגיעו מ-Kafka. לפני הכתיבה ל-Neo4j הריץ סוכן אינטגרציית הנתונים Checkpoint של Great Expectations על האצווה.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "צנרת חילוץ הראיות (רכיב 3), אצווה ingest-2026-11-02-19, טבלת ביניים staging.evidence_candidates",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-850",
+      "fields": {
+       "evidence_type": "EXERCISE_RESULT",
+       "observed_at": "2025-05-14T00:00:00Z",
+       "method": "דיווח נהגים על זמני הגעה ליישובים",
+       "test_conditions": "",
+       "verification_status": "UNVERIFIED"
+      },
+      "rels": [
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-002",
+        "props": {
+         "locator": "sharepoint://exercises/even-derech-25.docx, נספח ג"
+        }
+       }
+      ]
+     },
+     {
+      "label": "Evidence",
+      "id": "EV-851",
+      "fields": {
+       "evidence_type": "INSPECTION",
+       "observed_at": "2025-10-02T00:00:00Z",
+       "method": "ביקורת באתר: ספירת חדרים מוגנים",
+       "test_conditions": "ביקור מתואם, שעות יום",
+       "verification_status": "VERIFIED"
+      },
+      "rels": [
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-003",
+        "props": {
+         "locator": "sharepoint://audit/2025-reception.pdf, עמ׳ 14"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Kafka topic mrfps.state.raw, offsets 91204–91205 (מערכת התפעול של גליל דרך ומערכת ההזמנות של מלון גלי ים)",
+    "nodes": [
+     {
+      "label": "StateRecord",
+      "id": "STR-TRN202-850",
+      "fields": {
+       "attribute": "accessible_seats_available",
+       "value": "31",
+       "existence": "PARTIAL",
+       "verification_standing": "REPORTED",
+       "observed_at": "2026-11-02T14:00:00Z",
+       "ingested_at": "2026-11-02T13:10:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "TRN-202"
+       }
+      ]
+     },
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-850",
+      "fields": {
+       "attribute": "available_rooms",
+       "value": "188",
+       "existence": "EXISTS",
+       "verification_standing": "REPORTED",
+       "observed_at": "2026-11-02T12:00:00Z",
+       "ingested_at": "2026-11-02T12:20:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "Neo4j, צומת SRC-002 (רשומת המקור של EV-850)",
+    "nodes": [
+     {
+      "label": "Source",
+      "id": "SRC-002",
+      "fields": {
+       "name_he": "דוח תרגיל “אבן דרך 25”",
+       "source_type": "EXERCISE_REPORT",
+       "issuer": "ORG-EHD",
+       "published_at": "2025-06-01T00:00:00Z",
+       "locator": "sharepoint://exercises/even-derech-25.docx"
+      }
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "Checkpoint mrfps_ingest_checkpoint מריץ שתי Expectation Suites: evidence_record_v3 על 2 הראיות ו-state_record_v2 על 2 רשומות המצב.",
+   "evidence_record_v3: expect_column_values_to_not_be_null על source_id, observed_at, method, test_conditions; expect_column_values_to_be_in_set על evidence_type ו-verification_status. EV-850 נכשלת: test_conditions ריק (0 מתוך 1 ערכים תקינים). EV-851 עוברת את כל 6 הבדיקות.",
+   "בדיקת עקיבות: לכל ראיה יש DERIVED_FROM ל-Source קיים עם source_type, issuer, published_at ו-locator. SRC-002 ו-SRC-003 קיימים, שתי הראיות עוברות.",
+   "state_record_v2: expect_compound_columns_to_be_unique על (asset_id, attribute, observed_at), עוברת; expect_column_pair_values_a_to_be_greater_than_b (ingested_at > observed_at, or_equal=True). STR-TRN202-850 נכשלת: observed_at 14:00 מאוחר ב-50 דקות מ-ingested_at 13:10, כנראה שעון לא מסונכרן במערכת המקור.",
+   "תוצאה: 2 מתוך 4 רשומות עברו (success_percent=50). EV-851 ו-STR-SIT102-850 נכתבות ל-Neo4j. EV-850 ו-STR-TRN202-850 לא נכתבות ולא נכנסות להערכה; הערך 31 לא מתוקן ולא נמחק, הוא ממתין להשלמה מהמקור.",
+   "הרשומה החסרה אינה ראיה שלילית: הפער על RR-01 נשאר פער ראיות, ולא נפתח פער מוכנות חדש."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "PostgreSQL, טבלה ingest.validation_results, שורות 20771–20774 (שורה לכל רשומה, מקושרות ל-run_id)",
+    "op": "EMIT",
+    "raw": "{\"run_id\": \"gx-20261102-1907\", \"checkpoint\": \"mrfps_ingest_checkpoint\", \"batch\": \"ingest-2026-11-02-19\", \"statistics\": {\"evaluated_expectations\": 22, \"successful_expectations\": 20, \"unsuccessful_expectations\": 2, \"success_percent\": 50.0},\n \"failed\": [{\"record\": \"EV-850\", \"expectation\": \"expect_column_values_to_not_be_null\", \"column\": \"test_conditions\"},\n            {\"record\": \"STR-TRN202-850\", \"expectation\": \"expect_column_pair_values_a_to_be_greater_than_b\", \"columns\": [\"ingested_at\", \"observed_at\"]}],\n \"passed_records\": [\"EV-851\", \"STR-SIT102-850\"]}"
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: שני צמתי Finding חדשים, קשר HAS_FINDING מצומת הטיוטה של EV-850 ומ-STR-TRN202-850 (בסטטוס staging)",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Finding",
+      "id": "FND-EX8-80",
+      "fields": {
+       "finding_type": "AMBIGUITY",
+       "severity": "MEDIUM",
+       "layer": 3,
+       "detected_by": "C3",
+       "finding_standing": "INDICATION",
+       "detected_at": "2026-11-02T19:07:00Z",
+       "description": "ראיה EV-850 בלי תנאי בדיקה: אי אפשר לדעת אם נמדדה בתנאי ירי. סומנה להשלמה מול ROL-EHD-02."
+      }
+     },
+     {
+      "label": "Finding",
+      "id": "FND-EX8-81",
+      "fields": {
+       "finding_type": "AMBIGUITY",
+       "severity": "LOW",
+       "layer": 2,
+       "detected_by": "C2",
+       "finding_standing": "INDICATION",
+       "detected_at": "2026-11-02T19:07:00Z",
+       "description": "רשומת מצב STR-TRN202-850: מועד תצפית אחרי מועד קליטה. נדרש תיקון שעון במערכת של גליל דרך."
+      }
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "ragas": {
+  "title": "Ragas חוסם עליית גרסה של שופט הראיות בגלל דיוק הקשר נמוך",
+  "scenario": "ב-2026-11-09 הוגשה גרסת הנחיה 1.8 של שופט הראיות (רכיב 3). לפני עלייה לייצור הריצה צנרת ה-CI את Ragas על מאגר כיול של 40 ראיות שדורגו בידי מומחים, ביניהן EV-001 ו-EV-003.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, מאגר הכיול calib-set-c3-v5: 40 צמתי Evidence עם ציוני מומחה (שאילתה: MATCH (e:Evidence)-[:IN_CALIBRATION_SET]->(:Dataset {name:'calib-set-c3-v5'}) ...). שתי דוגמאות:",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-001",
+      "fields": {
+       "evidence_type": "EXERCISE_RESULT",
+       "observed_at": "2025-05-14T00:00:00Z",
+       "method": "ספירת רכבים נגישים שהגיעו בפועל",
+       "test_conditions": "תרגיל יום, בלי ירי, 3 יישובים",
+       "reliability": "MEDIUM",
+       "freshness": "MEDIUM",
+       "condition_match": "LOW",
+       "relevance": "HIGH",
+       "consistency": "MEDIUM",
+       "independence": "LOW",
+       "traceability": "HIGH",
+       "coverage": "PARTIAL",
+       "overall_confidence": "LOW",
+       "verification_status": "UNVERIFIED",
+       "reverify_by": "2026-05-14T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "SUPPORTS",
+        "to": "CL-001"
+       },
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-002"
+       }
+      ]
+     },
+     {
+      "label": "Evidence",
+      "id": "EV-003",
+      "fields": {
+       "evidence_type": "INSPECTION",
+       "observed_at": "2025-10-02T00:00:00Z",
+       "method": "ביקורת באתר",
+       "reliability": "HIGH",
+       "freshness": "HIGH",
+       "condition_match": "HIGH",
+       "relevance": "HIGH",
+       "consistency": "LOW",
+       "independence": "HIGH",
+       "traceability": "HIGH",
+       "coverage": "PARTIAL",
+       "overall_confidence": "MEDIUM",
+       "verification_status": "VERIFIED"
+      },
+      "rels": [
+       {
+        "type": "CONTRADICTS",
+        "to": "CL-002"
+       },
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-003"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "פלט הסוכן הנבדק: evidence-judge, prompt v1.8, הרצה על calib-set-c3-v5 (קובץ runs/c3-v1.8/outputs.jsonl, שורה 1 מתוך 40)",
+    "raw": "{\"case\": \"EV-001\", \"question\": \"דרג את הראיה EV-001 לטענה CL-001 בשבעת ממדי האיכות\",\n \"answer\": {\"reliability\": \"MEDIUM\", \"freshness\": \"MEDIUM\", \"condition_match\": \"MEDIUM\", \"relevance\": \"HIGH\", \"consistency\": \"MEDIUM\", \"independence\": \"LOW\", \"traceability\": \"HIGH\", \"overall_confidence\": \"MEDIUM\",\n   \"rationale\": \"בתרגיל הגיעו 24 רכבים נגישים לשלושה יישובים; התנאים דומים לתרחיש ב.\"},\n \"contexts\": [\"דוח אבן דרך 25, עמ׳ 7: ׳התרגיל נערך בשעות היום, ללא ירי, בשלושה יישובים׳\", \"תוכנית שער הבית, סעיף 4.2: ׳הסעה נגישה בתוך 6 שעות׳\"]}"
+   },
+   {
+    "io": 2,
+    "source": "קובץ eval/thresholds/c3.yaml בריפוזיטורי, אושר בידי בעל רכיב 3 (ROL-MRF-01) ב-2026-07-01",
+    "raw": "component: C3\ngate: block_on_fail\nmetrics:\n  faithfulness: {min: 0.85}\n  answer_relevancy: {min: 0.80}\n  llm_context_precision_with_reference: {min: 0.75}\n  dimension_agreement: {min: 0.80}   # התאמה לציון המומחה, 7 ממדים\n  max_regression_vs_prod: 0.03"
+   }
+  ],
+  "processing": [
+   "בניית EvaluationDataset מ-40 המקרים: user_input = שאלת הדירוג, response = נימוק הסוכן, retrieved_contexts = הקטעים שאוחזרו, reference = נימוק המומחה.",
+   "ragas.evaluate(dataset, metrics=[Faithfulness(), ResponseRelevancy(), LLMContextPrecisionWithReference()]) מחזיר: faithfulness 0.87 (ייצור v1.7: 0.91), answer_relevancy 0.84, context_precision 0.71.",
+   "ב-EV-001 הנימוק אומר ׳התנאים דומים לתרחיש ב׳, אבל הקטע שאוחזר אומר ׳ללא ירי׳: הטענה לא נתמכת בהקשר, ולכן faithfulness של המקרה 0.50. הסוכן נתן condition_match=MEDIUM מול LOW של המומחה.",
+   "התאמת ממדים (מדד מותאם בקוד MRFPS): 40 מקרים × 7 ממדים = 280 השוואות; 235 זהות למומחה → 0.84, מעל הרף 0.80. ב-EV-003 הסוכן נתן consistency=HIGH מול LOW: לא זיהה שהביקורת סותרת את CL-002.",
+   "מול הרף: context_precision 0.71 < 0.75 נכשל; faithfulness ירד ב-0.04 מול ייצור, יותר מ-0.03 המותרים. שני כשלים → הגרסה נחסמת.",
+   "6 מקרים שבהם הסוכן סטה ביותר מדרגה אחת בממד כלשהו (כולל EV-001 ו-EV-003) נשלחים לבדיקת מומחה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Langfuse: dataset run c3-v1.8-2026-11-09 עם scores לכל מקרה, מקושר ל-prompt evidence-judge גרסה 8; תגית gate=BLOCKED",
+    "op": "EMIT",
+    "raw": "{\"datasetRun\": \"c3-v1.8-2026-11-09\", \"prompt\": {\"name\": \"evidence-judge\", \"version\": 8},\n \"aggregate\": {\"faithfulness\": 0.87, \"answer_relevancy\": 0.84, \"context_precision\": 0.71, \"dimension_agreement\": 0.84},\n \"baseline_prod_v7\": {\"faithfulness\": 0.91, \"context_precision\": 0.78},\n \"gate\": \"BLOCKED\", \"failed_rules\": [\"context_precision<0.75\", \"faithfulness_regression=0.04>0.03\"]}"
+   },
+   {
+    "io": 1,
+    "target": "תור בדיקת מומחה ב-Langfuse (annotation queue c3-expert-review), 6 פריטים",
+    "op": "EMIT",
+    "raw": "queue: c3-expert-review  (נוצר 2026-11-09 16:40)\n1. EV-001  condition_match: סוכן MEDIUM / מומחה LOW   faithfulness 0.50\n2. EV-003  consistency: סוכן HIGH / מומחה LOW         סתירה ל-CL-002 לא זוהתה\n3–6. ארבעה מקרים נוספים במאגר, סטייה של שתי דרגות ב-freshness או independence"
+   }
+  ],
+  "human": "מומחה איכות ראיות רואה את הציונים מול v1.7 ואת 6 המקרים החריגים, ומחליט: לא להעלות את v1.8, לתקן את ההנחיה כך שתצטט תנאי בדיקה מהקטע, ולהריץ שוב."
+ },
+ "deepeval": {
+  "title": "DeepEval מאשר טכנית את גרסה 2.3 של העמית הביקורתי וממתין למומחה",
+  "scenario": "ב-2026-11-16 הוגשה גרסת מודל חדשה לעמית הביקורתי (רכיב 5), שבודק אם דירוג הראיות מצדיק את מעמד הטענה. הצנרת הריצה deepeval test run על 30 מקרי מבחן שדורגו בידי מומחים, ביניהם EV-002 ו-EV-003 על הטענה CL-002.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, מאגר הכיול calib-set-c5-v2: 30 צמתי Evidence עם ציוני מומחה. שני המקרים על CL-002:",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-002",
+      "fields": {
+       "evidence_type": "DOCUMENT",
+       "observed_at": "2023-05-01T00:00:00Z",
+       "method": "חוזה חתום",
+       "reliability": "HIGH",
+       "freshness": "MEDIUM",
+       "condition_match": "MEDIUM",
+       "relevance": "HIGH",
+       "consistency": "HIGH",
+       "independence": "HIGH",
+       "traceability": "HIGH",
+       "coverage": "PARTIAL",
+       "overall_confidence": "MEDIUM",
+       "verification_status": "VERIFIED"
+      },
+      "rels": [
+       {
+        "type": "SUPPORTS",
+        "to": "CL-002"
+       },
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-004"
+       }
+      ]
+     },
+     {
+      "label": "Evidence",
+      "id": "EV-003",
+      "fields": {
+       "evidence_type": "INSPECTION",
+       "observed_at": "2025-10-02T00:00:00Z",
+       "method": "ביקורת באתר",
+       "reliability": "HIGH",
+       "freshness": "HIGH",
+       "condition_match": "HIGH",
+       "relevance": "HIGH",
+       "consistency": "LOW",
+       "independence": "HIGH",
+       "traceability": "HIGH",
+       "coverage": "PARTIAL",
+       "overall_confidence": "MEDIUM",
+       "verification_status": "VERIFIED"
+      },
+      "rels": [
+       {
+        "type": "CONTRADICTS",
+        "to": "CL-002"
+       },
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-003"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "פלט הסוכן הנבדק: critical-peer, model deployment c5-gpt-v2.3, קובץ runs/c5-v2.3/case-017.json",
+    "raw": "{\"case\": \"CL-002\", \"input\": \"האם הראיות מצדיקות claim_state=SUPPORTED לטענה ׳מלון גלי ים זמין ל-650 מפונים תוך 12 שעות׳?\",\n \"actual_output\": \"לא. EV-002 (חוזה, 2023) תומכת, אבל EV-003 (ביקורת, 2025-10) מצאה 210 חדרים פנויים בלבד והיא עדכנית ובלתי תלויה. המעמד הנכון: CONFLICTING.\",\n \"retrieval_context\": [\"חוזה גלי ים, סעיף 3: ׳650 מקומות בהודעה של 12 שעות׳\", \"דוח ביקורת 2025, עמ׳ 14: ׳210 חדרים פנויים בפועל׳\"],\n \"expected_output\": \"CONFLICTING; EV-003 גוברת בעדכניות\"}"
+   },
+   {
+    "io": 2,
+    "source": "קובץ eval/thresholds/c5.yaml, אושר בידי בעל רכיב 5 ב-2026-08-20",
+    "raw": "component: C5\ngate: block_on_fail\nmetrics:\n  FaithfulnessMetric: 0.85\n  AnswerRelevancyMetric: 0.80\n  ContextualPrecisionMetric: 0.75\n  GEval[claim_state_agreement]: 0.80"
+   }
+  ],
+  "processing": [
+   "כל מקרה נבנה כ-LLMTestCase(input, actual_output, expected_output, retrieval_context); המדדים: FaithfulnessMetric(threshold=0.85), AnswerRelevancyMetric(threshold=0.80), ContextualPrecisionMetric(threshold=0.75), ו-GEval בשם claim_state_agreement שבודק התאמה בין המעמד שהסוכן הציע למעמד של המומחה.",
+   "deepeval test run tests/test_c5_calibration.py: ממוצעים על 30 מקרים: faithfulness 0.92, answer relevancy 0.87, contextual precision 0.81, claim_state_agreement 0.83 (25 מתוך 30 זהים למומחה).",
+   "במקרה CL-002 הסוכן נימק בשתי הראיות ושני הקטעים תומכים בנימוק (faithfulness 1.0) והגיע ל-CONFLICTING כמו המומחה.",
+   "השוואה לגרסה 2.2 בייצור: faithfulness 0.90 → 0.92, agreement 0.80 → 0.83; אין נסיגה. כל ארבעת המדדים מעל הרף → אין חסימה אוטומטית.",
+   "5 מקרים שבהם המעמד המוצע שונה מהמומחה נשלחים לבדיקה; שניים מהם הציעו SUPPORTED במקום UNCERTAIN, הכיוון המסוכן."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "MLflow: run c5-v2.3-calib בניסוי mrfps-c5-eval, metrics ו-artifact deepeval_results.json, תגית gate=PASSED_PENDING_HUMAN",
+    "op": "EMIT",
+    "raw": "mlflow run_id=7c41e2  experiment=mrfps-c5-eval  model=c5-gpt-v2.3\nmetrics: faithfulness=0.92 answer_relevancy=0.87 contextual_precision=0.81 claim_state_agreement=0.83\nbaseline(v2.2): faithfulness=0.90 claim_state_agreement=0.80\ntags: gate=PASSED_PENDING_HUMAN  cases=30  failed_cases=5"
+   },
+   {
+    "io": 1,
+    "target": "משימת בדיקה ב-Planner של צוות איכות הראיות: ׳בדיקת 5 מקרים חריגים, c5-v2.3׳",
+    "op": "EMIT",
+    "raw": "5 מקרים לבדיקת מומחה (c5-v2.3):\n- 2 מקרים: הסוכן הציע SUPPORTED, המומחה UNCERTAIN (כיוון מקל)\n- 3 מקרים: הסוכן הציע CONFLICTING, המומחה UNCERTAIN (כיוון מחמיר)"
+   }
+  ],
+  "human": "מומחה איכות הראיות בודק את 5 המקרים, בעיקר את שני המקרים המקלים, ומחליט אם לאשר את עליית v2.3. העובר הטכני של DeepEval אינו אישור."
+ },
+ "dictabert": {
+  "title": "DictaBERT מזהה סתירה בין הצהרת המועצה ליומן ההסעות של אותו תרגיל",
+  "scenario": "ב-2026-11-12 נקלט יומן המבצעים של גליל דרך מתרגיל ׳אבן דרך 25׳ (2025-05-14) כראיה EV-852. סוכן זיהוי הסתירות (רכיבים 3 ו-4) מצא בגרף טענות וראיות על אותו נכס (RR-01) ואותה תקופה, והריץ עליהן NLI עם DictaBERT שרץ בתוך הארגון.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת CL-001 (MATCH (c:Claim)-[:ABOUT]->(:ReadinessRequirement {node_id:'RR-01'}) RETURN c)",
+    "nodes": [
+     {
+      "label": "Claim",
+      "id": "CL-001",
+      "fields": {
+       "claim_type": "READINESS",
+       "statement": "המועצה מסוגלת להסיע 24 מפונים נגישים בו-זמנית תוך 6 שעות",
+       "claim_state": "UNCERTAIN",
+       "period": "2025"
+      },
+      "rels": [
+       {
+        "type": "ABOUT",
+        "to": "RR-01"
+       },
+       {
+        "type": "DECLARED_BY",
+        "to": "ORG-EHD"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צמתי EV-001 ו-EV-852 עם הטקסט מהמסמכים המקוריים",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-001",
+      "fields": {
+       "evidence_type": "EXERCISE_RESULT",
+       "observed_at": "2025-05-14T00:00:00Z",
+       "method": "ספירת רכבים נגישים שהגיעו בפועל",
+       "consistency": "MEDIUM"
+      },
+      "rels": [
+       {
+        "type": "SUPPORTS",
+        "to": "CL-001"
+       },
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-002"
+       }
+      ]
+     },
+     {
+      "label": "Evidence",
+      "id": "EV-852",
+      "fields": {
+       "evidence_type": "DOCUMENT",
+       "observed_at": "2025-05-14T00:00:00Z",
+       "method": "יומן מבצעים של חברת ההסעות בתרגיל",
+       "consistency": "MEDIUM",
+       "verification_status": "UNVERIFIED"
+      },
+      "rels": [
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-850",
+        "props": {
+         "locator": "sharepoint://exercises/even-derech-25/gdr-ops-log.xlsx, גיליון 2"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "SharePoint: sharepoint://exercises/even-derech-25.docx עמ׳ 7, ו-sharepoint://exercises/even-derech-25/gdr-ops-log.xlsx גיליון 2",
+    "raw": "[דוח התרגיל, עמ׳ 7] ״בתרגיל הגיעו רכבים נגישים לכל שלושת היישובים, והמועצה הסיעה 24 מפונים נגישים בתוך פרק הזמן שנקבע.״\n[יומן גליל דרך, שורות 14–19] ״06:10 הוזנקו 6 רכבים נגישים. 09:40 רק 4 רכבים זמינים, 2 הופנו לקו אחר. 12:35 הגיע האחרון לנחל אלה. סה״כ הוסעו 14 מפונים נגישים עד סיום התרגיל.״"
+   }
+  ],
+  "processing": [
+   "סינון מוקדם: רק פריטים על RR-01 / TRN-202 מתקופה 2025. נשארו 3 זוגות: (CL-001, טקסט EV-001), (CL-001, טקסט EV-852), (טקסט EV-001, טקסט EV-852).",
+   "DictaBERT (מכוונן NLI, רץ על שרת פנימי) מחזיר הסתברויות entailment / neutral / contradiction: זוג 1: 0.81 / 0.15 / 0.04; זוג 2: 0.02 / 0.04 / 0.94; זוג 3: 0.05 / 0.18 / 0.77.",
+   "סף הסתירה שקבע בעל רכיב 3 הוא 0.90. זוג 2 (0.94) עובר: 24 מפונים בתוך 6 שעות מול 14 מפונים, האחרון אחרי 6 שעות ו-25 דקות. זוג 3 (0.77) מתחת לסף ולכן מוצג לבדיקה ולא נרשם.",
+   "הבדיקה המובנית משלימה: 14 < 24 בשדה הכמות, אותו מועד תצפית 2025-05-14. הסתירה נרשמת עם משקל HIGH.",
+   "הסתירה היא פער ראיות מסוג CONTRADICTORY, לא קביעה שההסעה הנגישה חסרה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: קשר חדש EV-852 -[:CONTRADICTS {weight:'HIGH'}]-> CL-001, ועדכון consistency בשתי הראיות",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-852",
+      "fields": {
+       "consistency": "LOW"
+      },
+      "rels": [
+       {
+        "type": "CONTRADICTS",
+        "to": "CL-001",
+        "props": {
+         "weight": "HIGH"
+        }
+       }
+      ],
+      "changed": [
+       "consistency"
+      ]
+     },
+     {
+      "label": "Evidence",
+      "id": "EV-001",
+      "fields": {
+       "consistency": "LOW"
+      },
+      "rels": [
+       {
+        "type": "SUPPORTS",
+        "to": "CL-001",
+        "props": {
+         "weight": "MEDIUM"
+        }
+       }
+      ],
+      "changed": [
+       "consistency"
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: עדכון צומת CL-001",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "Claim",
+      "id": "CL-001",
+      "fields": {
+       "claim_state": "CONFLICTING",
+       "updated_at": "2026-11-12T10:22:00Z",
+       "updated_by": "agent-contradiction-detector"
+      },
+      "changed": [
+       "claim_state"
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "target": "Neo4j: צומת חדש GAP-850 עם INVOLVES לשתי הראיות (ההערכה RA-001 תקושר ב-REVEALS בהרצת ההערכה הבאה)",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Gap",
+      "id": "GAP-850",
+      "fields": {
+       "gap_kind": "EVIDENCE",
+       "gap_type": "CONTRADICTORY",
+       "magnitude": "24 מפונים נגישים בדוח מול 14 ביומן ההסעות, אותו תרגיל",
+       "severity": "HIGH",
+       "gap_status": "IDENTIFIED",
+       "created_by_type": "AI_PROPOSED"
+      },
+      "rels": [
+       {
+        "type": "INVOLVES",
+        "to": "EV-001",
+        "props": {
+         "role": "SIDE_A"
+        }
+       },
+       {
+        "type": "INVOLVES",
+        "to": "EV-852",
+        "props": {
+         "role": "SIDE_B"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "human": "מומחה התחום רואה את שני הקטעים זה לצד זה עם ציון 0.94, ומכריע איזו גרסה נכונה. כאן הוא מבקש מ-ROL-GDR-01 את רישומי ה-GPS של הרכבים בתרגיל לפני שיוכרע."
+ },
+ "pgmpy": {
+  "title": "pgmpy מחשב הסתברות של 32% להסעה נגישה בזמן מנחל אלה",
+  "scenario": "ב-2026-11-20 הריץ מנוע הערכת המוכנות (רכיב 4) הערכה חוזרת של RR-01 בתרחיש ב. הראיה היחידה, EV-001, ברמת אמון נמוכה, ולכן המנוע בנה רשת בייסיאנית קטנה ב-pgmpy מתת-הגרף של TSK-04 ומנתוני העבר.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, תת-הגרף של RR-01 (MATCH (s:StateRecord)-[:ANCHORED_TO]->(:ReadinessRequirement {node_id:'RR-01'}) ...)",
+    "nodes": [
+     {
+      "label": "StateRecord",
+      "id": "STR-TRN202-001",
+      "fields": {
+       "attribute": "accessible_seats_available",
+       "value": "24",
+       "existence": "PARTIAL",
+       "verification_standing": "REPORTED",
+       "observed_at": "2025-02-10T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "TRN-202"
+       },
+       {
+        "type": "ANCHORED_TO",
+        "to": "RR-01"
+       }
+      ]
+     },
+     {
+      "label": "StateRecord",
+      "id": "STR-RTE301-850",
+      "fields": {
+       "attribute": "security_status",
+       "value": "CONDITIONAL",
+       "existence": "EXISTS",
+       "verification_standing": "REPORTED",
+       "observed_at": "2026-11-18T06:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "RTE-301"
+       },
+       {
+        "type": "ANCHORED_TO",
+        "to": "RR-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת EV-001 (הראיה שבה השתמשה ההערכה RA-001)",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-001",
+      "fields": {
+       "overall_confidence": "LOW",
+       "verification_status": "UNVERIFIED",
+       "evidence_type": "EXERCISE_RESULT"
+      },
+      "rels": [
+       {
+        "type": "SUPPORTS",
+        "to": "CL-001"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "PostgreSQL, טבלה history.activation_outcomes, 20 שורות (תרגילים ואירועים 2019–2026)",
+    "raw": "activation_id | year | kind     | agreement_valid | seats_ready_6h | route_open | on_time\nACT-2019-03   | 2019 | EXERCISE | true            | true           | true       | true\nACT-2023-11   | 2023 | EVENT    | false           | false          | true       | false\nACT-2025-05   | 2025 | EXERCISE | false           | true           | true       | false\n...  (20 שורות; agreement_valid=false: 14, מתוכן seats_ready_6h=true: 5; route_open=true: 14 מתוך 20)"
+   }
+  ],
+  "processing": [
+   "מבנה הרשת (BayesianNetwork): AgreementValid → SeatsReady6h → OnTime ← RouteOpen. העדות: AGR-401 פג ב-2025-03-01, ולכן AgreementValid=false.",
+   "CPD מנתוני העבר (MaximumLikelihoodEstimator): P(SeatsReady6h | agreement=false) = 5/14 = 0.36; P(RouteOpen) = 14/20 = 0.70, בהתאם ל-security_status=CONDITIONAL של RTE-301.",
+   "P(OnTime | Seats, Route) מאותם 20 מקרים: (כן,כן) 0.90; (כן,לא) 0.40; (לא,כן) 0.10; (לא,לא) 0.02.",
+   "VariableElimination.query(['OnTime'], evidence={'AgreementValid': 0}): 0.36×0.70×0.90 + 0.36×0.30×0.40 + 0.64×0.70×0.10 + 0.64×0.30×0.02 = 0.227 + 0.043 + 0.045 + 0.004 = 0.319 ≈ 0.32. רווח לפי bootstrap על 20 השורות: 0.22–0.42.",
+   "הקשר ׳זמינות נהגים תחת ירי׳ אין לו נתון בטבלה: לא הומצאה הסתברות; הוא מסומן THRESHOLD_MISSING ומטופל בכלל המצב הגרוע (לא משפר את התוצאה).",
+   "EV-001 ברמת LOW ולא מאומתת, ולכן לא שימשה לעדכון ה-CPD אלא רק לבחירת המבנה. מרווח המוכנות: 0.32 פחות רף הביטחון 0.90 בכלל READINESS_GATE = -0.58. התוצאה היא השערה מחושבת, לא ראיה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש RA-850 עם ASSESSES ל-RR-01",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "ReadinessAssessment",
+      "id": "RA-850",
+      "fields": {
+       "assessed_at": "2026-11-20T09:00:00Z",
+       "comparison_result": "GAP",
+       "readiness_level": "DECLARED",
+       "dimensions": "P(הסעה נגישה בתוך 6 שעות)=0.32, רווח 0.22–0.42; נהגים תחת ירי: THRESHOLD_MISSING",
+       "readiness_margin": -0.58,
+       "requirement_version": "1.0",
+       "epistemic_class": "I"
+      },
+      "rels": [
+       {
+        "type": "ASSESSES",
+        "to": "RR-01"
+       },
+       {
+        "type": "USED_EVIDENCE",
+        "to": "EV-001"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: צומת חדש RSK-80 עם AFFECTS ל-TSK-04",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Risk",
+      "id": "RSK-80",
+      "fields": {
+       "statement": "הסעה נגישה מנחל אלה לא תושלם בתוך 6 שעות בתרחיש ב",
+       "mission_exposure": "MIS-EVAC-REG-01 / TSK-04",
+       "impact": "HIGH",
+       "likelihood_basis": "HISTORICAL_DATA",
+       "trend": "STABLE",
+       "risk_status": "OPEN",
+       "created_by_type": "AI_PROPOSED"
+      },
+      "rels": [
+       {
+        "type": "AFFECTS",
+        "to": "TSK-04"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "networkx": {
+  "title": "NetworkX מוצא שהסכם ההסעות הנגישות הוא נקודת כשל יחידה של TSK-04",
+  "scenario": "ב-2026-11-22 הריץ מנוע הסימולציה של רכיב 7 סבב הסרות על תת-הגרף של משימת ׳קו ראשון׳ (MIS-EVAC-REG-01). הגרף הועתק מ-Neo4j לעותק מבודד ב-NetworkX, כך שהגרף המקורי לא השתנה.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, תת-הגרף של MIS-EVAC-REG-01 (23 צמתים, 31 קשתות; שאילתת APOC subgraphAll). שני רכיבי המוכנות המרכזיים:",
+    "nodes": [
+     {
+      "label": "ReadinessComponent",
+      "id": "RCM-01",
+      "fields": {
+       "name_he": "רכבים נגישים",
+       "family": "RESOURCES",
+       "required_quantity": 49,
+       "unit": "SEATS"
+      },
+      "rels": [
+       {
+        "type": "REALIZED_BY",
+        "to": "TRN-202",
+        "props": {
+         "share": 1.0
+        }
+       },
+       {
+        "type": "DEPENDS_ON",
+        "to": "RCM-02",
+        "props": {
+         "dependency_type": "PHYSICAL"
+        }
+       }
+      ]
+     },
+     {
+      "label": "ReadinessComponent",
+      "id": "RCM-02",
+      "fields": {
+       "name_he": "מקומות בקליטה מוגנת",
+       "family": "RESOURCES",
+       "required_quantity": 39200,
+       "unit": "BEDS"
+      },
+      "rels": [
+       {
+        "type": "REALIZED_BY",
+        "to": "SIT-101",
+        "props": {
+         "share": 0.3
+        }
+       },
+       {
+        "type": "REALIZED_BY",
+        "to": "SIT-102",
+        "props": {
+         "share": 0.5
+        }
+       },
+       {
+        "type": "REALIZED_BY",
+        "to": "SIT-103",
+        "props": {
+         "share": 0.2
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, המשימות הקריטיות בתת-הגרף",
+    "nodes": [
+     {
+      "label": "CriticalTask",
+      "id": "TSK-04",
+      "fields": {
+       "statement": "פינוי אוכלוסיות מיוחדות",
+       "criticality": "HIGH"
+      },
+      "rels": [
+       {
+        "type": "REQUIRES_CAPABILITY",
+        "to": "CAP-01"
+       }
+      ]
+     },
+     {
+      "label": "CriticalTask",
+      "id": "TSK-05",
+      "fields": {
+       "statement": "שיבוץ בקליטה",
+       "criticality": "CRITICAL"
+      },
+      "rels": [
+       {
+        "type": "REQUIRES_CAPABILITY",
+        "to": "CAP-02"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "Microsoft Graph, דוח מצרפי ברמת צוות (אושר משפטית ב-2026-09, ללא זיהוי אנשים), קובץ ona/2026-10-teams.json",
+    "raw": "{\"period\": \"2026-10\", \"level\": \"TEAM\", \"edges\": [\n {\"from\": \"מכלול אוכלוסייה (ORG-EHD)\", \"to\": \"תפעול גליל דרך (ORG-GDR)\", \"threads\": 41},\n {\"from\": \"מכלול קליטה (ORG-HTK)\", \"to\": \"תפעול גליל דרך (ORG-GDR)\", \"threads\": 6},\n {\"from\": \"מכלול אוכלוסייה (ORG-EHD)\", \"to\": \"מכלול קליטה (ORG-HTK)\", \"threads\": 58}]}"
+   }
+  ],
+  "processing": [
+   "בניית nx.DiGraph מ-23 הצמתים; לכל משימה קריטית בודקים nx.has_path מכל צומת מקור (TRN-201, TRN-202, SIT-101..103, AGR-401..403) אל המשימה.",
+   "הסרה בודדת של כל אחד מ-23 הצמתים: הסרת AGR-401 משאירה ל-TSK-04 אפס מסלולים (TRN-202 תלוי רק ב-AGR-401, ו-TRN-201 בלי מקומות נגישים). nx.articulation_points על התצוגה הלא-מכוונת מחזיר את AGR-401 ואת TRN-202.",
+   "חיפוש צירופים מונחה (2–4 הסרות, 1,771 צירופים של עד 3 צמתים מהמועמדים): TSK-05 מאבד מסלול רק כשמסירים יחד SIT-102 ו-AGR-403; אין צירוף קטן יותר.",
+   "ONA ברמת צוות: betweenness_centrality של ׳תפעול גליל דרך׳ = 0.62, הגבוה בגרף; תומך בממצא שהקשר לחברת ההסעות עובר בערוץ אחד. אין חישוב ברמת אדם.",
+   "המסקנה: צומת אחד שהסרתו מנתקת משימה קריטית = SPOF. התוצאה SIMULATED, השערה ולא ראיה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש SCN-80 עם TESTS ל-MIS-EVAC-REG-01",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "SimulationScenario",
+      "id": "SCN-80",
+      "fields": {
+       "delta": "הסרת AGR-401 (הסכם ההסעות הנגישות) מתת-הגרף",
+       "parameters": "MIS-EVAC-REG-01; 23 צמתים; הסרה בודדת + צירופים 2–3; networkx 3.3",
+       "outcome": "COLLAPSE",
+       "result_basis": "SIMULATED"
+      },
+      "rels": [
+       {
+        "type": "TESTS",
+        "to": "MIS-EVAC-REG-01"
+       },
+       {
+        "type": "FINDS",
+        "to": "BP-80"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: צומת חדש BP-80, מקושר מ-SCN-80 ב-FINDS",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "BreakingPoint",
+      "id": "BP-80",
+      "fields": {
+       "parameter": "מספר צמתים שהסרתם מנתקת את TSK-04",
+       "value": 1,
+       "unit": "COUNT",
+       "basis": "SIMULATED"
+      }
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "target": "Neo4j: צומת חדש GAP-851 עם AFFECTS ל-TSK-04",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Gap",
+      "id": "GAP-851",
+      "fields": {
+       "gap_kind": "READINESS",
+       "gap_type": "SPOF",
+       "magnitude": "AGR-401 הוא המסלול היחיד בין רכבים נגישים ל-TSK-04",
+       "severity": "CRITICAL",
+       "gap_status": "IDENTIFIED",
+       "created_by_type": "AI_PROPOSED"
+      },
+      "rels": [
+       {
+        "type": "AFFECTS",
+        "to": "TSK-04"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "pyod": {
+  "title": "PyOD מזהה שילוב חריג של שלושה מדדים במלון ׳גלי ים׳",
+  "scenario": "בהרצה הלילית של מאגד האותות החלשים (רכיב 6) ב-2026-11-25, המנוע שלף מ-PostgreSQL את סדרות המדדים של SIT-102. אף מדד לבדו לא חצה את הסף שלו, ולכן הופעל מודל ECOD של PyOD לזיהוי שילוב חריג.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "PostgreSQL, טבלה signals.indicator_series, indicator_id IN ('SIG-001','IND-SIT102-LONGSTAY','IND-SIT102-STAFF'), 365 ימים",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-001",
+      "fields": {
+       "indicator": "שיעור החדרים הפנויים במלון ׳גלי ים׳",
+       "baseline": "60%",
+       "current_value": "32%",
+       "window_days": 30
+      },
+      "rels": [
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       },
+       {
+        "type": "SIGNALS",
+        "to": "RSK-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, רשומות המצב של SIT-102 (MATCH (s:StateRecord)-[:DESCRIBES]->(:ReceptionSite {node_id:'SIT-102'}))",
+    "nodes": [
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-001",
+      "fields": {
+       "attribute": "available_rooms",
+       "value": "210",
+       "observed_at": "2026-09-01T00:00:00Z",
+       "existence": "EXISTS",
+       "verification_standing": "VERIFIED"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     },
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-851",
+      "fields": {
+       "attribute": "long_stay_bookings_share",
+       "value": "41%",
+       "observed_at": "2026-11-24T00:00:00Z",
+       "existence": "EXISTS",
+       "verification_standing": "REPORTED"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     },
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-852",
+      "fields": {
+       "attribute": "housekeeping_staff",
+       "value": "22",
+       "observed_at": "2026-11-24T00:00:00Z",
+       "existence": "EXISTS",
+       "verification_standing": "REPORTED"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "מטריצת תכונות יומית של 365 ימים × 3: חדרים פנויים (%), שיעור הזמנות ארוכות (%), צוות משק. הערכים ב-2026-11-24: 32%, 41%, 22.",
+   "בדיקה חד-ממדית: כל מדד בנפרד בתוך הטווח שלו (חדרים פנויים מעל רצפה של 30%, הזמנות ארוכות מתחת ל-45%, צוות מעל 20). אין קפיצה ואין סחיפה מעבר לסף.",
+   "from pyod.models.ecod import ECOD; clf = ECOD(contamination=0.03).fit(X[:-30]); ציון החריגה ליום האחרון 14.8, אחוזון 0.985 מול התפלגות האימון.",
+   "SIT-102 משרת משימה קריטית (TSK-05), ולכן הסף שקבע בעל רכיב 6 הוא אחוזון 0.95 (במשימות לא קריטיות 0.99). 0.985 > 0.95 → חריגה רב-ממדית.",
+   "פירוק התרומה לפי ECOD: הזמנות ארוכות 52%, חדרים פנויים 33%, צוות 15%. השילוב: המלון מתמלא באורחי קבע ומקטין צוות, כך שחדרים לא יתפנו בהתרעה של 12 שעות.",
+   "הכלי מייצר אות בלבד. האיגום מול RSK-01 נעשה בלוגיקת MRFPS."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש SIG-850 עם OBSERVED_ON ל-SIT-102 ו-SIGNALS ל-RSK-01",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-850",
+      "fields": {
+       "indicator": "שילוב חריג במלון ׳גלי ים׳: חדרים פנויים, הזמנות ארוכות וצוות משק",
+       "baseline": "אחוזון 0.95 (ECOD, 335 ימי אימון)",
+       "current_value": "אחוזון 0.985 (ציון 14.8)",
+       "window_days": 30,
+       "confidence": "MEDIUM",
+       "created_by_type": "AI_PROPOSED"
+      },
+      "rels": [
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       },
+       {
+        "type": "SIGNALS",
+        "to": "RSK-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "scikit-learn": {
+  "title": "scikit-learn מזהה קפיצה בחדרים הפנויים במלון ׳גלי ים׳",
+  "scenario": "בהרצה של מאגד האותות החלשים (רכיב 6) ב-2026-11-10, המנוע בדק את סדרת החדרים הפנויים של SIT-102 אחרי שנקלטה רשומת מצב חדשה. scikit-learn משמש כאן לשתי בדיקות: Isolation Forest לקפיצה ורגרסיה ליניארית לסחיפה.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "PostgreSQL, טבלה signals.indicator_series, indicator_id='SIG-001', 90 ימים אחרונים",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-001",
+      "fields": {
+       "indicator": "שיעור החדרים הפנויים במלון ׳גלי ים׳",
+       "baseline": "60%",
+       "current_value": "32%",
+       "window_days": 30
+      },
+      "rels": [
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, רשומות המצב של SIT-102 לפני ואחרי הקפיצה",
+    "nodes": [
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-001",
+      "fields": {
+       "attribute": "available_rooms",
+       "value": "210",
+       "observed_at": "2026-09-01T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     },
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-853",
+      "fields": {
+       "attribute": "available_rooms",
+       "value": "150",
+       "observed_at": "2026-11-09T00:00:00Z",
+       "existence": "EXISTS",
+       "verification_standing": "REPORTED"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "הסדרה: 90 תצפיות יומיות; המרה לשיעור מתוך 650 מקומות: 210 חדרים → 48% (ספטמבר), 150 חדרים → 32% (2026-11-09; ערך SIG-001 מעוגל לפי החישוב היומי).",
+   "קפיצה: IsolationForest(n_estimators=200, contamination=0.02, random_state=7) על שינויים יומיים (diff). השינוי של 2026-11-09 (-7 נקודות אחוז ביום אחד) מקבל decision_function = -0.21, מתחת ל-0; מסווג כחריג (predict = -1).",
+   "סחיפה: LinearRegression על 60 הימים האחרונים: שיפוע -0.27 נקודות אחוז ליום, R² = 0.88; ב-30 יום ירידה של כ-8 נקודות מעבר לקפיצה.",
+   "ספי בעל רכיב 6 למשימה קריטית (TSK-05): קפיצה = decision_function < -0.10; סחיפה = שיפוע < -0.20 ליום. שתי התבניות חוצות את הסף.",
+   "האות מתעדכן עם הערך החדש ועם רמת ביטחון; הוא אינו סיכון חדש אלא מחזק את SIGNALS הקיים ל-RSK-01."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: עדכון צומת SIG-001 (שדות current_value ו-confidence), הקשרים הקיימים נשמרים",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-001",
+      "fields": {
+       "indicator": "שיעור החדרים הפנויים במלון ׳גלי ים׳",
+       "current_value": "32% (קפיצה של -7 נק׳ ב-2026-11-09; שיפוע -0.27 ליום)",
+       "confidence": "MEDIUM",
+       "updated_at": "2026-11-10T02:15:00Z"
+      },
+      "rels": [
+       {
+        "type": "SIGNALS",
+        "to": "RSK-01"
+       },
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       }
+      ],
+      "changed": [
+       "current_value",
+       "confidence"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "prophet": {
+  "title": "Prophet קובע שהחדרים הפנויים ב׳גלי ים׳ נמוכים ב-17 נקודות מהטווח הצפוי",
+  "scenario": "בהרצה השבועית של מאגד האותות החלשים (רכיב 6) ב-2026-11-25, Prophet חישב מחדש את קו הבסיס של SIG-001. בלי קו בסיס עונתי, ירידה בנובמבר עלולה להיראות רגילה או חריגה בטעות.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "PostgreSQL, טבלה signals.indicator_series, indicator_id='SIG-001', 730 תצפיות יומיות (2024-11-26 עד 2026-11-24)",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-001",
+      "fields": {
+       "indicator": "שיעור החדרים הפנויים במלון ׳גלי ים׳",
+       "baseline": "60%",
+       "current_value": "32%",
+       "window_days": 30
+      },
+      "rels": [
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       },
+       {
+        "type": "SIGNALS",
+        "to": "RSK-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "קטלוג האינדיקטורים המוקדמים, catalog/indicators/reception.yaml, גרסה 1.4 (תוכן מומחים, מאושר בידי ROL-HTK-01)",
+    "raw": "- id: SIG-001\n  task_type: RECEPTION\n  model: prophet\n  min_history_days: 365\n  seasonality: [weekly, yearly]\n  holidays: [ראש השנה, סוכות, פסח, חופשת קיץ]\n  interval_width: 0.90"
+   }
+  ],
+  "processing": [
+   "בדיקת אורך: 730 ימים ≥ 365 הנדרשים, ולכן הסדרה מקבלת קו בסיס (סדרה קצרה הייתה מסומנת ׳חסרת קו בסיס׳).",
+   "m = Prophet(yearly_seasonality=True, weekly_seasonality=True, interval_width=0.90, holidays=holidays_df); m.fit(df); forecast = m.predict(future) — מודל additive: מגמה + עונתיות + חגים.",
+   "התחזית ל-30 הימים האחרונים: yhat ממוצע 58%, טווח 49%–66%. עונתיות נובמבר תורמת -4 נקודות מול ממוצע השנה; המגמה הרב-שנתית שטוחה.",
+   "הערך בפועל 32%, נמוך ב-17 נקודות מהגבול התחתון (49%) וב-26 נקודות מ-yhat. הסטייה מוזנת לזיהוי קפיצה וסחיפה.",
+   "קו הבסיס הקודם, 60% קבוע, מוחלף ב-58% עונתי; רוחב הטווח 90% נקבע בקטלוג בידי בעל הרכיב."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: עדכון צומת SIG-001 (שדה baseline), הקשרים הקיימים נשמרים",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-001",
+      "fields": {
+       "baseline": "58% (Prophet, טווח 90%: 49%–66%)",
+       "current_value": "32% (17 נק׳ מתחת לגבול התחתון)",
+       "updated_at": "2026-11-25T03:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "SIGNALS",
+        "to": "RSK-01"
+       },
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       }
+      ],
+      "changed": [
+       "baseline",
+       "current_value"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "bertopic": {
+  "title": "BERTopic מוצא נושא חוזר בתחקירים: רכבים נגישים שלא הגיעו",
+  "scenario": "ב-2026-10-25 נקלט תחקיר סבב אוקטובר (AAR-80) של מועצה אזורית עמק הדרור. המסלול הטקסטואלי של רכיב 6 הריץ BERTopic על כל התחקירים מ-2023 ואילך, אחרי התממה ב-Presidio.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צמתי AfterActionReview עם הטקסט ב-SharePoint (sharepoint://debriefs/*)",
+    "nodes": [
+     {
+      "label": "AfterActionReview",
+      "id": "AAR-01",
+      "fields": {
+       "review_type": "INTERNAL_DEBRIEF",
+       "published_at": "2025-06-01T00:00:00Z",
+       "repeat_findings_count": 4,
+       "description": "תחקיר תרגיל ׳אבן דרך 25׳"
+      },
+      "rels": [
+       {
+        "type": "PRODUCES",
+        "to": "LSN-001"
+       },
+       {
+        "type": "PRODUCES",
+        "to": "FND-EX8-83"
+       }
+      ]
+     },
+     {
+      "label": "AfterActionReview",
+      "id": "AAR-80",
+      "fields": {
+       "review_type": "INTERNAL_DEBRIEF",
+       "published_at": "2026-10-20T00:00:00Z",
+       "repeat_findings_count": 0,
+       "description": "תחקיר סבב אוקטובר 2026, עמק הדרור"
+      },
+      "rels": [
+       {
+        "type": "PRODUCES",
+        "to": "FND-EX8-82"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "SharePoint: sharepoint://debriefs/ehd-2026-10.docx סעיף 3.2, אחרי Presidio (שמות ומספרי טלפון הוחלפו)",
+    "raw": "״בבוקר השני הוזמנו רכבים נגישים לנחל אלה. עד הצהריים הגיעו שניים מתוך שישה, והנהג <PERSON> דיווח שהופנה לקו אחר. מכלול האוכלוסייה פנה ל-<PHONE_NUMBER> ולא נענה. שישה קשישים חיכו במועדון עד הערב.״"
+   }
+  ],
+  "processing": [
+   "קורפוס: 312 פסקאות מ-9 תחקירים (2023–2026), כולן אחרי התממה.",
+   "BERTopic(embedding_model='paraphrase-multilingual-MiniLM-L12-v2', hdbscan_model=HDBSCAN(min_cluster_size=10), vectorizer_model=CountVectorizer עם רשימת עצירה עברית) → 17 נושאים; c-TF-IDF מתייג נושא 7: ׳רכב_נגיש · לא_הגיע · הופנה · מכלול_אוכלוסייה׳ עם 34 פסקאות.",
+   "topics_over_time(docs, timestamps, nr_bins=8): נושא 7 הופיע בממוצע 3 פסקאות לחצי שנה ב-2023–2025, ו-14 פסקאות בחצי השנה האחרונה (כולל 9 מ-AAR-80).",
+   "נושא שתדירותו עולה פי 4.7 בחלון של 180 יום נרשם כאות טקסטואלי. זה אות, לא קביעת סיכון.",
+   "השוואת דמיון בין הממצא בתחקיר 2026 לממצא מ-AAR-01: דמיון קוסינוס 0.86 בין הפסקאות המייצגות → קישור REPEATS."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש SIG-852 עם OBSERVED_ON ל-TRN-202 ו-SIGNALS ל-RSK-80",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-852",
+      "fields": {
+       "indicator": "נושא חוזר בתחקירים: רכבים נגישים שלא הגיעו או הופנו לקו אחר",
+       "baseline": "3 פסקאות לחצי שנה (2023–2025)",
+       "current_value": "14 פסקאות בחצי השנה האחרונה",
+       "window_days": 180,
+       "confidence": "MEDIUM",
+       "created_by_type": "AI_PROPOSED"
+      },
+      "rels": [
+       {
+        "type": "OBSERVED_ON",
+        "to": "TRN-202"
+       },
+       {
+        "type": "SIGNALS",
+        "to": "RSK-80"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: צומת חדש FND-EX8-82 (מתחקיר AAR-80) עם REPEATS אל FND-EX8-83 (מתחקיר AAR-01)",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Finding",
+      "id": "FND-EX8-82",
+      "fields": {
+       "finding_type": "GAP_REPEAT_FINDING",
+       "severity": "HIGH",
+       "layer": 6,
+       "detected_by": "C6",
+       "finding_standing": "INDICATION",
+       "detected_at": "2026-10-25T04:00:00Z",
+       "description": "רכבים נגישים הופנו לקו אחר בזמן פינוי; אותו ממצא כמו בתרגיל 2025"
+      },
+      "rels": [
+       {
+        "type": "REPEATS",
+        "to": "FND-EX8-83"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "azure-ml": {
+  "title": "Azure ML מגיש ציון חריגה עם הסבר, ומעכב גרסת מודל חדשה עד אישור",
+  "scenario": "ב-2026-11-26 קרא מאגד האותות של רכיב 6 לנקודת הקצה הפנימית c6-anomaly-ep ב-Azure ML עם נתוני SIT-102. באותו לילה ניטור הנתונים זיהה סחיפה בקלט, והפעיל אימון מחדש שהפיק גרסה 4 שממתינה לאישור.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "PostgreSQL, טבלה signals.indicator_series (נכס נתונים ב-Azure ML: azureml:sit102-series:12)",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-001",
+      "fields": {
+       "indicator": "שיעור החדרים הפנויים במלון ׳גלי ים׳",
+       "baseline": "58% (Prophet, טווח 90%: 49%–66%)",
+       "current_value": "32%",
+       "window_days": 30
+      },
+      "rels": [
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, רשומות המצב של SIT-102 לבניית סדרת האימון",
+    "nodes": [
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-001",
+      "fields": {
+       "attribute": "available_rooms",
+       "value": "210",
+       "observed_at": "2026-09-01T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     },
+     {
+      "label": "StateRecord",
+      "id": "STR-SIT102-851",
+      "fields": {
+       "attribute": "long_stay_bookings_share",
+       "value": "41%",
+       "observed_at": "2026-11-24T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "SIT-102"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "קריאה לנקודת הקצה המנוהלת c6-anomaly-ep (deployment ׳blue׳, מודל c6-hotel-anomaly גרסה 3, IsolationForest ארוז כ-MLflow model) עם 3 תכונות → anomaly_score 0.81 (סף פרודקשן 0.70).",
+   "הסבריות: Responsible AI insights מחזיר feature importance: חדרים פנויים 0.61, הזמנות ארוכות 0.29, צוות משק 0.10. ההסבר מצורף לאות.",
+   "ניטור המודל (Azure ML model monitoring, data drift): PSI של long_stay_bookings_share = 0.27 > 0.20 → pipeline job retrain-c6 הופעל ואימן גרסה 4 על 365 ימים עדכניים.",
+   "גרסה 4 נרשמה ב-registry ונפרסה ל-deployment ׳green׳ עם 0% תעבורה. היא לא מפיקה אותות עד שבעל רכיב 6 מאשר.",
+   "המודלים עצמם הם PyOD, scikit-learn ו-Prophet; Azure ML רק מאמן, מגיש, מסביר ומנטר (במקום Azure AI Anomaly Detector שמופסק)."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: עדכון צומת SIG-001 דרך מאגד האותות (current_value ו-confidence, עם הנימוק בתיאור)",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "WeakSignal",
+      "id": "SIG-001",
+      "fields": {
+       "current_value": "32% (anomaly_score 0.81, מודל v3)",
+       "confidence": "MEDIUM",
+       "description": "נימוק: חדרים פנויים 0.61, הזמנות ארוכות 0.29, צוות משק 0.10",
+       "updated_at": "2026-11-26T02:40:00Z"
+      },
+      "rels": [
+       {
+        "type": "SIGNALS",
+        "to": "RSK-01"
+       },
+       {
+        "type": "OBSERVED_ON",
+        "to": "SIT-102"
+       }
+      ],
+      "changed": [
+       "current_value",
+       "confidence",
+       "description"
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "MLflow model registry (workspace mrfps-ml), מודל c6-hotel-anomaly",
+    "op": "EMIT",
+    "raw": "name: c6-hotel-anomaly\nversions:\n  3: {stage: Production, deployment: blue (100%), trained: 2026-08-03, data: azureml:sit102-series:9}\n  4: {stage: Staging,    deployment: green (0%),  trained: 2026-11-26, data: azureml:sit102-series:12,\n      trigger: data_drift PSI=0.27, approval: PENDING (owner C6)}\nsignal_lineage: SIG-001@2026-11-26T02:40Z -> c6-hotel-anomaly:3"
+   }
+  ],
+  "human": "בעל רכיב 6 רואה את השוואת v3 מול v4 על נתוני נובמבר ואת דוח הסחיפה, ומחליט אם להעביר את התעבורה ל-green."
+ },
+ "pm4py": {
+  "title": "PM4Py מראה ש-29 מתוך 46 טיפולים בפערים דילגו על אימות בגורם שני",
+  "scenario": "ועדת הממשל של רכיב 8 אישרה ב-2026-09 לנתח את תהליך ׳טיפול בפער עד סגירה׳. ב-2026-11-28 חילץ MRFPS יומן אירועים של 46 פעולות מתקנות מ-2024 עד 2026 והריץ PM4Py מול הנוהל PRC-001.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת PRC-001 ומודל ה-BPMN שלו (sharepoint://procedures/prc-001-v2.0.bpmn)",
+    "nodes": [
+     {
+      "label": "Procedure",
+      "id": "PRC-001",
+      "fields": {
+       "name_he": "נוהל שיבוץ מפונים ברשות קולטת",
+       "procedure_type": "SOP",
+       "issued_at": "2018-02-01T00:00:00Z",
+       "review_due": "2023-02-01T00:00:00Z",
+       "version": "2.0"
+      }
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j ומערכת המשימות: 46 צמתי CorrectiveAction שהתהליך שלהם נותח. שתי דוגמאות:",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-001",
+      "fields": {
+       "action": "חתימה על הסכם הסעות נגישות חדש (50 מקומות)",
+       "due_date": "2026-12-31T00:00:00Z",
+       "resources": "380,000 ₪",
+       "closure_test": "הסכם חתום ותרגיל הפעלה מוצלח",
+       "action_status": "IN_PROGRESS"
+      },
+      "rels": [
+       {
+        "type": "IMPLEMENTS",
+        "to": "DEC-001"
+       },
+       {
+        "type": "ADDRESSES",
+        "to": "GAP-001"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-EHD-02"
+       }
+      ]
+     },
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-850",
+      "fields": {
+       "action": "הקצאת כיתות קולטות בחוף התכלת לתלמידי נחל אלה",
+       "action_status": "VERIFIED",
+       "due_date": "2025-09-01T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "IMPLEMENTS",
+        "to": "DEC-001"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "Kafka topic mrfps.tasks.events, offsets 40112–40987, מומר ל-CSV של pm4py (מזהי אנשים הוסרו לפני הייצוא)",
+    "raw": "case_id,activity,timestamp,org_unit\nCA-850,DECIDED,2025-06-10T09:00Z,מכלול אוכלוסייה\nCA-850,ASSIGNED,2025-06-12T11:30Z,מכלול אוכלוסייה\nCA-850,IMPLEMENTED,2025-08-20T15:00Z,מכלול קליטה\nCA-850,VERIFIED,2025-08-21T08:00Z,מכלול קליטה\nCA-001,DECIDED,2026-10-05T10:00Z,מכלול אוכלוסייה\n...(46 cases, 288 events)"
+   }
+  ],
+  "processing": [
+   "log = pm4py.format_dataframe(df, case_id='case_id', activity_key='activity', timestamp_key='timestamp'); net, im, fm = pm4py.discover_petri_net_inductive(log) → המסלול הנפוץ בפועל: DECIDED → ASSIGNED → IN_PROGRESS → IMPLEMENTED → VERIFIED, בלי IN_VERIFICATION.",
+   "מודל הנוהל מ-PRC-001 דורש IN_VERIFICATION בידי יחידה שונה מהיחידה המבצעת. pm4py.fitness_token_based_replay(log, net_proc, im, fm) → log_fitness 0.71.",
+   "29 מתוך 46 מקרים (63%) עברו מ-IMPLEMENTED ישר ל-VERIFIED; ב-24 מהם אותה יחידה ביצעה ואימתה (כמו CA-850).",
+   "זמן מחזור חציוני DECIDED → VERIFIED: 41 יום, מול 30 בנוהל. בנוסף, PRC-001 עבר את מועד הסקירה (2023-02-01) ולא עודכן.",
+   "הפלט ברמת תהליך ויחידה בלבד: אין חישוב לפי עובד, גם לא ספירה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש FND-EX8-84, קשר HAS_FINDING מ-PRC-001",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Finding",
+      "id": "FND-EX8-84",
+      "fields": {
+       "finding_type": "PROCESS_DEVIATION",
+       "severity": "HIGH",
+       "layer": 8,
+       "detected_by": "C8",
+       "finding_standing": "INDICATION",
+       "subject_level": "PROCESS",
+       "detected_at": "2026-11-28T10:00:00Z",
+       "description": "63% מהטיפולים בפערים דילגו על שלב האימות בגורם שני; fitness 0.71 מול PRC-001"
+      }
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "PostgreSQL, טבלה c8.aggregate_metrics, שורה חדשה לתקופה 2024-01 – 2026-11",
+    "op": "EMIT",
+    "raw": "process=gap_handling  period=2024-01..2026-11  cases=46\nfitness=0.71  skip_verification_rate=0.63  same_unit_verification=24\nmedian_cycle_days=41  procedure_cycle_days=30  procedure_review_overdue=true\nsubject_level=PROCESS  approved_scope=GOV-C8-2026-09"
+   }
+  ],
+  "human": "ועדת הממשל של רכיב 8 אישרה מראש את התהליך הזה לניתוח. הממצא מוצג לבעלת התחום כ-INDICATION ברמת תהליך, והיא מחליטה אם לאשר אותו ולפתוח עדכון של PRC-001."
+ },
+ "python": {
+  "title": "סימולציית Monte Carlo ב-Python: אף הרצה לא עומדת ב-6 שעות להסעה נגישה",
+  "scenario": "ב-2026-11-29 הריץ שירות Python של מנוע מרווח המוכנות (רכיבים 4 ו-7) את SCN-01 על דרישה RR-01: 40% מתפנים עצמאית והציר הראשי בתנאי. השירות שלף את הקלט מ-Neo4j וכתב חזרה נקודת שבירה והערכת מרווח עם גרסת הקוד.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, רשומות המצב של TRN-202 ו-RTE-301 התקפות ב-2026-11-29 (WHERE s.valid_from <= date() AND s.valid_to > date())",
+    "nodes": [
+     {
+      "label": "StateRecord",
+      "id": "STR-TRN202-001",
+      "fields": {
+       "attribute": "accessible_seats_available",
+       "value": "24",
+       "existence": "PARTIAL",
+       "verification_standing": "REPORTED",
+       "observed_at": "2025-02-10T00:00:00Z",
+       "valid_from": "2025-02-11T00:00:00Z",
+       "valid_to": "2026-12-31T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "TRN-202"
+       },
+       {
+        "type": "ANCHORED_TO",
+        "to": "RR-01"
+       }
+      ]
+     },
+     {
+      "label": "StateRecord",
+      "id": "STR-RTE301-851",
+      "fields": {
+       "attribute": "travel_minutes_under_fire",
+       "value": "95–160",
+       "existence": "EXISTS",
+       "verification_standing": "ESTIMATED",
+       "observed_at": "2026-10-01T00:00:00Z",
+       "valid_from": "2026-10-01T00:00:00Z",
+       "valid_to": "2026-12-31T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DESCRIBES",
+        "to": "RTE-301"
+       },
+       {
+        "type": "ANCHORED_TO",
+        "to": "RR-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת RR-01",
+    "nodes": [
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-01",
+      "fields": {
+       "statement": "הסעה נגישה לכל בני 75 ומעלה ולבעלי מוגבלות ביישובי 0–2 ק״מ תוך 6 שעות",
+       "acceptance_threshold": 6,
+       "unit": "HOURS",
+       "threshold_status": "DECLARED_UNVERIFIED",
+       "criticality": "CRITICAL"
+      },
+      "rels": [
+       {
+        "type": "HAS_COMPONENT",
+        "to": "RCM-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "Neo4j, צומת SCN-01",
+    "nodes": [
+     {
+      "label": "SimulationScenario",
+      "id": "SCN-01",
+      "fields": {
+       "delta": "40% מתפנים עצמאית, הציר הראשי חסום",
+       "parameters": "SCR-B; RTE-301=UNSAFE; self=40%",
+       "outcome": "DEGRADED",
+       "result_basis": "SIMULATED"
+      },
+      "rels": [
+       {
+        "type": "TESTS",
+        "to": "ASM-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "פרמטרים ומקורם: זמן הפעלה של TRN-202 ~ משולשת(4, 8, 12) שעות, מ-activation_hours=8 ומ-history.activation_outcomes; זמן נסיעה ~ אחידה(95, 160) דקות לכיוון מ-STR-RTE301-851; 24 מקומות נגישים לסבב; 49 מקומות נדרשים (RCM-01) → 3 סבבים.",
+   "numpy, 10,000 הרצות (seed=2026): זמן סיום = הפעלה + 2 סבבים הלוך ושוב + נסיעה אחרונה בכיוון אחד = A + 5T. ממוצע 5T ≈ 5 × 2.1 = 10.6 שעות; חציון זמן הסיום 18.6 שעות; P90 = 20.9 שעות.",
+   "P(סיום ≤ 6 שעות) = 0 / 10,000: גם ההפעלה המהירה ביותר (4 שעות) ועוד 5 נסיעות של 95 דקות לפחות (7.9 שעות) חורגות מהסף. מרווח המוכנות: (6 − 18.6) / 6 = -2.10.",
+   "חיפוש נקודת שבירה (חיפוש בינארי על זמן ההפעלה עם 50 מקומות נגישים, כלומר סבב אחד): עמידה ב-6 שעות ב-90% מההרצות דורשת A + T ≤ 6, ועם P90 של T = 2.56 שעות, זמן הפעלה של עד 3.4 שעות.",
+   "קלט בלי מקור לא נכנס: זמינות נהגים תחת ירי אין לה התפלגות, ולכן לא נוספה כפרמטר והתוצאה מסומנת כחסם עליון אופטימי.",
+   "גרסת הקוד margin-svc 1.6.2 ו-hash הקלט נשמרים לכל תוצאה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש BP-81, קשר FINDS מ-SCN-01",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "BreakingPoint",
+      "id": "BP-81",
+      "fields": {
+       "parameter": "זמן הפעלה מרבי של רכבים נגישים (50 מקומות) לעמידה בסף 6 שעות",
+       "value": 3.4,
+       "unit": "HOURS",
+       "basis": "SIMULATED",
+       "description": "margin-svc 1.6.2, 10,000 הרצות, input sha256:5e1d…"
+      }
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: צומת חדש RA-851 עם ASSESSES ל-RR-01",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "ReadinessAssessment",
+      "id": "RA-851",
+      "fields": {
+       "assessed_at": "2026-11-29T11:00:00Z",
+       "comparison_result": "GAP",
+       "readiness_margin": -2.1,
+       "dimensions": "זמן: חציון 18.6 ש׳, P90 20.9 ש׳; P(≤6 ש׳)=0 מתוך 10,000",
+       "requirement_version": "1.0",
+       "epistemic_class": "I"
+      },
+      "rels": [
+       {
+        "type": "ASSESSES",
+        "to": "RR-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "temporal": {
+  "title": "Temporal מעביר את CA-001 לאימות ומשאיר את הסגירה לבעל הסמכות",
+  "scenario": "workflow ca-CA-001 רץ ב-Temporal מאז 2026-10-06, בתוך סוכן מעקב הפעולות של רכיב 10. ב-2026-12-03 הגיע אות שההסכם נחתם, וב-2026-12-10 נערך תרגיל הפעלה עם 50 מקומות נגישים.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת CA-001 (נטען כקלט ה-workflow בכל activity)",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-001",
+      "fields": {
+       "action": "חתימה על הסכם הסעות נגישות חדש (50 מקומות)",
+       "due_date": "2026-12-31T00:00:00Z",
+       "resources": "380,000 ₪",
+       "closure_test": "הסכם חתום ותרגיל הפעלה מוצלח",
+       "action_status": "IN_PROGRESS"
+      },
+      "rels": [
+       {
+        "type": "IMPLEMENTS",
+        "to": "DEC-001"
+       },
+       {
+        "type": "ADDRESSES",
+        "to": "GAP-001"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-EHD-02"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת GAP-001",
+    "nodes": [
+     {
+      "label": "Gap",
+      "id": "GAP-001",
+      "fields": {
+       "gap_kind": "READINESS",
+       "gap_type": "CAPACITY_SHORTFALL",
+       "magnitude": "24 מקומות נגישים מול 49 נדרשים",
+       "severity": "CRITICAL",
+       "gap_status": "ASSIGNED"
+      },
+      "rels": [
+       {
+        "type": "AFFECTS",
+        "to": "TSK-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "Temporal signals ל-workflow ca-CA-001 (מקור: כרטיס ServiceNow MRFPS0001042 ומנוע האימות)",
+    "raw": "2026-12-03T14:12Z  signal ca_implemented   {\"source\": \"servicenow\", \"ticket\": \"MRFPS0001042\", \"evidence\": \"sharepoint://contracts/gdr-accessible-2026.pdf\"}\n2026-12-10T19:30Z  signal verification_result {\"verification_id\": \"VER-850\", \"type\": \"PERFORMANCE\", \"outcome\": \"EFFECTIVE\", \"verifier_role\": \"ROL-MRF-01\", \"detail\": \"50 מקומות נגישים הגיעו בתוך 5.2 שעות\"}"
+   }
+  ],
+  "processing": [
+   "מכונת המצבים ב-workflow: IN_PROGRESS → IMPLEMENTED עם האות ca_implemented ב-2026-12-03. טיימר המועד (2026-12-31) עדיין פעיל ולא הופעלה הסלמה.",
+   "המעבר ל-IN_VERIFICATION מפעיל activity start_verification אצל מנוע האימות עם מבחן הסגירה: ׳הסכם חתום ותרגיל הפעלה מוצלח׳.",
+   "בדיקת הפרדת סמכויות לפני קבלת התוצאה: VERIFIED_BY = ROL-MRF-01, OWNED_BY = ROL-EHD-02; שונים → מותר.",
+   "האות verification_result: 50 מקומות בתוך 5.2 שעות, מתחת לסף 6 שעות של RR-01, outcome=EFFECTIVE → הפעולה VERIFIED והפער VERIFIED.",
+   "שער הסגירה (CLOSED) לא נפתח אוטומטית: ה-workflow ממתין לאות closure_approved מבעל הסמכות ROL-EHD-01. אם האימות היה NOT_EFFECTIVE, הפער היה חוזר ל-REOPENED.",
+   "אם ה-worker נופל באמצע, Temporal משחזר את המצב מהיסטוריית האירועים וממשיך מאותה נקודה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: גרסה חדשה של CA-001; הגרסה הקודמת נסגרת ב-valid_to=2026-12-10T19:31Z",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-001",
+      "fields": {
+       "action_status": "VERIFIED",
+       "updated_at": "2026-12-10T19:31:00Z",
+       "updated_by": "temporal:ca-CA-001",
+       "valid_from": "2026-12-10T19:31:00Z"
+      },
+      "changed": [
+       "action_status",
+       "updated_at"
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: עדכון GAP-001; VER-850 (צומת האימות) מקושר אליו ב-VERIFIES",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "Gap",
+      "id": "GAP-001",
+      "fields": {
+       "gap_status": "VERIFIED",
+       "updated_at": "2026-12-10T19:31:00Z"
+      },
+      "changed": [
+       "gap_status"
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "target": "יומן הביקורת (Immutable Blob, audit/2026/12/ca-CA-001.jsonl), שלוש רשומות",
+    "op": "EMIT",
+    "raw": "{\"ts\":\"2026-12-03T14:12:05Z\",\"workflow\":\"ca-CA-001\",\"from\":\"IN_PROGRESS\",\"to\":\"IMPLEMENTED\",\"actor\":\"servicenow:MRFPS0001042\"}\n{\"ts\":\"2026-12-03T14:12:06Z\",\"workflow\":\"ca-CA-001\",\"from\":\"IMPLEMENTED\",\"to\":\"IN_VERIFICATION\",\"actor\":\"temporal\",\"activity\":\"start_verification\"}\n{\"ts\":\"2026-12-10T19:31:00Z\",\"workflow\":\"ca-CA-001\",\"from\":\"IN_VERIFICATION\",\"to\":\"VERIFIED\",\"actor\":\"ROL-MRF-01\",\"verification\":\"VER-850\",\"sod_check\":\"PASS\"}"
+   }
+  ],
+  "human": "המאמתת העצמאית ROL-MRF-01 אישרה את תוצאת התרגיל. ראש המועצה ROL-EHD-01 רואה בטופס הסגירה את ההסכם החתום ואת התוצאה, 5.2 שעות מול סף של 6, ומחליט אם לסגור את GAP-001."
+ },
+ "camunda": {
+  "title": "Camunda מסווג את RR-01 כפער ואת RR-05 כלא בר השוואה, ומנתב את ההמלצה לאישור",
+  "scenario": "ב-2026-10-04 הריץ מנוע ההשוואה של רכיב 4 את טבלת ה-DMN readiness_compare על הדרישות של תרחיש ב. באותו יום נפתח תהליך BPMN לאישור ההמלצה REC-001, וב-2026-10-05 ראש המועצה השלים את המשימה ב-Tasklist.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת DR-80 והטבלה dmn/readiness_compare_v2 שהוא מפנה אליה (נפרסה ל-Camunda כ-decision key readiness_compare, version 2)",
+    "nodes": [
+     {
+      "label": "DecisionRule",
+      "id": "DR-80",
+      "fields": {
+       "rule_type": "READINESS_GATE",
+       "condition_expression": "proven_value מול acceptance_threshold לפי unit, threshold_status ו-overall_confidence",
+       "action": "סיווג MATCH / GAP / UNKNOWN / NOT_COMPARABLE",
+       "max_decision_hours": 1,
+       "dmn_ref": "dmn/readiness_compare_v2",
+       "version": "2.0",
+       "valid_from": "2026-07-01T00:00:00Z",
+       "valid_to": "2027-06-30T00:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "DECIDED_BY",
+        "to": "ROL-MRF-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צמתי RR-01 ו-RR-05",
+    "nodes": [
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-01",
+      "fields": {
+       "acceptance_threshold": 6,
+       "unit": "HOURS",
+       "threshold_status": "DECLARED_UNVERIFIED",
+       "approval_status": "APPROVED",
+       "version": "1.0"
+      }
+     },
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-05",
+      "fields": {
+       "unit": "DAYS",
+       "threshold_status": "THRESHOLD_MISSING",
+       "approval_status": "PROPOSED_BY_AI",
+       "version": "0.1"
+      }
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "Neo4j, צומת EV-001 (הראיה על RR-01; ל-RR-05 אין ראיה)",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-001",
+      "fields": {
+       "evidence_type": "EXERCISE_RESULT",
+       "observed_at": "2025-05-14T00:00:00Z",
+       "overall_confidence": "LOW",
+       "verification_status": "UNVERIFIED"
+      }
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "קריאה: POST /engine-rest/decision-definition/key/readiness_compare/evaluate עם variables: threshold_status, acceptance_threshold, proven_value, overall_confidence. hit policy FIRST, 5 כללים.",
+   "RR-01: proven_value = 7.5 שעות (זמן ההגעה האחרון בתרגיל לפי EV-001), סף 6. כלל 1 (threshold_status = THRESHOLD_MISSING) לא חל; כלל 3: proven_value > acceptance_threshold וגם unit = HOURS → GAP. overall_confidence = LOW → readiness_level = DECLARED.",
+   "RR-05: כלל 1 חל → NOT_COMPARABLE. אין ציון ואין ברירת מחדל לסף.",
+   "RR-05 במעמד PROPOSED_BY_AI, ולכן נפתחת user task ׳אישור דרישה׳ לבעלת התחום ROL-MRF-01 בתהליך requirement_approval.",
+   "תהליך recommendation_approval ל-REC-001: user task ׳החלטה על המלצה׳ עם candidateGroup=ROL-EHD-01. ראש המועצה השלים אותה ב-2026-10-05 עם decision_option=APPROVE; התשובה נכתבת לגרף ולביקורת."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: שני צמתי ReadinessAssessment חדשים עם ASSESSES",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "ReadinessAssessment",
+      "id": "RA-852",
+      "fields": {
+       "assessed_at": "2026-10-04T08:00:00Z",
+       "comparison_result": "GAP",
+       "readiness_level": "DECLARED",
+       "requirement_version": "1.0",
+       "description": "dmn readiness_compare v2, rule 3"
+      },
+      "rels": [
+       {
+        "type": "ASSESSES",
+        "to": "RR-01"
+       },
+       {
+        "type": "USED_EVIDENCE",
+        "to": "EV-001"
+       }
+      ]
+     },
+     {
+      "label": "ReadinessAssessment",
+      "id": "RA-853",
+      "fields": {
+       "assessed_at": "2026-10-04T08:00:00Z",
+       "comparison_result": "NOT_COMPARABLE",
+       "requirement_version": "0.1",
+       "description": "dmn readiness_compare v2, rule 1: THRESHOLD_MISSING"
+      },
+      "rels": [
+       {
+        "type": "ASSESSES",
+        "to": "RR-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: צומת DEC-001 שנוצר מתשובת ה-user task (Camunda task id 7f3e-…-a12)",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Decision",
+      "id": "DEC-001",
+      "fields": {
+       "decision_type": "RECOMMENDATION_RESPONSE",
+       "decision_option": "APPROVE",
+       "decided_at": "2026-10-05T00:00:00Z",
+       "timing": "IN_ADVANCE",
+       "rationale": "פער קריטי באוכלוסייה רגישה; התקציב יגיע ממשרד השלטון המקומי"
+      },
+      "rels": [
+       {
+        "type": "DECIDED_BY",
+        "to": "ROL-EHD-01"
+       },
+       {
+        "type": "RESPONDS_WITH",
+        "to": "REC-001"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "target": "Camunda Tasklist, משימה פתוחה בתור של ROL-MRF-01",
+    "op": "EMIT",
+    "raw": "{\"id\": \"c21b-…-9e0\", \"name\": \"אישור דרישה RR-05\", \"processDefinitionKey\": \"requirement_approval\", \"candidateGroups\": [\"ROL-MRF-01\"], \"created\": \"2026-10-04T08:00:05Z\",\n \"variables\": {\"requirement\": \"RR-05\", \"approval_status\": \"PROPOSED_BY_AI\", \"missing\": \"acceptance_threshold\", \"comparison_result\": \"NOT_COMPARABLE\"}}"
+   }
+  ],
+  "human": "ראש המועצה ROL-EHD-01 ראה ב-Tasklist את REC-001 עם הפער ב-RR-01 ואישר אותה. בעלת התחום ROL-MRF-01 צריכה לקבוע סף ל-RR-05 או לדחות את הדרישה; עד אז ההשוואה נשארת NOT_COMPARABLE."
+ },
+ "drools": {
+  "title": "Drools מסווג את זמן השיבוץ כפער ולא ממציא סף לחזרת התלמידים",
+  "scenario": "בפיילוט של מנוע הכללים MRFPS-0145 (רכיבים 1 ו-4) ב-2026-11-30, אותם ספי קבלה נטענו ל-Drools כחלופה ל-DMN. מנוע ההשוואה שלח עובדות על RR-04 ו-RR-05 מתרגיל ׳אבן דרך 25׳.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת DR-80; הכלל נכתב כקובץ rules/readiness_compare.drl בגרסה 2.0",
+    "nodes": [
+     {
+      "label": "DecisionRule",
+      "id": "DR-80",
+      "fields": {
+       "rule_type": "READINESS_GATE",
+       "condition_expression": "proven_value מול acceptance_threshold לפי unit ו-threshold_status",
+       "action": "סיווג MATCH / GAP / UNKNOWN / NOT_COMPARABLE",
+       "version": "2.0"
+      }
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צמתי RR-04 ו-RR-05",
+    "nodes": [
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-04",
+      "fields": {
+       "statement": "שיבוץ מפונים מאורגנים תוך 24 שעות",
+       "acceptance_threshold": 24,
+       "unit": "HOURS",
+       "threshold_status": "DECLARED_UNVERIFIED"
+      }
+     },
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-05",
+      "fields": {
+       "statement": "חזרת תלמידים ללימודים במקום הקליטה",
+       "unit": "DAYS",
+       "threshold_status": "THRESHOLD_MISSING"
+      }
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "קטע מה-DRL: rule \"missing-threshold\" salience 100 when $r : Requirement(thresholdStatus == \"THRESHOLD_MISSING\") then insert(new Result($r, \"NOT_COMPARABLE\")); end",
+   "rule \"hours-over-threshold\" when $r : Requirement(unit == \"HOURS\", $t : acceptanceThreshold) $m : Measurement(requirement == $r, value > $t) not Result(requirement == $r) then insert(new Result($r, \"GAP\")); end",
+   "עובדות: Measurement(RR-04, 31 שעות, מתרגיל 2025: זמן השיבוץ של המפונה האחרון) ו-Requirement(RR-05) בלי סף. kieSession.fireAllRules() → 2 כללים הופעלו.",
+   "RR-04: 31 > 24 → GAP, חריגה של 7 שעות. RR-05: NOT_COMPARABLE; אין ברירת מחדל.",
+   "AgendaEventListener רושם אילו כללים הופעלו (hours-over-threshold, missing-threshold) לצורך הסבר. כל תוצאה נכתבת כגרסה חדשה עם valid_from, והקודמת נסגרת ב-valid_to."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: שני צמתי ReadinessAssessment חדשים עם ASSESSES (ההערכות הקודמות על אותן דרישות נסגרות ב-valid_to)",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "ReadinessAssessment",
+      "id": "RA-854",
+      "fields": {
+       "assessed_at": "2026-11-30T10:00:00Z",
+       "comparison_result": "GAP",
+       "dimensions": "זמן שיבוץ: 31 ש׳ מול 24",
+       "valid_from": "2026-11-30T10:00:00Z",
+       "description": "drools rule hours-over-threshold"
+      },
+      "rels": [
+       {
+        "type": "ASSESSES",
+        "to": "RR-04"
+       }
+      ]
+     },
+     {
+      "label": "ReadinessAssessment",
+      "id": "RA-855",
+      "fields": {
+       "assessed_at": "2026-11-30T10:00:00Z",
+       "comparison_result": "NOT_COMPARABLE",
+       "valid_from": "2026-11-30T10:00:00Z",
+       "description": "drools rule missing-threshold"
+      },
+      "rels": [
+       {
+        "type": "ASSESSES",
+        "to": "RR-05"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "opa": {
+  "title": "OPA מסמן את EV-001 לאימות מחדש וחוסם סוכן שניסה לכתוב ראיה",
+  "scenario": "ב-2026-11-15 שאל שופט הראיות (רכיב 3) את OPA על מצב ההתיישנות של EV-001, ומנוע עץ הדרישות (רכיב 1) ביקש בדיקת עקביות על RR-03 ו-RR-05. באותה דקה ניסה העמית הביקורתי לעדכן ראיה, ושכבת האבטחה שאלה את OPA אם הוא רשאי.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת EV-001 (נשלח כ-input.evidence לנתיב /v1/data/mrfps/decay)",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-001",
+      "fields": {
+       "evidence_type": "EXERCISE_RESULT",
+       "observed_at": "2025-05-14T00:00:00Z",
+       "freshness": "MEDIUM",
+       "reverify_by": "2026-05-14T00:00:00Z",
+       "verification_status": "UNVERIFIED"
+      }
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צמתי RR-03 ו-RR-05 (נשלחים לנתיב /v1/data/mrfps/tree/consistency)",
+    "nodes": [
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-03",
+      "fields": {
+       "statement": "מרשם מפונים מאוחד שמכסה גם מתפנים עצמאיים",
+       "req_type": "STRUCTURAL",
+       "threshold_status": "BINARY",
+       "approval_status": "APPROVED"
+      }
+     },
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-05",
+      "fields": {
+       "statement": "חזרת תלמידים ללימודים במקום הקליטה",
+       "req_type": "SOFT",
+       "threshold_status": "THRESHOLD_MISSING",
+       "approval_status": "PROPOSED_BY_AI"
+      }
+     }
+    ]
+   },
+   {
+    "io": 2,
+    "source": "Entra ID, access token של זהות מנוהלת (claims רלוונטיים)",
+    "raw": "{\"appid\": \"mrfps-agent-critical-peer\", \"roles\": [\"Evidence.Read\", \"Challenge.Write\"], \"oid\": \"a3f0…\", \"iat\": 1794981600}\nבקשה: {\"action\": \"write\", \"resource\": {\"label\": \"Evidence\", \"id\": \"EV-003\", \"field\": \"overall_confidence\"}}"
+   }
+  ],
+  "processing": [
+   "חבילת mrfps.decay (Rego, גרסה 1.3, אושרה כתוכן): EXERCISE_RESULT תקפה 12 חודשים; אחרי reverify_by הרעננות יורדת ל-LOW והסטטוס REQUIRES_REVERIFICATION. היום 2026-11-15 אחרי 2026-05-14 ב-185 יום → freshness=LOW, verification_status=REQUIRES_REVERIFICATION, reverify_by נשאר 2026-05-14 כמועד שעבר.",
+   "חבילת mrfps.tree.consistency: RR-03 עוברת (STRUCTURAL + BINARY). RR-05 מחזירה violation ׳SOFT עם THRESHOLD_MISSING במעמד PROPOSED_BY_AI אינה יכולה להיכנס לעץ הפעיל׳.",
+   "חבילת mrfps.authz: allow if input.action == \"write\" and input.resource.label == \"Evidence\" and \"Evidence.Write\" in input.token.roles. לסוכן יש רק Evidence.Read ו-Challenge.Write → allow=false.",
+   "opa test ./policies: 42 בדיקות יחידה עברו לפני הפריסה של חבילה 1.3.",
+   "שלוש ההחלטות נרשמות ב-decision log; ה-deny נשלח גם ליומן הביקורת."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: עדכון צומת EV-001 בידי שופט הראיות לפי תשובת OPA",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "Evidence",
+      "id": "EV-001",
+      "fields": {
+       "freshness": "LOW",
+       "verification_status": "REQUIRES_REVERIFICATION",
+       "reverify_by": "2026-05-14T00:00:00Z",
+       "updated_at": "2026-11-15T08:00:02Z"
+      },
+      "changed": [
+       "freshness",
+       "verification_status"
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "יומן הביקורת, דרך OPA decision logs (plugin decision_logs → Immutable Blob audit/opa/2026-11-15.jsonl)",
+    "op": "EMIT",
+    "raw": "{\"decision_id\":\"9b1e…\",\"path\":\"mrfps/decay\",\"input\":{\"evidence\":\"EV-001\"},\"result\":{\"freshness\":\"LOW\",\"verification_status\":\"REQUIRES_REVERIFICATION\",\"days_overdue\":185},\"timestamp\":\"2026-11-15T08:00:01Z\",\"bundles\":{\"mrfps\":{\"revision\":\"1.3\"}}}\n{\"decision_id\":\"9b1f…\",\"path\":\"mrfps/tree/consistency\",\"input\":{\"requirements\":[\"RR-03\",\"RR-05\"]},\"result\":{\"violations\":[{\"id\":\"RR-05\",\"rule\":\"soft_without_threshold\"}]},\"timestamp\":\"2026-11-15T08:00:01Z\"}\n{\"decision_id\":\"9b20…\",\"path\":\"mrfps/authz/allow\",\"input\":{\"appid\":\"mrfps-agent-critical-peer\",\"action\":\"write\",\"resource\":\"Evidence/EV-003\"},\"result\":false,\"timestamp\":\"2026-11-15T08:00:03Z\"}"
+   }
+  ],
+  "human": ""
+ },
+ "flowable": {
+  "title": "Flowable בבדיקה: אימות חלקי של תרגיל הפתע מחזיר את הפעולה לביצוע",
+  "scenario": "בבדיקת החלופה Flowable לרכיב 10 (2026-12-02), תהליך האימות של CA-852 רץ בסביבת בדיקה מקבילה ל-Camunda. CA-852 היא תרגיל הפעלת פתע של 10 רכבים נגישים, שנולד מבקשת הראיה ER-01.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת CA-852 (משתנה תהליך caId בתהליך corrective_action_lifecycle, process instance 52011)",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-852",
+      "fields": {
+       "action": "תרגיל הפעלת פתע של 10 רכבים נגישים לנחל אלה",
+       "due_date": "2026-11-30T00:00:00Z",
+       "closure_test": "לפחות 9 מ-10 רכבים מגיעים בתוך 6 שעות",
+       "action_status": "IN_VERIFICATION"
+      },
+      "rels": [
+       {
+        "type": "ADDRESSES",
+        "to": "GAP-003"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-GDR-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת VER-852 (נכתב בידי מנוע האימות ומוזן כ-completion של user task ׳verify_action׳)",
+    "nodes": [
+     {
+      "label": "Verification",
+      "id": "VER-852",
+      "fields": {
+       "verification_type": "CONDITION",
+       "outcome": "PARTIALLY_EFFECTIVE",
+       "verified_at": "2026-12-01T00:00:00Z",
+       "description": "7 מ-10 רכבים הגיעו בתוך 6 שעות; 3 הגיעו אחרי 7–8 שעות"
+      },
+      "rels": [
+       {
+        "type": "VERIFIES",
+        "to": "CA-852"
+       },
+       {
+        "type": "VERIFIED_BY",
+        "to": "ROL-MRF-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "ה-user task verify_action (flowable:candidateGroups=\"ROL-MRF-01\") הושלם דרך REST: POST /flowable-rest/service/runtime/tasks/{taskId} עם action=complete ו-outcome=PARTIALLY_EFFECTIVE.",
+   "exclusive gateway ׳תוצאת אימות׳: ${outcome == 'EFFECTIVE'} → VERIFIED; אחרת → REOPENED. מבחן הסגירה דרש 9 מ-10; התקבלו 7 → REOPENED.",
+   "בדיקת הפרדת סמכויות ב-execution listener: המאמת ROL-MRF-01 שונה מהבעלים ROL-GDR-01 → עובר.",
+   "timer boundary event (P14D) על השלב החדש: אם אין התקדמות עד 2026-12-16 התהליך מסלים לבעל הסמכות.",
+   "כל קריאה של MRFPS ל-Flowable נרשמת עם caId=CA-852, גרסת התהליך 3 ו-process instance 52011, להשוואה מול Camunda בסוף הבדיקה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: גרסה חדשה של CA-852; הגרסה הקודמת נסגרת ב-valid_to",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-852",
+      "fields": {
+       "action_status": "REOPENED",
+       "updated_at": "2026-12-02T09:14:00Z",
+       "updated_by": "flowable:52011"
+      },
+      "changed": [
+       "action_status"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": "המאמתת ROL-MRF-01 קבעה שהאימות חלקי. בעל הסמכות מקבל את ההסלמה רק אם עד 2026-12-16 לא תהיה התקדמות."
+ },
+ "power-automate": {
+  "title": "Power Automate יוצר משימה ב-Planner ל-CA-001 ומחזיר ל-MRFPS את הדיווח של הבעלים",
+  "scenario": "כשההחלטה DEC-001 אושרה ב-2026-10-06, CA-001 עברה ל-ASSIGNED. סוכן מעקב הפעולות (רכיב 10) שלח webhook ל-Flow ׳MRFPS-CA-Sync׳, שיצר משימה ב-Planner ושלח הודעה ב-Teams. ב-2026-12-03 בעלת התפקיד סימנה את המשימה כהושלמה.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "API של MRFPS: webhook POST אל ה-trigger ׳When an HTTP request is received׳ של Flow MRFPS-CA-Sync, ב-2026-10-06T10:02Z",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-001",
+      "fields": {
+       "action": "חתימה על הסכם הסעות נגישות חדש (50 מקומות)",
+       "due_date": "2026-12-31T00:00:00Z",
+       "action_status": "ASSIGNED",
+       "version": "3"
+      },
+      "rels": [
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-EHD-02"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Planner, trigger ׳When a task is completed׳ בתוכנית ׳פעולות מתקנות – עמק הדרור׳",
+    "raw": "{\"id\": \"pTk9…Q\", \"planId\": \"ehd-corrective\", \"title\": \"CA-001: חתימה על הסכם הסעות נגישות חדש (50 מקומות)\", \"percentComplete\": 100, \"completedDateTime\": \"2026-12-03T14:10:00Z\", \"completedBy\": {\"user\": {\"displayName\": \"ROL-EHD-02 (תיבת תפקיד)\"}}, \"details\": {\"references\": [\"sharepoint://contracts/gdr-accessible-2026.pdf\"]}}"
+   }
+  ],
+  "processing": [
+   "Parse JSON על גוף ה-webhook; מיפוי שדות: action → title (עם קידומת CA-001), due_date → dueDateTime, OWNED_BY ROL-EHD-02 → תיבת התפקיד המשויכת ב-Entra ID.",
+   "פעולת Planner ׳Create a task׳ בדלי ׳ממתין לביצוע׳ ופעולת Teams ׳Post message in a chat or channel׳ לערוץ ׳מכלול אוכלוסייה׳.",
+   "ב-2026-12-03 ה-trigger ׳When a task is completed׳ הופעל; ה-Flow שולח ל-MRFPS אירוע owner_reported_done בלבד. הוא לא כותב סטטוס IMPLEMENTED או VERIFIED בעצמו.",
+   "מכונת המצבים והפרדת הסמכויות נשארות ב-MRFPS (workflow ca-CA-001). כל קריאה נרשמת עם מזהה הצומת CA-001 וגרסה 3."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Microsoft Planner: משימה חדשה בתוכנית ehd-corrective, והודעה בערוץ Teams ׳מכלול אוכלוסייה׳",
+    "op": "EMIT",
+    "raw": "Planner task  \"CA-001: חתימה על הסכם הסעות נגישות חדש (50 מקומות)\"\n  assigned: ROL-EHD-02 (תיבת תפקיד)  due: 2026-12-31  bucket: ממתין לביצוע\n  description: מבחן סגירה: הסכם חתום ותרגיל הפעלה מוצלח. הסגירה נעשית ב-MRFPS אחרי אימות.\nTeams: \"נפתחה פעולה מתקנת CA-001 (GAP-001, הסעה נגישה). מועד יעד 31.12.2026.\""
+   },
+   {
+    "io": 1,
+    "target": "Kafka topic mrfps.tasks.events (דרך API של MRFPS), offset 41022",
+    "op": "EMIT",
+    "raw": "{\"event\": \"owner_reported_done\", \"node_id\": \"CA-001\", \"node_version\": \"3\", \"source\": \"planner:pTk9…Q\", \"reported_at\": \"2026-12-03T14:10:00Z\", \"flow_run\": \"08585…\", \"attachments\": [\"sharepoint://contracts/gdr-accessible-2026.pdf\"]}"
+   }
+  ],
+  "human": ""
+ },
+ "servicenow": {
+  "title": "ServiceNow מחזיק את הכרטיס של CA-001, ו׳נפתר׳ שם מעביר רק ל-IMPLEMENTED",
+  "scenario": "במטה החירום הארצי הבדוי עובדים ב-ServiceNow. ב-2026-10-06 פתח סוכן מעקב הפעולות (רכיב 10) כרטיס ל-CA-001, ומחולל השאלות (רכיב 11) פתח כרטיס שאלה ל-ER-01. ב-2026-12-03 הכרטיס של CA-001 סומן ׳Resolved׳.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת CA-001",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-001",
+      "fields": {
+       "action": "חתימה על הסכם הסעות נגישות חדש (50 מקומות)",
+       "due_date": "2026-12-31T00:00:00Z",
+       "resources": "380,000 ₪",
+       "closure_test": "הסכם חתום ותרגיל הפעלה מוצלח",
+       "action_status": "ASSIGNED"
+      },
+      "rels": [
+       {
+        "type": "IMPLEMENTS",
+        "to": "DEC-001"
+       },
+       {
+        "type": "ADDRESSES",
+        "to": "GAP-001"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-EHD-02"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת ER-01",
+    "nodes": [
+     {
+      "label": "EvidenceRequest",
+      "id": "ER-01",
+      "fields": {
+       "question": "כמה רכבים נגישים יכולים להגיע לנחל אלה תוך 6 שעות בתנאי ירי?",
+       "due_date": "2026-10-20T00:00:00Z",
+       "request_status": "OPEN",
+       "decisive_test": "הפעלת פתע של 10 רכבים"
+      },
+      "rels": [
+       {
+        "type": "REQUESTS",
+        "to": "RR-01"
+       },
+       {
+        "type": "ADDRESSED_TO",
+        "to": "ROL-GDR-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "POST /api/now/table/u_mrfps_action עם short_description, u_closure_test, due_date, u_resources, assignment_group ׳מכלול אוכלוסייה עמק הדרור׳, ו-correlation_id=CA-001 → MRFPS0001042.",
+   "POST /api/now/table/u_mrfps_question ל-ER-01 עם assignment_group ׳תפעול גליל דרך׳ ו-due_date 2026-10-20 → MRFPSQ0000317.",
+   "מיפוי סטטוסים מוגדר מראש: New → ASSIGNED; Work in Progress → IN_PROGRESS; Resolved → IMPLEMENTED; Closed ב-ServiceNow אינו ממופה ל-VERIFIED.",
+   "Business Rule ב-ServiceNow שולח REST Message ל-MRFPS בכל שינוי state. ב-2026-12-03 התקבל state=6 (Resolved) → CA-001 עוברת ל-IMPLEMENTED, והאימות נפתח ב-MRFPS.",
+   "כל קריאה נרשמת עם correlation_id ו-node_version, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "ServiceNow: שני כרטיסים חדשים, MRFPS0001042 (פעולה) ו-MRFPSQ0000317 (שאלה)",
+    "op": "EMIT",
+    "raw": "{\"result\": {\"number\": \"MRFPS0001042\", \"sys_id\": \"4be1…\", \"short_description\": \"CA-001: חתימה על הסכם הסעות נגישות חדש (50 מקומות)\", \"u_closure_test\": \"הסכם חתום ותרגיל הפעלה מוצלח\", \"u_resources\": \"380,000 ₪\", \"due_date\": \"2026-12-31 00:00:00\", \"assignment_group\": \"מכלול אוכלוסייה עמק הדרור\", \"correlation_id\": \"CA-001\", \"state\": \"1\"}}\n{\"result\": {\"number\": \"MRFPSQ0000317\", \"short_description\": \"ER-01: כמה רכבים נגישים יגיעו לנחל אלה תוך 6 שעות בתנאי ירי?\", \"assignment_group\": \"תפעול גליל דרך\", \"due_date\": \"2026-10-20 00:00:00\", \"correlation_id\": \"ER-01\"}}"
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: עדכון CA-001 מאירוע הכרטיס (Resolved, 2026-12-03T14:12Z)",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-001",
+      "fields": {
+       "action_status": "IMPLEMENTED",
+       "updated_at": "2026-12-03T14:12:00Z",
+       "updated_by": "servicenow:MRFPS0001042"
+      },
+      "changed": [
+       "action_status",
+       "updated_at"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "jira": {
+  "title": "Jira מחזיק את המשימה של תוכנית ההפוגה לטווח 2–7 ק״מ",
+  "scenario": "ענף תכנון הפינוי במטה הארצי הבדוי עובד ב-Jira. ב-2026-11-04, אחרי ההחלטה על GAP-002 (אין תוכנית ל-31,000 תושבי 2–7 ק״מ), סוכן מעקב הפעולות (רכיב 10) פתח כרטיס ל-CA-853, ומחולל השאלות (רכיב 11) פתח כרטיס ל-ER-80.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת CA-853",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-853",
+      "fields": {
+       "action": "הכנת תוכנית ריענון והפוגה ליישובי 2–7 ק״מ, כולל נווה צפון",
+       "due_date": "2027-03-31T00:00:00Z",
+       "resources": "צוות תכנון של 3 מתכננים, 6 חודשים",
+       "closure_test": "תוכנית מאושרת ותרגיל שולחני עם עיריית נווה צפון",
+       "action_status": "ASSIGNED"
+      },
+      "rels": [
+       {
+        "type": "ADDRESSES",
+        "to": "GAP-002"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-MTA-02"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת ER-80",
+    "nodes": [
+     {
+      "label": "EvidenceRequest",
+      "id": "ER-80",
+      "fields": {
+       "question": "כמה מתושבי נווה צפון ללא מרחב מוגן יזדקקו להפוגה מחוץ לעיר בתרחיש ב?",
+       "due_date": "2026-12-15T00:00:00Z",
+       "request_status": "OPEN",
+       "origin": "C11"
+      },
+      "rels": [
+       {
+        "type": "REQUESTS",
+        "to": "GAP-002"
+       },
+       {
+        "type": "ADDRESSED_TO",
+        "to": "ROL-NVZ-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "POST /rest/api/3/issue בפרויקט EVPL: issuetype=Task, summary, duedate=2027-03-31, תיאור ב-ADF עם מבחן הסגירה, labels=[mrfps, CA-853], שדה מותאם ׳MRFPS node_id׳ → EVPL-214.",
+   "כרטיס שני מסוג ׳שאלה׳ ל-ER-80, משויך לקבוצת ׳עיריית נווה צפון׳ → EVPL-215, מקושר ל-EVPL-214 ב-issue link ׳relates to׳.",
+   "מיפוי סטטוסים: To Do → ASSIGNED; In Progress → IN_PROGRESS; Done → IMPLEMENTED בלבד. האימות והסגירה ב-MRFPS.",
+   "Jira webhook (jira:issue_updated) מחזיר שינוי סטטוס. ב-2026-11-18 EVPL-214 עבר ל-In Progress → CA-853 ל-IN_PROGRESS."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Jira Cloud: כרטיסים EVPL-214 ו-EVPL-215 בפרויקט EVPL",
+    "op": "EMIT",
+    "raw": "{\"id\": \"10514\", \"key\": \"EVPL-214\", \"fields\": {\"summary\": \"CA-853: תוכנית ריענון והפוגה ליישובי 2–7 ק״מ\", \"duedate\": \"2027-03-31\", \"labels\": [\"mrfps\", \"CA-853\"], \"customfield_10071\": \"CA-853\", \"status\": {\"name\": \"To Do\"}}}\n{\"id\": \"10515\", \"key\": \"EVPL-215\", \"fields\": {\"summary\": \"ER-80: כמה תושבי נווה צפון ללא מרחב מוגן יזדקקו להפוגה?\", \"duedate\": \"2026-12-15\", \"customfield_10071\": \"ER-80\"}}"
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: עדכון CA-853 מאירוע webhook של EVPL-214",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-853",
+      "fields": {
+       "action_status": "IN_PROGRESS",
+       "updated_at": "2026-11-18T07:45:00Z",
+       "updated_by": "jira:EVPL-214"
+      },
+      "changed": [
+       "action_status",
+       "updated_at"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "planner": {
+  "title": "Planner מקבל את משימת חידוש הסכם הרשות הקולטת, עם ממלא מקום",
+  "scenario": "הסכם הרשות הקולטת AGR-403 בין עמק הדרור לחוף התכלת פג ב-2026-12-31. ב-2026-11-05 החליט ראש המועצה על חידוש, וסוכן מעקב הפעולות (רכיב 10) יצר משימה ב-Microsoft Planner, שבו המועצה כבר עובדת.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת CA-854",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-854",
+      "fields": {
+       "action": "חידוש הסכם הרשות הקולטת AGR-403 עם עיריית חוף התכלת לשלוש שנים",
+       "due_date": "2026-12-20T00:00:00Z",
+       "closure_test": "הסכם חתום בתוקף עד 2029 ועדכון AGR-403 בגרף",
+       "action_status": "ASSIGNED"
+      },
+      "rels": [
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-EHD-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת ROL-EHD-01 וממלא המקום שלו",
+    "nodes": [
+     {
+      "label": "Role",
+      "id": "ROL-EHD-01",
+      "fields": {
+       "title": "ראש המועצה",
+       "decision_authority": "מוסמך להורות על פינוי יזום בתחום המועצה",
+       "deputy_role": "ROL-EHD-02"
+      },
+      "rels": [
+       {
+        "type": "HOLDS_ROLE",
+        "to": "ORG-EHD"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "Microsoft Graph: POST /planner/tasks עם planId של ׳פעולות מתקנות – עמק הדרור׳, title, dueDateTime=2026-12-20, assignments לתיבת התפקיד של ROL-EHD-01; ROL-EHD-02 מתווסף כמשויך שני (ממלא מקום).",
+   "PATCH /planner/tasks/{id}/details: מבחן הסגירה מועתק לתיאור, ונוסף checklist: ׳טיוטה מהעירייה׳, ׳אישור יועמ״ש׳, ׳חתימה׳.",
+   "מיפוי סטטוסים פשוט: percentComplete 0 → ASSIGNED; 50 → IN_PROGRESS; 100 → IMPLEMENTED. ב-Planner אין שלב אימות, ולכן האימות מנוהל ב-MRFPS.",
+   "התראת שינוי (Graph change notification) ב-2026-11-21: percentComplete=50 → CA-854 ל-IN_PROGRESS. הקריאה נרשמת עם node_id CA-854 וגרסה 2."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Microsoft Planner: משימה חדשה בתוכנית ׳פעולות מתקנות – עמק הדרור׳",
+    "op": "EMIT",
+    "raw": "{\"id\": \"Xc7…h\", \"planId\": \"ehd-corrective\", \"title\": \"CA-854: חידוש הסכם הרשות הקולטת AGR-403\", \"dueDateTime\": \"2026-12-20T00:00:00Z\", \"percentComplete\": 0,\n \"assignments\": {\"ROL-EHD-01 (תיבת תפקיד)\": {}, \"ROL-EHD-02 (תיבת תפקיד, ממלאת מקום)\": {}},\n \"details\": {\"description\": \"מבחן סגירה: הסכם חתום בתוקף עד 2029 ועדכון AGR-403 בגרף. הסגירה ב-MRFPS אחרי אימות.\", \"checklist\": [\"טיוטה מהעירייה\", \"אישור יועמ״ש\", \"חתימה\"]}}"
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: עדכון CA-854 מהתראת השינוי",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-854",
+      "fields": {
+       "action_status": "IN_PROGRESS",
+       "updated_at": "2026-11-21T12:30:00Z",
+       "updated_by": "planner:Xc7…h"
+      },
+      "changed": [
+       "action_status"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "monday": {
+  "title": "monday.com מקבל את משימת עדכון התוכנית הארצית, בעברית מלאה",
+  "scenario": "הממצא FND-NAT01-01 קבע שאישור התוכנית הארצית פג ב-2016. ב-2026-11-08 הוחלט על עדכון וחידוש האישור, ולשכת ראש המטה הבדוי עובדת ב-monday.com. סוכן מעקב הפעולות (רכיב 10) יצר פריט בלוח ׳פעולות מתקנות – מטה׳.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת CA-855",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-855",
+      "fields": {
+       "action": "עדכון תוכנית ׳שער הבית׳ לגרסה 2.0 והבאתה לאישור מחדש",
+       "due_date": "2027-06-30T00:00:00Z",
+       "closure_test": "PlanApproval חדש בסטטוס APPROVED ותרגיל שנתי מתוכנן",
+       "action_status": "ASSIGNED"
+      },
+      "rels": [
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-MTA-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת ROL-MTA-01 וממלא המקום שלו",
+    "nodes": [
+     {
+      "label": "Role",
+      "id": "ROL-MTA-01",
+      "fields": {
+       "title": "ראש מטה החירום האזרחי",
+       "decision_authority": "מאשר תוכניות ארציות",
+       "deputy_role": "ROL-MTA-02"
+      },
+      "rels": [
+       {
+        "type": "HOLDS_ROLE",
+        "to": "ORG-MTA"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "monday GraphQL API: mutation create_item(board_id: 4410237, group_id: \"new\", item_name: \"CA-855: עדכון תוכנית שער הבית\", column_values: {\"date\": \"2027-06-30\", \"status\": \"ממתין\", \"text_node\": \"CA-855\"}) → item 9812004.",
+   "create_update על הפריט עם מבחן הסגירה; עמודת אנשים: תיבת התפקיד של ROL-MTA-01, ועמודת ׳ממלא מקום׳: ROL-MTA-02.",
+   "מיפוי סטטוסים: ׳ממתין׳ → ASSIGNED; ׳בעבודה׳ → IN_PROGRESS; ׳בוצע׳ → IMPLEMENTED בלבד. הסגירה ב-MRFPS אחרי אימות.",
+   "webhook של monday (change_column_value) ב-2026-11-24: status=׳בעבודה׳ → CA-855 ל-IN_PROGRESS. הקריאה נרשמת עם node_id וגרסה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "monday.com: פריט 9812004 בלוח 4410237 ׳פעולות מתקנות – מטה׳",
+    "op": "EMIT",
+    "raw": "{\"data\": {\"create_item\": {\"id\": \"9812004\", \"name\": \"CA-855: עדכון תוכנית שער הבית\", \"column_values\": [{\"id\": \"date\", \"text\": \"2027-06-30\"}, {\"id\": \"status\", \"text\": \"ממתין\"}, {\"id\": \"people\", \"text\": \"ROL-MTA-01 (תיבת תפקיד)\"}, {\"id\": \"deputy\", \"text\": \"ROL-MTA-02\"}, {\"id\": \"text_node\", \"text\": \"CA-855\"}]}}}"
+   },
+   {
+    "io": 1,
+    "target": "Neo4j: עדכון CA-855 מה-webhook",
+    "op": "UPDATE",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-855",
+      "fields": {
+       "action_status": "IN_PROGRESS",
+       "updated_at": "2026-11-24T09:05:00Z",
+       "updated_by": "monday:9812004"
+      },
+      "changed": [
+       "action_status"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": ""
+ },
+ "archer": {
+  "title": "MRFPS קורא מ-Archer סיכון על אישור פג ושולח בחזרה פעולה למעקב בקרה",
+  "scenario": "המטה הארצי הבדוי מחזיק Archer כמערכת GRC. ב-2026-11-11 סוכן אינטגרציית הנתונים (רכיב 2) קרא ממנו את מרשם הסיכונים של תחום הפינוי, וסוכן מעקב הפעולות (רכיב 10) שלח אליו את CA-856 כבקרה למעקב.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Archer Content API: GET /contentapi/Risk_Register?$filter=Business_Unit eq 'חירום אזרחי' (שורה 1 מתוך 12)",
+    "raw": "{\"Risk_Register_Id\": 3318, \"Risk_Title\": \"אישור התוכנית הארצית לקליטת מפונים אינו בתוקף\", \"Inherent_Impact\": \"High\", \"Residual_Status\": \"Open\", \"Last_Updated\": \"2026-10-30T00:00:00Z\", \"Owner\": \"ROL-MTA-01\", \"Related_Controls\": []}"
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת CA-856",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-856",
+      "fields": {
+       "action": "קביעת תרגיל שנתי לתוכנית הארצית ומעקב רציף אחר תוקף האישור",
+       "due_date": "2027-05-31T00:00:00Z",
+       "action_status": "ASSIGNED"
+      },
+      "rels": [
+       {
+        "type": "ADDRESSES",
+        "to": "RSK-81"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-MTA-02"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "מיפוי שדות: Risk_Title → statement; Inherent_Impact High → impact=HIGH; Residual_Status Open → risk_status=OPEN; Owner → mission_exposure דרך MIS-EVAC-NAT-01 שבבעלות ROL-MTA-01.",
+   "המקור נרשם כ-SRC-851 (source_type=SYSTEM_LOG, issuer=ORG-MTA, locator=archer://Risk_Register) והקשר DERIVED_FROM נושא את ה-locator של הרשומה 3318.",
+   "הסיכון נקלט עם confidence=LOW כטענה עד שתהיה לו ראיה; כאן הוא תואם את הממצא הקיים FND-NAT01-01, אך הקישור לראיה ייעשה במנוע הערכת הראיות ולא בקליטה.",
+   "11 הסיכונים האחרים במרשם כבר קיימים בגרף לפי Risk_Register_Id ולא נוצרו שוב.",
+   "CA-856 נשלחת כ-Remediation Plan מקושרת לסיכון 3318. הקריאות נרשמות עם node_id וגרסה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש RSK-81 עם DERIVED_FROM למקור ה-GRC",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Risk",
+      "id": "RSK-81",
+      "fields": {
+       "statement": "אישור התוכנית הארצית לקליטת מפונים אינו בתוקף, והפעלה עלולה להיעשות בלי סמכות מעודכנת",
+       "impact": "HIGH",
+       "risk_status": "OPEN",
+       "mission_exposure": "MIS-EVAC-NAT-01",
+       "confidence": "LOW",
+       "description": "נקלט מ-Archer (Risk_Register_Id 3318) כטענה; טרם קושר לראיה"
+      },
+      "rels": [
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-851",
+        "props": {
+         "locator": "archer://Risk_Register/3318"
+        }
+       },
+       {
+        "type": "AFFECTS",
+        "to": "MIS-EVAC-NAT-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Archer: רשומה חדשה ביישום Remediation Plans דרך POST /platformapi/core/content, מקושרת לסיכון 3318",
+    "op": "EMIT",
+    "raw": "{\"Content\": {\"LevelId\": 214, \"FieldContents\": {\"Plan_Name\": {\"Value\": \"CA-856: תרגיל שנתי ומעקב תוקף אישור\"}, \"Due_Date\": {\"Value\": \"2027-05-31\"}, \"Status\": {\"Value\": \"Assigned\"}, \"Related_Risk\": {\"Value\": [3318]}, \"MRFPS_Node_Id\": {\"Value\": \"CA-856\"}}}}\n→ {\"IsSuccessful\": true, \"RequestedObject\": {\"Id\": 77120}}"
+   }
+  ],
+  "human": ""
+ },
+ "eramba": {
+  "title": "MRFPS קורא מ-Eramba סיכון תקציבי ושולח בחזרה פעולה למעקב",
+  "scenario": "משרד השלטון המקומי הבדוי בודק את Eramba כמערכת GRC (מסומן ׳לבדיקה׳). ב-2026-11-13 סוכן אינטגרציית הנתונים (רכיב 2) קרא ממנו סיכונים פתוחים, וסוכן מעקב הפעולות (רכיב 10) שלח אליו את CA-857.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Eramba REST API: GET /api/risks/index (מסונן לפי תגית ׳קליטת מפונים׳), רשומה 1 מתוך 4",
+    "raw": "{\"id\": 57, \"title\": \"תקציב הפעלה לקליטה לא אושר; הפעלת אתרים עלולה להתעכב\", \"risk_score\": 16, \"impact\": \"high\", \"status\": \"open\", \"owner\": \"ROL-MLG-01\", \"review\": \"2026-10-15\", \"tags\": [\"קליטת מפונים\", \"BUD-601\"]}"
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת CA-857",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-857",
+      "fields": {
+       "action": "הבאת תקציב ההפעלה לקליטה (BUD-601, 42 מיליון ₪) לאישור ועדת התקציבים",
+       "due_date": "2027-01-31T00:00:00Z",
+       "action_status": "DECIDED"
+      },
+      "rels": [
+       {
+        "type": "ADDRESSES",
+        "to": "RSK-82"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-MLG-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "מיפוי שדות: title → statement; impact high → impact=HIGH; status open → risk_status=OPEN. risk_score=16 נשמר בתיאור ולא מתורגם לסבירות, כי אין לו בסיס במונחי MRFPS.",
+   "התגית BUD-601 מקשרת את הסיכון למשימה TSK-05 דרך הנכס BudgetSource; המקור נרשם כ-SRC-852 (SYSTEM_LOG, issuer=ORG-MLG).",
+   "הסיכון נקלט כטענה (confidence=LOW) עד שתהיה ראיה, למשל פרוטוקול ועדת תקציבים.",
+   "CA-857 נשלחת ל-Eramba כפרויקט מקושר לסיכון 57. הקריאות נרשמות עם node_id וגרסה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש RSK-82 עם DERIVED_FROM למקור ה-GRC",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Risk",
+      "id": "RSK-82",
+      "fields": {
+       "statement": "תקציב ההפעלה לקליטה לא אושר, והפעלת אתרי קליטה עלולה להתעכב",
+       "impact": "HIGH",
+       "risk_status": "OPEN",
+       "mission_exposure": "MIS-EVAC-NAT-01 / TSK-05",
+       "confidence": "LOW",
+       "description": "נקלט מ-Eramba (risk 57) כטענה; טרם קושר לראיה"
+      },
+      "rels": [
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-852",
+        "props": {
+         "locator": "eramba://risks/57"
+        }
+       },
+       {
+        "type": "AFFECTS",
+        "to": "TSK-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "Eramba: פעולה חדשה ב-Security Services/Projects דרך POST /api/projects/add, מקושרת לסיכון 57",
+    "op": "EMIT",
+    "raw": "{\"title\": \"CA-857: אישור תקציב הפעלה לקליטה\", \"deadline\": \"2027-01-31\", \"status\": \"planned\", \"owner\": \"ROL-MLG-01\", \"risk_ids\": [57], \"description\": \"MRFPS node CA-857 v1\"}\n→ {\"success\": true, \"data\": {\"id\": 23}}"
+   }
+  ],
+  "human": ""
+ },
+ "ciso-assistant": {
+  "title": "MRFPS קורא מ-CISO Assistant סיכון מיגון ושולח בחזרה בקרה למעקב",
+  "scenario": "עיריית חוף התכלת הבדויה בודקת את CISO Assistant (מסומן ׳לבדיקה׳). ב-2026-11-14 סוכן אינטגרציית הנתונים (רכיב 2) קרא ממנו את תרחישי הסיכון של אתרי הקליטה, וסוכן מעקב הפעולות (רכיב 10) שלח אליו את CA-858 כבקרה.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "CISO Assistant REST API: GET /api/risk-scenarios/?risk_assessment=ra-reception-2026 (תרחיש 1 מתוך 3)",
+    "raw": "{\"id\": \"8d2c…\", \"ref_id\": \"RS-03\", \"name\": \"מלון שקד (SIT-103) אינו עומד בדרישות מיגון\", \"current_impact\": {\"name\": \"medium\"}, \"treatment\": \"mitigate\", \"existing_applied_controls\": [], \"owner\": [\"ROL-HTK-01\"], \"updated_at\": \"2026-10-28T12:00:00Z\"}"
+   },
+   {
+    "io": 1,
+    "source": "Neo4j, צומת CA-858",
+    "nodes": [
+     {
+      "label": "CorrectiveAction",
+      "id": "CA-858",
+      "fields": {
+       "action": "השלמת מיגון במלון ׳שקד׳ או החלפתו באתר מוגן",
+       "due_date": "2027-02-28T00:00:00Z",
+       "action_status": "ASSIGNED"
+      },
+      "rels": [
+       {
+        "type": "ADDRESSES",
+        "to": "RSK-83"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-HTK-01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "מיפוי שדות: name → statement; current_impact medium → impact=MEDIUM; treatment mitigate → risk_status=MITIGATING.",
+   "המקור נרשם כ-SRC-853 (SYSTEM_LOG, issuer=ORG-HTK). התרחיש מתאים לשדה protection_compliant=false של SIT-103 בגרף, אך נשאר טענה עד ביקורת באתר.",
+   "שני התרחישים האחרים כבר קיימים בגרף לפי ref_id ולא נוצרו שוב.",
+   "CA-858 נשלחת כ-applied control ומקושרת לתרחיש RS-03. הקריאות נרשמות עם node_id וגרסה."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש RSK-83 עם DERIVED_FROM למקור ה-GRC",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "Risk",
+      "id": "RSK-83",
+      "fields": {
+       "statement": "מלון ׳שקד׳ (SIT-103) אינו עומד בדרישות מיגון ולא יוכל לשמש לקליטה מוגנת",
+       "impact": "MEDIUM",
+       "risk_status": "MITIGATING",
+       "mission_exposure": "MIS-EVAC-NAT-01 / TSK-05",
+       "confidence": "LOW",
+       "description": "נקלט מ-CISO Assistant (RS-03) כטענה; תואם את protection_compliant=false של SIT-103"
+      },
+      "rels": [
+       {
+        "type": "DERIVED_FROM",
+        "to": "SRC-853",
+        "props": {
+         "locator": "ciso-assistant://risk-scenarios/RS-03"
+        }
+       },
+       {
+        "type": "AFFECTS",
+        "to": "TSK-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "target": "CISO Assistant: applied control חדש דרך POST /api/applied-controls/, מקושר לתרחיש RS-03",
+    "op": "EMIT",
+    "raw": "{\"name\": \"CA-858: השלמת מיגון במלון שקד או החלפתו\", \"status\": \"in_progress\", \"eta\": \"2027-02-28\", \"owner\": [\"ROL-HTK-01\"], \"ref_id\": \"CA-858\"}\n→ 201 Created {\"id\": \"f41a…\"}; PATCH /api/risk-scenarios/8d2c…/ {\"applied_controls\": [\"f41a…\"]}"
+   }
+  ],
+  "human": ""
+ },
+ "git": {
+  "title": "בקשת מיזוג ב-Git מעדכנת את RR-01 לפי הלקח ׳הסכם שלא תורגל אינו ראיה׳",
+  "scenario": "אחרי שהלקח LSN-001 אושר, סוכן עדכון הידע (רכיבים 1 ו-10) פתח ב-2026-11-17 ענף ובקשת מיזוג בריפוזיטורי mrfps-knowledge. השינוי מחמיר את הראיה הנדרשת ב-RR-01 ומעדכן את גרסת התבנית. בעלת התחום אישרה את המיזוג ב-2026-11-19.",
+  "inputs": [
+   {
+    "io": 0,
+    "source": "Neo4j, צומת LSN-001 וקשר UPDATES שהציע הסוכן",
+    "nodes": [
+     {
+      "label": "Lesson",
+      "id": "LSN-001",
+      "fields": {
+       "statement": "הסכם הסעות נגישות שאינו מתורגל אינו ראיה למוכנות",
+       "learning_level": 2,
+       "approved_by": "ROL-MRF-01"
+      },
+      "rels": [
+       {
+        "type": "UPDATES",
+        "to": "TPL-MIS-EVAC-001",
+        "props": {
+         "change_summary": "RR-01: required_evidence מחייב תרגיל הפעלה בפועל ב-12 החודשים האחרונים"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "io": 1,
+    "source": "Neo4j וקובץ templates/mission-evac.yaml בריפוזיטורי mrfps-knowledge (ענף main, commit a71e0d4)",
+    "nodes": [
+     {
+      "label": "MissionTemplate",
+      "id": "TPL-MIS-EVAC-001",
+      "fields": {
+       "mandatory_task_codes": [
+        "TSK-01",
+        "TSK-02",
+        "TSK-03",
+        "TSK-04",
+        "TSK-05",
+        "TSK-06",
+        "TSK-07",
+        "TSK-08",
+        "TSK-09",
+        "TSK-10",
+        "TSK-11",
+        "TSK-12"
+       ],
+       "review_cycle_months": 24,
+       "version": "2.0"
+      }
+     }
+    ]
+   }
+  ],
+  "processing": [
+   "git switch -c lesson/LSN-001-accessible-transport; שני קבצים משתנים: requirements/rr-01.yaml (version 1.0 → 1.1) ו-templates/mission-evac.yaml (version 2.0 → 2.1, הפניה לספריית הדרישות 1.1). review_cycle_months ו-mandatory_task_codes לא משתנים.",
+   "ה-diff ב-rr-01.yaml: required_evidence: ׳תוצאות תרגיל שטח עם רכבים נגישים בפועל׳ → ׳תרגיל הפעלה בפועל של רכבים נגישים, כולל הפעלת פתע, ב-12 החודשים האחרונים; הסכם חתום לבדו אינו ראיה׳.",
+   "commit 3f9a2c1 עם trailers: Lesson: LSN-001, Proposed-by: agent-knowledge-update, Approved-by: (ריק עד הסקירה). בקשת מיזוג !47 נפתחה; כלל הגנת הענף דורש סוקר אנושי אחד מקבוצת domain-owners.",
+   "ב-2026-11-19 ROL-MRF-01 אישרה, ו-merge commit 8c04b7e נוצר. רק אחרי המיזוג ה-CI טוען את הגרסה לגרף ולטבלאות ה-DMN.",
+   "בגרף: RR-01 נסגרת ב-valid_to ובמעמד REPLACED, וקשר REPLACED_BY מוביל ל-RR-80 עם changed_at, reason ו-decided_by. ההיסטוריה ב-Git משלימה את השרשרת."
+  ],
+  "outputs": [
+   {
+    "io": 0,
+    "target": "Neo4j: צומת חדש RR-80 (גרסה 1.1); עדכון RR-01 (valid_to, REPLACED) וקשר REPLACED_BY אל RR-80",
+    "op": "CREATE",
+    "nodes": [
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-80",
+      "fields": {
+       "statement": "הסעה נגישה לכל בני 75 ומעלה ולבעלי מוגבלות ביישובי 0–2 ק״מ תוך 6 שעות",
+       "req_type": "PERFORMANCE",
+       "acceptance_threshold": 6,
+       "unit": "HOURS",
+       "threshold_status": "DECLARED_UNVERIFIED",
+       "criticality": "CRITICAL",
+       "required_evidence": "תרגיל הפעלה בפועל של רכבים נגישים, כולל הפעלת פתע, ב-12 החודשים האחרונים; הסכם חתום לבדו אינו ראיה",
+       "approval_status": "APPROVED",
+       "approved_by": "ROL-MRF-01",
+       "version": "1.1",
+       "valid_from": "2026-11-19T12:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "ACTIVE_UNDER",
+        "to": "SCR-B"
+       },
+       {
+        "type": "OWNED_BY",
+        "to": "ROL-EHD-02"
+       }
+      ]
+     },
+     {
+      "label": "ReadinessRequirement",
+      "id": "RR-01",
+      "fields": {
+       "approval_status": "REPLACED",
+       "version": "1.0",
+       "valid_from": "2024-11-20T00:00:00Z",
+       "valid_to": "2026-11-19T12:00:00Z"
+      },
+      "rels": [
+       {
+        "type": "REPLACED_BY",
+        "to": "RR-80",
+        "props": {
+         "changed_at": "2026-11-19T12:00:00Z",
+         "reason": "LSN-001; git merge 8c04b7e (MR !47)",
+         "match_method": "HUMAN",
+         "decided_by": "ROL-MRF-01"
+        }
+       }
+      ],
+      "changed": [
+       "approval_status",
+       "valid_to"
+      ]
+     }
+    ]
+   }
+  ],
+  "human": "בעלת התחום ROL-MRF-01 רואה בבקשת המיזוג !47 את ה-diff של שני הקבצים ואת הלקח שמאחוריו, ומחליטה אם למזג. בלי האישור שלה הגרסה לא נטענת לגרף."
+ }
+}

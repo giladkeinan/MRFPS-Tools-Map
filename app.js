@@ -110,7 +110,7 @@
     const sec = (title, items, open) => `<details${open ? " open" : ""}><summary>${esc(title)}</summary><ul>${items.join("")}</ul></details>`;
     const catCount = (c) => D.tools.filter((t) => t.cat === c).length;
     document.getElementById("sidebar").innerHTML = `
-      <div class="top-links"><a href="#/">דף הבית</a><a href="#/tools">כל הכלים (${D.tools.length})</a><a href="#/logic">לוגיקת פעולה: קלט, עיבוד ופלט</a><a href="#/entities">ישויות המידע במודל</a><a href="#/matrix">מטריצת רכיבים × כלים</a><a href="#/about">אודות, מקורות ושיטה</a></div>
+      <div class="top-links"><a href="#/">דף הבית</a><a href="#/tools">כל הכלים (${D.tools.length})</a><a href="#/logic">לוגיקת פעולה: קלט, עיבוד ופלט</a><a href="examples/">דוגמאות פיקטיביות ↗</a><a href="#/entities">ישויות המידע במודל</a><a href="#/matrix">מטריצת רכיבים × כלים</a><a href="#/about">אודות, מקורות ושיטה</a></div>
       ${sec("רכיבים", coreComps.map((c) => li(c.id, c.name, c.num, c.tools.length)), true)}
       ${sec("תשתית והיבטי רוחב", infraComps.map((c) => li(c.id, c.name, null, c.tools.length)), false)}
       ${sec("שכבות טכנולוגיות", techLayers.map((l) => li(l.id, l.name, l.num, toolsOf("layer", l.id).length)), false)}
@@ -286,6 +286,7 @@
     const srcChips = (L.src || []).map((s) => SRC[s] ? `<a class="chip" href="${esc(SRC[s].url)}" target="_blank" rel="noopener" title="${esc(SRC[s].title)}">${s}</a>` : `<span class="chip">${esc(s)}</span>`).join("");
     return `<section class="logic" id="logic">
       <h2>לוגיקת פעולה (Logic of Operation)</h2>
+      <p><a class="btn-link" href="examples/#/item/${encodeURIComponent(id)}">דוגמה פיקטיבית: הרצה עם ערכים ↗</a></p>
       ${L.trigger ? `<p><b>מתי פועל:</b> ${esc(L.trigger)}</p>` : ""}
       <ol class="steps">${(L.logic || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
       <h3>קלט</h3>${ioRows(L.inputs, "in")}
