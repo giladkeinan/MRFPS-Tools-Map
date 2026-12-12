@@ -731,7 +731,7 @@
      "REPLACED_BY",
      "DERIVED_FROM"
     ],
-    "note": "ישות אחת לכל מערכת, יחידה או נכס, עם קשר לכל המקורות; הגרסאות הכפולות נסגרות ולא נמחקות."
+    "note": "ישות אחת לכל מערכת, יחידה או נכס, עם קשר לכל המקורות; הגרסאות הכפולות נסגרות ולא נמחקות. כל גרסה כפולה מקושרת לישות שנשארה ב-REPLACED_BY עם reason = MERGED_DUPLICATE, match_score, match_method ו-decided_by."
    },
    {
     "entity": null,
@@ -872,21 +872,21 @@
     "note": "claim_state=CONFLICTING."
    },
    {
-    "entity": "Finding",
+    "entity": "Gap",
     "target": "kg",
     "targetNote": "גרף הידע (Neo4j)",
     "fields": [
-     "finding_type",
+     "gap_kind",
+     "gap_type",
      "severity",
-     "layer",
-     "detected_by",
-     "detected_at"
+     "gap_status"
     ],
     "rels": [
-     "HAS_FINDING",
+     "INVOLVES",
+     "AFFECTS",
      "DERIVED_FROM"
     ],
-    "note": "רשומת סתירה עם שני המקורות; רכיב 4 מסווג CONFLICT ואינו מכריע בה מעצמו."
+    "note": "רשומת סתירה: gap_kind=EVIDENCE, gap_type=CONTRADICTORY, עם INVOLVES לשתי הראיות (role = SIDE_A / SIDE_B). רכיב 4 מסווג CONFLICT ואינו מכריע בה מעצמו."
    },
    {
     "entity": null,
@@ -3236,13 +3236,18 @@
      "due_date",
      "request_status",
      "created_by_type",
-     "created_at"
+     "created_at",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin",
+     "decisive_test"
     ],
     "rels": [
      "REQUESTS",
-     "OWNED_BY"
+     "OWNED_BY",
+     "ADDRESSED_TO"
     ],
-    "note": "כרטיס שאלה."
+    "note": "כרטיס שאלה. origin = C11."
    },
    {
     "entity": null,

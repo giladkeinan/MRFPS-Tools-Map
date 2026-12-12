@@ -335,9 +335,10 @@
      "gap_status"
     ],
     "rels": [
-     "REVEALS"
+     "REVEALS",
+     "INVOLVES"
     ],
-    "note": "gap_kind=EVIDENCE, gap_type=CONTRADICTORY."
+    "note": "gap_kind=EVIDENCE, gap_type=CONTRADICTORY. INVOLVES לשתי הראיות שבסתירה."
    }
   ],
   "human": "מומחה התחום מכריע איזו גרסה נכונה; המודל רק מסמן.",
@@ -554,7 +555,9 @@
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הסדרות שעליהן רץ המודל."
    },
    {
@@ -588,7 +591,8 @@
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -617,7 +621,9 @@
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הסדרות שעליהן רץ המודל."
    },
    {
@@ -651,7 +657,8 @@
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -680,7 +687,9 @@
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הסדרה והחלון."
    },
    {
@@ -707,7 +716,8 @@
      "current_value"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "קו בסיס וסטייה."
    }
@@ -765,7 +775,8 @@
      "window_days"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות טקסטואלי: נושא שתדירותו עולה."
    },
@@ -807,7 +818,9 @@
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "נתוני אימון ונתוני ריצה."
    },
    {
@@ -840,7 +853,8 @@
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "ציון חריגה ונימוק."
    },
@@ -917,12 +931,14 @@
      "finding_type",
      "severity",
      "layer",
-     "detected_by"
+     "detected_by",
+     "finding_standing",
+     "subject_level"
     ],
     "rels": [
      "HAS_FINDING"
     ],
-    "note": "סטייה חוזרת בתהליך."
+    "note": "סטייה חוזרת בתהליך. finding_type = PROCESS_DEVIATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
    {
     "entity": null,
@@ -2263,7 +2279,9 @@
      "baseline",
      "current_value"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "גרפים של סדרות."
    },
    {
@@ -2617,9 +2635,10 @@
     ],
     "rels": [
      "REQUESTS",
-     "OWNED_BY"
+     "OWNED_BY",
+     "ADDRESSED_TO"
     ],
-    "note": "השאלה לניתוב."
+    "note": "השאלה לניתוב, לנמען שבקשר ADDRESSED_TO."
    },
    {
     "entity": "Role",
@@ -3152,7 +3171,8 @@
     "fields": [
      "evidence_type",
      "observed_at",
-     "created_at"
+     "created_at",
+     "content_hash"
     ],
     "rels": [
      "DERIVED_FROM"
@@ -3456,7 +3476,9 @@
      "indicator",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "נתוני הניסוי."
    },
    {

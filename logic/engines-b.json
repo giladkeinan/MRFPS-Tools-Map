@@ -30,7 +30,7 @@
       "פרטיות: איגום ברמת תפקיד ויחידה בלבד."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "kg", "targetNote": "גרף הידע (Neo4j), צומת לכל אות מאוגם", "fields": ["indicator", "baseline", "current_value", "window_days", "epistemic_class", "confidence", "valid_from", "created_at", "created_by_type"], "rels": ["SIGNALS"], "note": "האות המאוגם, מסומן כהסקה ולא כסיכון."},
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "גרף הידע (Neo4j), צומת לכל אות מאוגם", "fields": ["indicator", "baseline", "current_value", "window_days", "epistemic_class", "confidence", "valid_from", "created_at", "created_by_type"], "rels": ["SIGNALS", "OBSERVED_ON"], "note": "האות המאוגם, מסומן כהסקה ולא כסיכון."},
       {"entity": "EarlyWarning", "target": "kg", "targetNote": "גרף הידע, ומשם לתור המשימות של מנהל המוכנות", "fields": ["level", "raised_at", "decision_recorded", "description", "status", "created_at"], "rels": ["SIGNALS", "ESCALATES_TO"], "note": "התרעה מנומקת שעונה על ארבע השאלות, מוסלמת לתפקיד המוסמך."},
       {"entity": null, "target": "events", "targetNote": "אירוע ב-Kafka לרכיבים 4 ו-11", "fields": [], "rels": [], "note": "טריגר להערכה מחדש ולייצור שאלות בירור."},
       {"entity": null, "target": "ui", "targetNote": "לוח Kibana / Power BI", "fields": [], "rels": [], "note": "תצוגת המגמות, הסימנים שהצטברו והמשימות החשופות."}
@@ -114,7 +114,7 @@
       "רישום סיכון משימתי פתוח (או עדכון קיים, בגרסה חדשה) וקישורו למשימה. אות אינו סיכון עד שעבר את ההערכה הזו, וסיכון אינו כשל."
     ],
     "inputs": [
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "גרף הידע (Neo4j), מרכיב 6", "fields": ["indicator", "baseline", "current_value", "window_days", "confidence"], "rels": ["SIGNALS"], "note": "הסימנים שמצביעים על סיכון אפשרי."},
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "גרף הידע (Neo4j), מרכיב 6", "fields": ["indicator", "baseline", "current_value", "window_days", "confidence"], "rels": ["SIGNALS", "OBSERVED_ON"], "note": "הסימנים שמצביעים על סיכון אפשרי."},
       {"entity": "Gap", "source": "kg", "sourceNote": "גרף הידע (Neo4j), מרכיב 4", "fields": ["gap_kind", "gap_type", "severity", "magnitude"], "rels": ["AFFECTS"], "note": "פער שמשמעותו למשימה נבדקת."},
       {"entity": "FailureChain", "source": "kg", "sourceNote": "גרף הידע (Neo4j), מרכיב 7", "fields": ["links", "breakable_at"], "rels": ["PART_OF_CHAIN"], "note": "מיקום הסיכון בשרשרת והאם החוליות מבוססות ראיה."},
       {"entity": "Mission", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["criticality", "mission_type", "planned_population", "owner"], "rels": ["HAS_CRITICAL_TASK", "OPERATES_UNDER"], "note": "הקשר המשימה שמולו נמדדת ההשפעה."},
@@ -223,7 +223,7 @@
       "המדדים הם כלי בירור ולא מדד ביצוע (נגד חוק גודהארט)."
     ],
     "outputs": [
-      {"entity": "Finding", "target": "kg", "targetNote": "גרף הידע (Neo4j), משויך ליחידה או לתהליך בלבד", "fields": ["finding_type", "severity", "layer", "detected_by", "detected_at", "epistemic_class", "description"], "rels": ["HAS_FINDING"], "note": "אינדיקציה ארגונית כשאלה לבירור, עם detected_by = C8."},
+      {"entity": "Finding", "target": "kg", "targetNote": "גרף הידע (Neo4j), משויך ליחידה או לתהליך בלבד", "fields": ["finding_type", "severity", "layer", "detected_by", "detected_at", "epistemic_class", "description", "finding_standing", "subject_level"], "rels": ["HAS_FINDING"], "note": "אינדיקציה ארגונית כשאלה לבירור, עם detected_by = C8. finding_type = ORG_METRIC_ANOMALY; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."},
       {"entity": null, "target": "ui", "targetNote": "Power BI עם הרשאות Purview", "fields": [], "rels": [], "note": "טבלת הסיכונים הארגוניים: יחידה או תהליך, אינדיקציה, הסברים אפשריים, דרך בדיקה, השפעה על מוכנות."}
     ],
     "human": "ועדת הממשל מאשרת מראש את המדדים והמקורות. מומחה הארגון מחליט אם לברר, למשל בסקר אקלים, ובאיזה הסבר מדובר.",
@@ -252,7 +252,7 @@
       "אין תצוגה ברמת אדם. תא קטן מסף המינימום מוסתר."
     ],
     "outputs": [
-      {"entity": "Finding", "target": "kg", "targetNote": "גרף הידע (Neo4j), משויך לנוהל ולתהליך", "fields": ["finding_type", "severity", "layer", "detected_by", "detected_at", "epistemic_class"], "rels": ["HAS_FINDING"], "note": "סטייה חוזרת מהנוהל כאינדיקציה לבירור."},
+      {"entity": "Finding", "target": "kg", "targetNote": "גרף הידע (Neo4j), משויך לנוהל ולתהליך", "fields": ["finding_type", "severity", "layer", "detected_by", "detected_at", "epistemic_class", "finding_standing", "subject_level"], "rels": ["HAS_FINDING"], "note": "סטייה חוזרת מהנוהל כאינדיקציה לבירור. finding_type = PROCESS_DEVIATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."},
       {"entity": null, "target": "ui", "targetNote": "טבלת הסיכונים הארגוניים ב-Power BI", "fields": [], "rels": [], "note": "מפת התהליך בפועל מול הנוהל."}
     ],
     "human": "מומחה הארגון מפרש את הסטיות ובוחר אם לברר. ייתכן שהנוהל הוא שצריך שינוי, וזו הכרעה של בעל התחום.",
@@ -282,7 +282,7 @@
       "אפשר להפעיל את המנוע בלי Microsoft Graph, על מיפוי תפקידים ידני בלבד."
     ],
     "outputs": [
-      {"entity": "Finding", "target": "kg", "targetNote": "גרף הידע (Neo4j), משויך לצוות או ליחידה", "fields": ["finding_type", "severity", "layer", "detected_by", "detected_at", "epistemic_class"], "rels": ["HAS_FINDING"], "note": "אינדיקציה לריכוז ידע או תלות במומחה, כשאלה."},
+      {"entity": "Finding", "target": "kg", "targetNote": "גרף הידע (Neo4j), משויך לצוות או ליחידה", "fields": ["finding_type", "severity", "layer", "detected_by", "detected_at", "epistemic_class", "finding_standing", "subject_level"], "rels": ["HAS_FINDING"], "note": "אינדיקציה לריכוז ידע או תלות במומחה, כשאלה. finding_type = KNOWLEDGE_CONCENTRATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."},
       {"entity": null, "target": "ui", "targetNote": "Power BI עם הרשאות מוגבלות", "fields": [], "rels": [], "note": "מפת ריכוז ידע ברמת צוות."}
     ],
     "human": "אישור משפטי ואישור הוועדה לפני כל שימוש. מומחה הארגון מחליט על בירור והתערבות.",
@@ -339,7 +339,7 @@
     ],
     "outputs": [
       {"entity": "Recommendation", "target": "kg", "targetNote": "גרף הידע (Neo4j)", "fields": ["intervention_type", "recommended_action", "alternatives", "expected_effect", "residual_risk", "verification_method", "recommendation_status", "created_by_type", "created_at"], "rels": ["ADDRESSES"], "note": "המלצות מועמדות (CANDIDATE) לכל פער או סיכון."},
-      {"entity": "EvidenceRequest", "target": "kg", "targetNote": "גרף הידע (Neo4j)", "fields": ["question", "due_date", "request_status"], "rels": ["REQUESTS"], "note": "בפער ראיות: בקשת ראיה במקום פעולת תיקון."}
+      {"entity": "EvidenceRequest", "target": "kg", "targetNote": "גרף הידע (Neo4j)", "fields": ["question", "due_date", "request_status", "trigger", "consequence_if_unanswered", "origin"], "rels": ["REQUESTS"], "note": "בפער ראיות: בקשת ראיה במקום פעולת תיקון. origin = C9."}
     ],
     "human": "המועמדות עוברות לתעדוף ולגורם המוסמך. המנוע אינו מקצה פעולה.",
     "src": ["D2", "D3"]

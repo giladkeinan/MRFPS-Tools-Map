@@ -308,7 +308,7 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "סימנים בתבנית אחידה מ-Kafka או Event Hubs", "fields": [], "rels": [], "note": "מה קרה, לאיזו ישות, מתי ומאיזה מקור."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים ורשומות האותות", "fields": ["indicator", "baseline", "window_days"], "rels": [], "note": "מה מודדים, מול איזה קו בסיס ובאיזה חלון."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים ורשומות האותות", "fields": ["indicator", "baseline", "window_days"], "rels": ["OBSERVED_ON"], "note": "מה מודדים, מול איזה קו בסיס ובאיזה חלון."}
     ],
     "processing": [
       "אגרגציה לפי ישות וחלון מתגלגל, עם משקל נמוך לסימן ישן.",
@@ -316,7 +316,7 @@
       "אות חלש אינו סיכון: הפלט מצביע איפה לבדוק ולא מכריע על מוכנות."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline", "window_days", "valid_from"], "rels": ["SIGNALS"], "note": "ערך נוכחי מול קו בסיס, למאגד ההתרעות."}
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline", "window_days", "valid_from"], "rels": ["SIGNALS", "OBSERVED_ON"], "note": "ערך נוכחי מול קו בסיס, למאגד ההתרעות."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -329,7 +329,7 @@
       "ממצאי החקירה משמשים לכיול הספים ולתגובה להתרעה."
     ],
     "inputs": [
-      {"entity": "WeakSignal", "source": "other", "sourceNote": "Elasticsearch", "fields": ["indicator", "baseline", "current_value", "window_days"], "rels": [], "note": "הנתונים שמוצגים."},
+      {"entity": "WeakSignal", "source": "other", "sourceNote": "Elasticsearch", "fields": ["indicator", "baseline", "current_value", "window_days"], "rels": ["OBSERVED_ON"], "note": "הנתונים שמוצגים."},
       {"entity": "EarlyWarning", "source": "kg", "sourceNote": "התרעות שהופקו", "fields": ["level", "raised_at", "acknowledged_at", "decision_recorded"], "rels": ["ESCALATES_TO"], "note": "ההתרעה שנחקרת ומעקב התגובה אליה."}
     ],
     "processing": [
@@ -838,14 +838,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "סימנים מ-Event Hubs", "fields": [], "rels": [], "note": "הסימנים הגולמיים."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": [], "note": "מה מחשבים ובאיזה חלון."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": ["OBSERVED_ON"], "note": "מה מחשבים ובאיזה חלון."}
     ],
     "processing": [
       "אגרגציה לפי ישות וחלון זמן.",
       "זיהוי קפיצה וסחיפה מול קו בסיס עונתי."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline"], "rels": ["SIGNALS"], "note": "ערך נוכחי למאגד."}
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline"], "rels": ["SIGNALS", "OBSERVED_ON"], "note": "ערך נוכחי למאגד."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -866,7 +866,7 @@
       "אצווה תקופתית מספיקה לרוב האותות; הזרם רק לחריגים."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["indicator", "current_value", "window_days"], "rels": [], "note": "סימן חריג לאיגום."}
+      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["indicator", "current_value", "window_days"], "rels": ["OBSERVED_ON"], "note": "סימן חריג לאיגום."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -880,14 +880,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "Kafka", "fields": [], "rels": [], "note": "זרם הסימנים."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": [], "note": "הגדרת החלון והבסיס."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": ["OBSERVED_ON"], "note": "הגדרת החלון והבסיס."}
     ],
     "processing": [
       "עיבוד זרם עם מצב (stateful) לפי ישות.",
       "רק לזרם קריטי בזמן."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["current_value"], "rels": [], "note": "סימן חריג."}
+      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["current_value"], "rels": ["OBSERVED_ON"], "note": "סימן חריג."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -901,14 +901,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "זרם הסימנים", "fields": [], "rels": [], "note": "נפחי אירועים גדולים."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "window_days"], "rels": [], "note": "מה מחשבים."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "window_days"], "rels": ["OBSERVED_ON"], "note": "מה מחשבים."}
     ],
     "processing": [
       "אגרגציה מהירה על נפח גדול.",
       "נתוני עבר לכיול ספים."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות", "fields": ["current_value", "baseline"], "rels": [], "note": "ערכים למאגד."}
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות", "fields": ["current_value", "baseline"], "rels": ["OBSERVED_ON"], "note": "ערכים למאגד."}
     ],
     "human": "",
     "src": ["D2"]
@@ -1098,7 +1098,7 @@
       "הרשאות המסמך חלות גם על האחזור."
     ],
     "outputs": [
-      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור בגרף", "fields": ["locator", "source_type", "published_at", "version"], "rels": ["DERIVED_FROM"], "note": "קישור למסמך ולגרסה."}
+      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור בגרף", "fields": ["locator", "source_type", "published_at", "version", "content_hash"], "rels": ["DERIVED_FROM"], "note": "קישור למסמך ולגרסה."}
     ],
     "human": "",
     "src": ["הצעה"]

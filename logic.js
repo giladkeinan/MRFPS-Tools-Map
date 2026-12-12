@@ -732,7 +732,7 @@ window.MRFPS_LOGIC = {
      "REPLACED_BY",
      "DERIVED_FROM"
     ],
-    "note": "ישות אחת לכל מערכת, יחידה או נכס, עם קשר לכל המקורות; הגרסאות הכפולות נסגרות ולא נמחקות."
+    "note": "ישות אחת לכל מערכת, יחידה או נכס, עם קשר לכל המקורות; הגרסאות הכפולות נסגרות ולא נמחקות. כל גרסה כפולה מקושרת לישות שנשארה ב-REPLACED_BY עם reason = MERGED_DUPLICATE, match_score, match_method ו-decided_by."
    },
    {
     "entity": null,
@@ -873,21 +873,21 @@ window.MRFPS_LOGIC = {
     "note": "claim_state=CONFLICTING."
    },
    {
-    "entity": "Finding",
+    "entity": "Gap",
     "target": "kg",
     "targetNote": "גרף הידע (Neo4j)",
     "fields": [
-     "finding_type",
+     "gap_kind",
+     "gap_type",
      "severity",
-     "layer",
-     "detected_by",
-     "detected_at"
+     "gap_status"
     ],
     "rels": [
-     "HAS_FINDING",
+     "INVOLVES",
+     "AFFECTS",
      "DERIVED_FROM"
     ],
-    "note": "רשומת סתירה עם שני המקורות; רכיב 4 מסווג CONFLICT ואינו מכריע בה מעצמו."
+    "note": "רשומת סתירה: gap_kind=EVIDENCE, gap_type=CONTRADICTORY, עם INVOLVES לשתי הראיות (role = SIDE_A / SIDE_B). רכיב 4 מסווג CONFLICT ואינו מכריע בה מעצמו."
    },
    {
     "entity": null,
@@ -3237,13 +3237,18 @@ window.MRFPS_LOGIC = {
      "due_date",
      "request_status",
      "created_by_type",
-     "created_at"
+     "created_at",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin",
+     "decisive_test"
     ],
     "rels": [
      "REQUESTS",
-     "OWNED_BY"
+     "OWNED_BY",
+     "ADDRESSED_TO"
     ],
-    "note": "כרטיס שאלה."
+    "note": "כרטיס שאלה. origin = C11."
    },
    {
     "entity": null,
@@ -3987,12 +3992,15 @@ window.MRFPS_LOGIC = {
     "fields": [
      "question",
      "due_date",
-     "request_status"
+     "request_status",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin"
     ],
     "rels": [
      "REQUESTS"
     ],
-    "note": "בקשת ראיה חסרה או אימות חוזר."
+    "note": "בקשת ראיה חסרה או אימות חוזר. origin = C3."
    },
    {
     "entity": null,
@@ -4198,9 +4206,10 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     "HAS_FINDING",
+     "INVOLVES"
     ],
-    "note": "סף חסר, סתירה או נקודת כשל יחידה (detected_by=C4)."
+    "note": "סף חסר, סתירה או נקודת כשל יחידה (detected_by=C4). בסתירה: INVOLVES לראיות ולטענות שבסתירה."
    },
    {
     "entity": null,
@@ -4464,7 +4473,8 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אותות קודמים וקווי הבסיס שלהם."
    },
@@ -4524,7 +4534,8 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות חלש משויך לישות."
    },
@@ -4856,12 +4867,14 @@ window.MRFPS_LOGIC = {
      "severity",
      "layer",
      "detected_by",
-     "detected_at"
+     "detected_at",
+     "finding_standing",
+     "subject_level"
     ],
     "rels": [
      "HAS_FINDING"
     ],
-    "note": "אינדיקציה ברמת תהליך (detected_by=C8)."
+    "note": "אינדיקציה ברמת תהליך (detected_by=C8). finding_type = KNOWLEDGE_CONCENTRATION, PROCESS_DEVIATION או ORG_METRIC_ANOMALY; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
    {
     "entity": null,
@@ -5395,13 +5408,18 @@ window.MRFPS_LOGIC = {
      "question",
      "due_date",
      "request_status",
-     "description"
+     "description",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin",
+     "decisive_test"
     ],
     "rels": [
      "REQUESTS",
-     "OWNED_BY"
+     "OWNED_BY",
+     "ADDRESSED_TO"
     ],
-    "note": "כרטיס השאלה: שאלה, טריגר, משפחה, ראיה, השלכה, נמען, מועד ובדיקה מכריעה."
+    "note": "כרטיס השאלה: question, trigger, consequence_if_unanswered, decisive_test, due_date ו-origin = C11. הנמען בקשר ADDRESSED_TO, והמשפחה נגזרת מהדרישה שהבקשה מופנית אליה."
    },
    {
     "entity": "ChallengeRecord",
@@ -5819,7 +5837,8 @@ window.MRFPS_LOGIC = {
      "evidence_type",
      "observed_at",
      "verification_status",
-     "created_at"
+     "created_at",
+     "content_hash"
     ],
     "rels": [
      "DERIVED_FROM"
@@ -7026,7 +7045,7 @@ window.MRFPS_LOGIC = {
    }
   ],
   "processing": [
-   "הקשת EVIDENCED_BY שבמסמכים ממומשת באונטולוגיה כ-Evidence –SUPPORTS/CONTRADICTS→ Claim –ABOUT→ ReadinessRequirement.",
+   "EVIDENCED_BY שבמסמכים מוגדר באונטולוגיה כקשר נגזר, שלא נשמר בגרף. נשמרת השרשרת Evidence –SUPPORTS/CONTRADICTS→ Claim –ABOUT→ ReadinessRequirement.",
    "התאמה מוצעת בידי AI מסומנת created_by_type עד אישור.",
    "ראיה שמקורה עותק לא נספרת כראיה עצמאית."
   ],
@@ -7262,12 +7281,15 @@ window.MRFPS_LOGIC = {
     "fields": [
      "question",
      "due_date",
-     "request_status"
+     "request_status",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin"
     ],
     "rels": [
      "REQUESTS"
     ],
-    "note": "בקשה לראיה החסרה."
+    "note": "בקשה לראיה החסרה. origin = C3."
    }
   ],
   "human": "",
@@ -7449,12 +7471,15 @@ window.MRFPS_LOGIC = {
     "fields": [
      "question",
      "due_date",
-     "request_status"
+     "request_status",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin"
     ],
     "rels": [
      "REQUESTS"
     ],
-    "note": "בקשת אימות חוזר."
+    "note": "בקשת אימות חוזר. origin = C3."
    },
    {
     "entity": null,
@@ -8055,7 +8080,8 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "האות המאוגם, מסומן כהסקה ולא כסיכון."
    },
@@ -8447,7 +8473,8 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "הסימנים שמצביעים על סיכון אפשרי."
    },
@@ -8972,12 +8999,14 @@ window.MRFPS_LOGIC = {
      "detected_by",
      "detected_at",
      "epistemic_class",
-     "description"
+     "description",
+     "finding_standing",
+     "subject_level"
     ],
     "rels": [
      "HAS_FINDING"
     ],
-    "note": "אינדיקציה ארגונית כשאלה לבירור, עם detected_by = C8."
+    "note": "אינדיקציה ארגונית כשאלה לבירור, עם detected_by = C8. finding_type = ORG_METRIC_ANOMALY; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
    {
     "entity": null,
@@ -9072,12 +9101,14 @@ window.MRFPS_LOGIC = {
      "layer",
      "detected_by",
      "detected_at",
-     "epistemic_class"
+     "epistemic_class",
+     "finding_standing",
+     "subject_level"
     ],
     "rels": [
      "HAS_FINDING"
     ],
-    "note": "סטייה חוזרת מהנוהל כאינדיקציה לבירור."
+    "note": "סטייה חוזרת מהנוהל כאינדיקציה לבירור. finding_type = PROCESS_DEVIATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
    {
     "entity": null,
@@ -9181,12 +9212,14 @@ window.MRFPS_LOGIC = {
      "layer",
      "detected_by",
      "detected_at",
-     "epistemic_class"
+     "epistemic_class",
+     "finding_standing",
+     "subject_level"
     ],
     "rels": [
      "HAS_FINDING"
     ],
-    "note": "אינדיקציה לריכוז ידע או תלות במומחה, כשאלה."
+    "note": "אינדיקציה לריכוז ידע או תלות במומחה, כשאלה. finding_type = KNOWLEDGE_CONCENTRATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
    {
     "entity": null,
@@ -9397,12 +9430,15 @@ window.MRFPS_LOGIC = {
     "fields": [
      "question",
      "due_date",
-     "request_status"
+     "request_status",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin"
     ],
     "rels": [
      "REQUESTS"
     ],
-    "note": "בפער ראיות: בקשת ראיה במקום פעולת תיקון."
+    "note": "בפער ראיות: בקשת ראיה במקום פעולת תיקון. origin = C9."
    }
   ],
   "human": "המועמדות עוברות לתעדוף ולגורם המוסמך. המנוע אינו מקצה פעולה.",
@@ -10757,7 +10793,9 @@ window.MRFPS_LOGIC = {
      "baseline",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "מה מודדים, מול איזה קו בסיס ובאיזה חלון."
    }
   ],
@@ -10778,7 +10816,8 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "ערך נוכחי מול קו בסיס, למאגד ההתרעות."
    }
@@ -10807,7 +10846,9 @@ window.MRFPS_LOGIC = {
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הנתונים שמוצגים."
    },
    {
@@ -12211,7 +12252,9 @@ window.MRFPS_LOGIC = {
      "baseline",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "מה מחשבים ובאיזה חלון."
    }
   ],
@@ -12229,7 +12272,8 @@ window.MRFPS_LOGIC = {
      "baseline"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "ערך נוכחי למאגד."
    }
@@ -12281,7 +12325,9 @@ window.MRFPS_LOGIC = {
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "סימן חריג לאיגום."
    }
   ],
@@ -12316,7 +12362,9 @@ window.MRFPS_LOGIC = {
      "baseline",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הגדרת החלון והבסיס."
    }
   ],
@@ -12332,7 +12380,9 @@ window.MRFPS_LOGIC = {
     "fields": [
      "current_value"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "סימן חריג."
    }
   ],
@@ -12366,7 +12416,9 @@ window.MRFPS_LOGIC = {
      "indicator",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "מה מחשבים."
    }
   ],
@@ -12383,7 +12435,9 @@ window.MRFPS_LOGIC = {
      "current_value",
      "baseline"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "ערכים למאגד."
    }
   ],
@@ -12834,7 +12888,8 @@ window.MRFPS_LOGIC = {
      "locator",
      "source_type",
      "published_at",
-     "version"
+     "version",
+     "content_hash"
     ],
     "rels": [
      "DERIVED_FROM"
@@ -13364,9 +13419,10 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "REVEALS"
+     "REVEALS",
+     "INVOLVES"
     ],
-    "note": "gap_kind=EVIDENCE, gap_type=CONTRADICTORY."
+    "note": "gap_kind=EVIDENCE, gap_type=CONTRADICTORY. INVOLVES לשתי הראיות שבסתירה."
    }
   ],
   "human": "מומחה התחום מכריע איזו גרסה נכונה; המודל רק מסמן.",
@@ -13583,7 +13639,9 @@ window.MRFPS_LOGIC = {
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הסדרות שעליהן רץ המודל."
    },
    {
@@ -13617,7 +13675,8 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -13646,7 +13705,9 @@ window.MRFPS_LOGIC = {
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הסדרות שעליהן רץ המודל."
    },
    {
@@ -13680,7 +13741,8 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -13709,7 +13771,9 @@ window.MRFPS_LOGIC = {
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "הסדרה והחלון."
    },
    {
@@ -13736,7 +13800,8 @@ window.MRFPS_LOGIC = {
      "current_value"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "קו בסיס וסטייה."
    }
@@ -13794,7 +13859,8 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות טקסטואלי: נושא שתדירותו עולה."
    },
@@ -13836,7 +13902,9 @@ window.MRFPS_LOGIC = {
      "current_value",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "נתוני אימון ונתוני ריצה."
    },
    {
@@ -13869,7 +13937,8 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "ציון חריגה ונימוק."
    },
@@ -13946,12 +14015,14 @@ window.MRFPS_LOGIC = {
      "finding_type",
      "severity",
      "layer",
-     "detected_by"
+     "detected_by",
+     "finding_standing",
+     "subject_level"
     ],
     "rels": [
      "HAS_FINDING"
     ],
-    "note": "סטייה חוזרת בתהליך."
+    "note": "סטייה חוזרת בתהליך. finding_type = PROCESS_DEVIATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
    {
     "entity": null,
@@ -15292,7 +15363,9 @@ window.MRFPS_LOGIC = {
      "baseline",
      "current_value"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "גרפים של סדרות."
    },
    {
@@ -15646,9 +15719,10 @@ window.MRFPS_LOGIC = {
     ],
     "rels": [
      "REQUESTS",
-     "OWNED_BY"
+     "OWNED_BY",
+     "ADDRESSED_TO"
     ],
-    "note": "השאלה לניתוב."
+    "note": "השאלה לניתוב, לנמען שבקשר ADDRESSED_TO."
    },
    {
     "entity": "Role",
@@ -16181,7 +16255,8 @@ window.MRFPS_LOGIC = {
     "fields": [
      "evidence_type",
      "observed_at",
-     "created_at"
+     "created_at",
+     "content_hash"
     ],
     "rels": [
      "DERIVED_FROM"
@@ -16485,7 +16560,9 @@ window.MRFPS_LOGIC = {
      "indicator",
      "window_days"
     ],
-    "rels": [],
+    "rels": [
+     "OBSERVED_ON"
+    ],
     "note": "נתוני הניסוי."
    },
    {

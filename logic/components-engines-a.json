@@ -620,12 +620,15 @@
     "fields": [
      "question",
      "due_date",
-     "request_status"
+     "request_status",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin"
     ],
     "rels": [
      "REQUESTS"
     ],
-    "note": "בקשת ראיה חסרה או אימות חוזר."
+    "note": "בקשת ראיה חסרה או אימות חוזר. origin = C3."
    },
    {
     "entity": null,
@@ -831,9 +834,10 @@
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     "HAS_FINDING",
+     "INVOLVES"
     ],
-    "note": "סף חסר, סתירה או נקודת כשל יחידה (detected_by=C4)."
+    "note": "סף חסר, סתירה או נקודת כשל יחידה (detected_by=C4). בסתירה: INVOLVES לראיות ולטענות שבסתירה."
    },
    {
     "entity": null,
@@ -1097,7 +1101,8 @@
      "valid_to"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אותות קודמים וקווי הבסיס שלהם."
    },
@@ -1157,7 +1162,8 @@
      "confidence"
     ],
     "rels": [
-     "SIGNALS"
+     "SIGNALS",
+     "OBSERVED_ON"
     ],
     "note": "אות חלש משויך לישות."
    },
@@ -1489,12 +1495,14 @@
      "severity",
      "layer",
      "detected_by",
-     "detected_at"
+     "detected_at",
+     "finding_standing",
+     "subject_level"
     ],
     "rels": [
      "HAS_FINDING"
     ],
-    "note": "אינדיקציה ברמת תהליך (detected_by=C8)."
+    "note": "אינדיקציה ברמת תהליך (detected_by=C8). finding_type = KNOWLEDGE_CONCENTRATION, PROCESS_DEVIATION או ORG_METRIC_ANOMALY; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
    {
     "entity": null,
@@ -2028,13 +2036,18 @@
      "question",
      "due_date",
      "request_status",
-     "description"
+     "description",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin",
+     "decisive_test"
     ],
     "rels": [
      "REQUESTS",
-     "OWNED_BY"
+     "OWNED_BY",
+     "ADDRESSED_TO"
     ],
-    "note": "כרטיס השאלה: שאלה, טריגר, משפחה, ראיה, השלכה, נמען, מועד ובדיקה מכריעה."
+    "note": "כרטיס השאלה: question, trigger, consequence_if_unanswered, decisive_test, due_date ו-origin = C11. הנמען בקשר ADDRESSED_TO, והמשפחה נגזרת מהדרישה שהבקשה מופנית אליה."
    },
    {
     "entity": "ChallengeRecord",
@@ -2452,7 +2465,8 @@
      "evidence_type",
      "observed_at",
      "verification_status",
-     "created_at"
+     "created_at",
+     "content_hash"
     ],
     "rels": [
      "DERIVED_FROM"
@@ -3659,7 +3673,7 @@
    }
   ],
   "processing": [
-   "הקשת EVIDENCED_BY שבמסמכים ממומשת באונטולוגיה כ-Evidence –SUPPORTS/CONTRADICTS→ Claim –ABOUT→ ReadinessRequirement.",
+   "EVIDENCED_BY שבמסמכים מוגדר באונטולוגיה כקשר נגזר, שלא נשמר בגרף. נשמרת השרשרת Evidence –SUPPORTS/CONTRADICTS→ Claim –ABOUT→ ReadinessRequirement.",
    "התאמה מוצעת בידי AI מסומנת created_by_type עד אישור.",
    "ראיה שמקורה עותק לא נספרת כראיה עצמאית."
   ],
@@ -3895,12 +3909,15 @@
     "fields": [
      "question",
      "due_date",
-     "request_status"
+     "request_status",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin"
     ],
     "rels": [
      "REQUESTS"
     ],
-    "note": "בקשה לראיה החסרה."
+    "note": "בקשה לראיה החסרה. origin = C3."
    }
   ],
   "human": "",
@@ -4082,12 +4099,15 @@
     "fields": [
      "question",
      "due_date",
-     "request_status"
+     "request_status",
+     "trigger",
+     "consequence_if_unanswered",
+     "origin"
     ],
     "rels": [
      "REQUESTS"
     ],
-    "note": "בקשת אימות חוזר."
+    "note": "בקשת אימות חוזר. origin = C3."
    },
    {
     "entity": null,
