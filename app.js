@@ -226,9 +226,9 @@
       <h1>${esc(titleOf(id))}</h1>
       <p class="lead">${esc(l.desc || l.q)}</p>
       ${l.group === "func" ? `<p class="muted">הכלים של שכבה תפקודית נגזרים מהרכיבים שמממשים אותה, ומהמנועים והסוכנים שבתוכם.</p>` : ""}
-      ${comps.length ? `<h2>רכיבים</h2><div class="cards">${comps.map((c) => itemCard(c)).join("")}</div>` : ""}
+      ${comps.length ? `<h2>רכיבים</h2><div class="cards">${comps.map((c) => itemCard(c, true)).join("")}</div>` : ""}
       <h2>כלים (${tools.length})</h2>
-      ${toolCards(tools)}${footer()}`;
+      ${toolCards(tools, { example: true })}${footer()}`;
     markActive(id);
   }
 
