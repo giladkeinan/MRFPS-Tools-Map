@@ -102,9 +102,9 @@ def check_example(iid, ex, where, errs, warns):
                     for fld in io.get("fields", []):
                         if nodes and not any(fld in nd.get("fields", {}) for nd in nodes):
                             errs.append(f"{where} {iid}: {side}[{idx}] {io['entity']} lacks field {fld}")
-                    for rel in io.get("rels", []):
-                        outgoing = any(io["entity"] in d["from"] or ("*" in d["from"] and io["entity"] not in d["to"]) for d in RELS.get(rel, []))
-                        if not outgoing:
+                    for lr in io.get("rels", []):
+                        rel = lr["type"]
+                        if lr.get("dir") != "out":
                             continue  # the relation points into this label; it is drawn on the node at the other end
                         if nodes and not any(r.get("type") == rel for nd in nodes for r in nd.get("rels", [])):
                             warns.append(f"{where} {iid}: {side}[{idx}] {io['entity']} shows no {rel}")

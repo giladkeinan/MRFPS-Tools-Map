@@ -34,7 +34,13 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מזהה את המקור ואת הסעיף לכל דרישה, ומוודא שהגרסה בתוקף."
    },
@@ -52,7 +58,13 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "INSTANTIATED_FROM"
+     {
+      "type": "INSTANTIATED_FROM",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "התבנית שמולה נבדקת שלמות הפירוק."
    },
@@ -71,10 +83,34 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_OBJECTIVE",
-     "HAS_CRITICAL_TASK",
-     "OPERATES_UNDER",
-     "BASED_ON"
+     {
+      "type": "HAS_OBJECTIVE",
+      "dir": "out",
+      "other": [
+       "MissionObjective"
+      ]
+     },
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     },
+     {
+      "type": "BASED_ON",
+      "dir": "out",
+      "other": [
+       "LegalBasis"
+      ]
+     }
     ],
     "note": "המשימה שמפרקים, ומה כבר קיים בעץ שלה."
    },
@@ -90,7 +126,13 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שמנחה משימות קריטיות, וזיהוי שנוהל התעדכן."
    },
@@ -106,7 +148,14 @@ window.MRFPS_LOGIC = {
      "is_binding"
     ],
     "rels": [
-     "BASED_ON"
+     {
+      "type": "BASED_ON",
+      "dir": "in",
+      "other": [
+       "DecisionRule",
+       "Mission"
+      ]
+     }
     ],
     "note": "הבסיס המחייב שממנו נגזרות דרישות חובה."
    },
@@ -119,7 +168,13 @@ window.MRFPS_LOGIC = {
      "success_definition"
     ],
     "rels": [
-     "HAS_OBJECTIVE"
+     {
+      "type": "HAS_OBJECTIVE",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "בודק שלכל יעד יש הגדרת הצלחה מדידה."
    }
@@ -153,9 +208,28 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "ACTIVE_UNDER",
-     "DERIVED_FROM"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "טיוטת הדרישות עם approval_status=PROPOSED_BY_AI עד אישור המומחה."
    },
@@ -171,9 +245,27 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "REQUIRES_CAPABILITY",
-     "IN_PHASE"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "IN_PHASE",
+      "dir": "out",
+      "other": [
+       "EvacuationPhase"
+      ]
+     }
     ],
     "note": "המטלות הקריטיות שחולצו."
    },
@@ -187,8 +279,20 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "היכולות שכל מטלה דורשת."
    },
@@ -204,7 +308,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "חוסרים מול התבנית ודרישות עמומות, לבדיקת המומחה."
    },
@@ -219,7 +329,14 @@ window.MRFPS_LOGIC = {
      "dmn_ref"
     ],
     "rels": [
-     "GOVERNED_BY_RULE"
+     {
+      "type": "GOVERNED_BY_RULE",
+      "dir": "in",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "תנאי הקבלה המאושרים נרשמים ככללי READINESS_GATE."
    },
@@ -275,9 +392,27 @@ window.MRFPS_LOGIC = {
      "evacuation_class"
     ],
     "rels": [
-     "OPERATES_UNDER",
-     "CONSTRAINED_BY",
-     "RESPONDS_TO"
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     },
+     {
+      "type": "CONSTRAINED_BY",
+      "dir": "out",
+      "other": [
+       "MissionConstraint"
+      ]
+     },
+     {
+      "type": "RESPONDS_TO",
+      "dir": "out",
+      "other": [
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "ההקשר של המשימה ותנאים שכבר רשומים."
    },
@@ -295,7 +430,13 @@ window.MRFPS_LOGIC = {
      "self_evacuation_share_pct"
     ],
     "rels": [
-     "RESPONDS_TO"
+     {
+      "type": "RESPONDS_TO",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "תרחישי הייחוס שמהם נגזרים ערכי הקיצון."
    },
@@ -311,8 +452,21 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "ACTIVE_UNDER",
-     "HAS_REQUIREMENT"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "הדרישות שאליהן מוצמדים התנאים."
    },
@@ -327,7 +481,13 @@ window.MRFPS_LOGIC = {
      "condition_match"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "בודק אם הראיות לדרישה נאספו רק בתנאי שגרה."
    },
@@ -340,7 +500,13 @@ window.MRFPS_LOGIC = {
      "beneficiary"
     ],
     "rels": [
-     "IS_REALIZED_BY"
+     {
+      "type": "IS_REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "התכלית שהמשימה מממשת, כהקשר לפירוש הדרישות."
    }
@@ -368,9 +534,27 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "OPERATES_UNDER",
-     "ACTIVE_UNDER",
-     "DERIVED_FROM"
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "תנאי ההפעלה, מקושרים למשימה ולדרישות."
    },
@@ -385,8 +569,20 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "CONSTRAINED_BY",
-     "DERIVED_FROM"
+     {
+      "type": "CONSTRAINED_BY",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "המגבלות שחולצו."
    },
@@ -402,7 +598,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "דרישות שנבדקו רק בתנאי שגרה."
    }
@@ -433,8 +635,20 @@ window.MRFPS_LOGIC = {
      "definition_status"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "המטלות שלהן מוצעות יכולות."
    },
@@ -449,8 +663,20 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מיפוי יכולות קיים להשוואה."
    },
@@ -464,7 +690,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "INSTANTIATED_FROM"
+     {
+      "type": "INSTANTIATED_FROM",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "מזהה משימות דומות מאותה תבנית."
    },
@@ -478,9 +710,43 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "HAS_COMPONENT",
-     "REALIZED_BY",
-     "DEPENDS_ON"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "רכיבי המוכנות והתלויות הקיימות."
    }
@@ -504,7 +770,13 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "מיפוי מטלה ← יכולות."
    },
@@ -519,8 +791,27 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "HAS_COMPONENT",
-     "DEPENDS_ON"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "רכיבים ותלויות מוצעות שמזינים את Dependency Mapping Engine."
    }
@@ -561,8 +852,20 @@ window.MRFPS_LOGIC = {
      "covers_self_evacuees"
     ],
     "rels": [
-     "FEEDS",
-     "OPERATED_BY"
+     {
+      "type": "FEEDS",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     },
+     {
+      "type": "OPERATED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "קצב הדיווח הצפוי של כל מקור, לזיהוי שתיקת מקור."
    },
@@ -582,7 +885,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "הערך הקודם של אותו מאפיין, לסגירה ב-valid_to."
    },
@@ -596,7 +905,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_COMPONENT"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "לאיזו דרישה המצב רלוונטי."
    },
@@ -609,7 +924,13 @@ window.MRFPS_LOGIC = {
      "required_quantity"
     ],
     "rels": [
-     "REALIZED_BY"
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "מסלול מהנכס לרכיב ולדרישה."
    }
@@ -639,9 +960,27 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO",
-     "DERIVED_FROM"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "תמונת מצב מתוארכת ומקושרת."
    },
@@ -695,8 +1034,20 @@ window.MRFPS_LOGIC = {
      "org_type"
     ],
     "rels": [
-     "HOLDS_ROLE",
-     "PARTY_TO"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "in",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "PARTY_TO",
+      "dir": "out",
+      "other": [
+       "Agreement"
+      ]
+     }
     ],
     "note": "ישויות קיימות להשוואה."
    },
@@ -710,7 +1061,13 @@ window.MRFPS_LOGIC = {
      "cbs_code"
     ],
     "rels": [
-     "IN_ZONE"
+     {
+      "type": "IN_ZONE",
+      "dir": "out",
+      "other": [
+       "EvacuationZone"
+      ]
+     }
     ],
     "note": "יישובים, עם מזהה הלמ״ס כמפתח חזק."
    },
@@ -724,7 +1081,13 @@ window.MRFPS_LOGIC = {
      "site_type"
     ],
     "rels": [
-     "LOCATED_IN"
+     {
+      "type": "LOCATED_IN",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "נכסים קיימים להשוואה."
    },
@@ -738,7 +1101,13 @@ window.MRFPS_LOGIC = {
      "locator"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מאיזה מקור הגיעה כל גרסה של הישות."
    }
@@ -756,8 +1125,12 @@ window.MRFPS_LOGIC = {
     "targetNote": "גרף הידע (Neo4j)",
     "fields": [],
     "rels": [
-     "REPLACED_BY",
-     "DERIVED_FROM"
+     {
+      "type": "REPLACED_BY"
+     },
+     {
+      "type": "DERIVED_FROM"
+     }
     ],
     "note": "ישות אחת לכל מערכת, יחידה או נכס, עם קשר לכל המקורות; הגרסאות הכפולות נסגרות ולא נמחקות. כל גרסה כפולה מקושרת לישות שנשארה ב-REPLACED_BY עם reason = MERGED_DUPLICATE, match_score, match_method ו-decided_by."
    },
@@ -809,9 +1182,37 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO",
-     "DERIVED_FROM"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "רשומות מצב מקבילות על אותו נכס."
    },
@@ -828,9 +1229,27 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ראיות על אותה טענה או דרישה."
    },
@@ -845,7 +1264,13 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הטענה שעליה הראיות חלוקות."
    },
@@ -860,7 +1285,13 @@ window.MRFPS_LOGIC = {
      "published_at"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "רמת הסמכות של כל מקור."
    },
@@ -873,7 +1304,13 @@ window.MRFPS_LOGIC = {
      "statement"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "in",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "קובע אם הסתירה עוברת קודם לאדם."
    }
@@ -895,7 +1332,13 @@ window.MRFPS_LOGIC = {
      "updated_by"
     ],
     "rels": [
-     "CONTRADICTS"
+     {
+      "type": "CONTRADICTS",
+      "dir": "in",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "claim_state=CONFLICTING."
    },
@@ -910,9 +1353,29 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "INVOLVES",
-     "AFFECTS",
-     "DERIVED_FROM"
+     {
+      "type": "INVOLVES",
+      "dir": "out",
+      "other": [
+       "Claim",
+       "Evidence"
+      ]
+     },
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "רשומת סתירה: gap_kind=EVIDENCE, gap_type=CONTRADICTORY, עם INVOLVES לשתי הראיות (role = SIDE_A / SIDE_B). רכיב 4 מסווג CONFLICT ואינו מכריע בה מעצמו."
    },
@@ -960,7 +1423,13 @@ window.MRFPS_LOGIC = {
      "source_rank"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "רישום המקור ובדיקה אם כבר קיים."
    },
@@ -975,8 +1444,22 @@ window.MRFPS_LOGIC = {
      "decision_makers_participated"
     ],
     "rels": [
-     "EXERCISED",
-     "PRODUCED_EVIDENCE"
+     {
+      "type": "EXERCISED",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "PRODUCED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "כשהמסמך הוא דוח תרגיל: מה תורגל."
    },
@@ -991,7 +1474,13 @@ window.MRFPS_LOGIC = {
      "approval_status"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "in",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הדרישות שהטענה עשויה לתמוך בהן."
    },
@@ -1006,7 +1495,13 @@ window.MRFPS_LOGIC = {
      "independence"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ראיות קיימות לזיהוי העתקים."
    }
@@ -1034,8 +1529,20 @@ window.MRFPS_LOGIC = {
      "epistemic_class"
     ],
     "rels": [
-     "DERIVED_FROM",
-     "PRODUCED_EVIDENCE"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     },
+     {
+      "type": "PRODUCED_EVIDENCE",
+      "dir": "in",
+      "other": [
+       "Exercise"
+      ]
+     }
     ],
     "note": "רשומות ראיה מוצעות עם מקור, תאריך ותנאים."
    },
@@ -1050,8 +1557,20 @@ window.MRFPS_LOGIC = {
      "claim_state"
     ],
     "rels": [
-     "SUPPORTS",
-     "ABOUT"
+     {
+      "type": "SUPPORTS",
+      "dir": "in",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הטענות שחולצו והצעת קישור לדרישה."
    },
@@ -1105,9 +1624,13 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "נקודת הכניסה לסביבת הגרף."
    },
@@ -1122,7 +1645,13 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "הפניה למקור ועדכניות."
    },
@@ -1176,7 +1705,13 @@ window.MRFPS_LOGIC = {
      "scenario_matched"
     ],
     "rels": [
-     "REVIEWED_BY"
+     {
+      "type": "REVIEWED_BY",
+      "dir": "out",
+      "other": [
+       "AfterActionReview"
+      ]
+     }
     ],
     "note": "אירועי עבר דומים."
    },
@@ -1190,7 +1725,14 @@ window.MRFPS_LOGIC = {
      "repeat_findings_count"
     ],
     "rels": [
-     "PRODUCES"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding",
+       "Lesson"
+      ]
+     }
     ],
     "note": "תחקירים וביקורות."
    },
@@ -1205,8 +1747,20 @@ window.MRFPS_LOGIC = {
      "layer"
     ],
     "rels": [
-     "REPEATS",
-     "HAS_FINDING"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     },
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ממצאים קודמים ושרשרת חזרתם."
    },
@@ -1220,7 +1774,16 @@ window.MRFPS_LOGIC = {
      "approved_by"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "DecisionRule",
+       "MissionTemplate",
+       "Procedure",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "לקחים ומה הם שינו."
    },
@@ -1235,8 +1798,20 @@ window.MRFPS_LOGIC = {
      "rationale"
     ],
     "rels": [
-     "RESPONDS_WITH",
-     "IMPLEMENTS"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     },
+     {
+      "type": "IMPLEMENTS",
+      "dir": "in",
+      "other": [
+       "CorrectiveAction"
+      ]
+     }
     ],
     "note": "מה הוחלט בכל פעם."
    },
@@ -1250,7 +1825,14 @@ window.MRFPS_LOGIC = {
      "verified_at"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction",
+       "Gap"
+      ]
+     }
     ],
     "note": "האם הטיפול אומת."
    },
@@ -1276,8 +1858,12 @@ window.MRFPS_LOGIC = {
     "targetNote": "תשובה לסוכן או לוויכוח ברכיב 5",
     "fields": [],
     "rels": [
-     "REPEATS",
-     "PRODUCES"
+     {
+      "type": "REPEATS"
+     },
+     {
+      "type": "PRODUCES"
+     }
     ],
     "note": "היסטוריה רלוונטית עם קישורים למקרים, להחלטות ולאימותים."
    }
@@ -1310,8 +1896,20 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "המסקנה שעליה הוא מגן."
    },
@@ -1327,7 +1925,13 @@ window.MRFPS_LOGIC = {
      "test_conditions"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיות התומכות."
    },
@@ -1340,7 +1944,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ההתנגדויות שצריך להשיב עליהן."
    },
@@ -1352,7 +1962,13 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "קריטיות המשימה, שמפעילה את הלולאה."
    }
@@ -1372,7 +1988,13 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "תשובת המציע לכל התנגדות."
    },
@@ -1413,9 +2035,27 @@ window.MRFPS_LOGIC = {
      "readiness_margin"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE",
-     "REVEALS"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "המסקנה המאותגרת."
    },
@@ -1432,8 +2072,20 @@ window.MRFPS_LOGIC = {
      "overall_confidence"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "חיפוש ראיה נגדית וחולשות בראיות התומכות."
    },
@@ -1448,7 +2100,14 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "Mission",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הנחות שהמסקנה נשענת עליהן."
    },
@@ -1460,7 +2119,20 @@ window.MRFPS_LOGIC = {
      "family"
     ],
     "rels": [
-     "DEPENDS_ON"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "תלויות וגיבויים שעלולים להיות מדומים."
    },
@@ -1492,8 +2164,20 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "CHALLENGES",
-     "DERIVED_FROM"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "רשומות אתגור במצב OPEN."
    },
@@ -1508,7 +2192,14 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "Mission",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הנחה שזוהתה מועברת ל-Assumption Challenger."
    }
@@ -1537,8 +2228,36 @@ window.MRFPS_LOGIC = {
      "required_quantity"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "התלויות שבהן מחפשים נקודות כשל."
    },
@@ -1552,8 +2271,20 @@ window.MRFPS_LOGIC = {
      "stress_value"
     ],
     "rels": [
-     "OPERATES_UNDER",
-     "ACTIVE_UNDER"
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "תנאי קיצון."
    },
@@ -1568,7 +2299,13 @@ window.MRFPS_LOGIC = {
      "warning_time_class"
     ],
     "rels": [
-     "RESPONDS_TO"
+     {
+      "type": "RESPONDS_TO",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "תרחיש הבסיס, כדי לחפש מחוצה לו."
    },
@@ -1583,7 +2320,13 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "פערים פתוחים שיכולים להיות חוליה."
    },
@@ -1596,7 +2339,13 @@ window.MRFPS_LOGIC = {
      "mission_type"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "המשימה הנבדקת."
    }
@@ -1619,7 +2368,13 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "מסלול כשל כהשערה."
    },
@@ -1632,7 +2387,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ההתנגדות שנובעת מהמסלול, לוויכוח."
    }
@@ -1672,8 +2433,20 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "RESTS_ON",
-     "TESTS"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "TESTS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "הנחות קיימות ומעמדן."
    },
@@ -1687,8 +2460,20 @@ window.MRFPS_LOGIC = {
      "overall_confidence"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ביסוס או הפרכה."
    },
@@ -1702,7 +2487,13 @@ window.MRFPS_LOGIC = {
      "planned_population"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "out",
+      "other": [
+       "Assumption"
+      ]
+     }
     ],
     "note": "המשימה שנשענת על ההנחה."
    }
@@ -1726,7 +2517,13 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "רשימת הנחות עם מעמד מוצע."
    },
@@ -1739,7 +2536,14 @@ window.MRFPS_LOGIC = {
      "parameters"
     ],
     "rels": [
-     "TESTS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Mission"
+      ]
+     }
     ],
     "note": "בקשת תרחיש לרכיב 7: ההנחה שגויה."
    },
@@ -1752,7 +2556,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "התנגדות על הנחה קריטית בלי ביסוס."
    }
@@ -1792,9 +2602,27 @@ window.MRFPS_LOGIC = {
      "reverify_by"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "פרופיל האיכות של כל ראיה."
    },
@@ -1808,7 +2636,13 @@ window.MRFPS_LOGIC = {
      "issuer"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "דרגת המקור."
    },
@@ -1874,7 +2708,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ההתנגדויות והתשובות."
    },
@@ -1888,8 +2728,20 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיות וציוניהן."
    },
@@ -1904,7 +2756,13 @@ window.MRFPS_LOGIC = {
      "readiness_margin"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "המסקנה המקורית."
    },
@@ -1917,7 +2775,15 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Assumption",
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "סיכוני כשל מ-Red Team, כהשערות."
    }
@@ -1943,7 +2809,14 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "חבילת ההחלטה כהמלצה במצב CANDIDATE."
    },
@@ -1959,8 +2832,20 @@ window.MRFPS_LOGIC = {
      "timing"
     ],
     "rels": [
-     "RESPONDS_WITH",
-     "DECIDED_BY"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     },
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "ההכרעה האנושית ונימוקה, כולל נימוק לדחיית התנגדות."
    },
@@ -1999,9 +2884,27 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "RESPONDS_TO",
-     "RESTS_ON"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "RESPONDS_TO",
+      "dir": "out",
+      "other": [
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "RESTS_ON",
+      "dir": "out",
+      "other": [
+       "Assumption"
+      ]
+     }
     ],
     "note": "מבנה המשימה."
    },
@@ -2015,8 +2918,29 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "התלויות שעליהן מופעל השינוי."
    },
@@ -2031,7 +2955,13 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "ההנחה המאותגרת."
    },
@@ -2047,7 +2977,13 @@ window.MRFPS_LOGIC = {
      "stress_number"
     ],
     "rels": [
-     "OPERATES_UNDER"
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "ערכי בסיס וקיצון לפרמטרים."
    },
@@ -2080,8 +3016,21 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "TESTS",
-     "FINDS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Mission"
+      ]
+     },
+     {
+      "type": "FINDS",
+      "dir": "out",
+      "other": [
+       "BreakingPoint"
+      ]
+     }
     ],
     "note": "תרחיש מנוסח ותוצאת סימולציה כהשערה."
    },
@@ -2096,7 +3045,13 @@ window.MRFPS_LOGIC = {
      "basis"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "נקודת שבירה שנמצאה, עם basis=SIMULATED."
    }
@@ -2133,7 +3088,14 @@ window.MRFPS_LOGIC = {
      "published_at"
     ],
     "rels": [
-     "REVIEWED_BY"
+     {
+      "type": "REVIEWED_BY",
+      "dir": "in",
+      "other": [
+       "Exercise",
+       "Incident"
+      ]
+     }
     ],
     "note": "מטא-נתונים של התחקיר."
    },
@@ -2146,7 +3108,13 @@ window.MRFPS_LOGIC = {
      "name_he"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "in",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "היחידה שאליה משויכת האינדיקציה."
    },
@@ -2180,7 +3148,14 @@ window.MRFPS_LOGIC = {
      "epistemic_class"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "שורה: יחידה או תהליך, אינדיקציה, הסברים אפשריים, דרך בדיקה והשפעה על המוכנות."
    },
@@ -2222,8 +3197,21 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS",
-     "REVEALS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "סוג הפער קובע את סוג הפעולה."
    },
@@ -2236,7 +3224,13 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "נקודת השבירה והתעדוף."
    },
@@ -2249,7 +3243,13 @@ window.MRFPS_LOGIC = {
      "learning_level"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "Procedure"
+      ]
+     }
     ],
     "note": "פעולות שעבדו בעבר."
    },
@@ -2263,7 +3263,14 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל הרלוונטי; שינוי מרוקן את המטמון."
    },
@@ -2276,7 +3283,13 @@ window.MRFPS_LOGIC = {
      "due_date"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "פעולות פתוחות לכל תפקיד, לתקרת העומס."
    },
@@ -2314,8 +3327,20 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "ADDRESSES",
-     "OWNED_BY"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "רשימת פעולות מתועדפות במצב CANDIDATE."
    },
@@ -2352,7 +3377,14 @@ window.MRFPS_LOGIC = {
      "magnitude"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "הפער הקריטי."
    },
@@ -2366,7 +3398,13 @@ window.MRFPS_LOGIC = {
      "estimated_cost_nis"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "הפעולה הבסיסית."
    },
@@ -2381,8 +3419,22 @@ window.MRFPS_LOGIC = {
      "activation_trigger"
     ],
     "rels": [
-     "PARTY_TO",
-     "UNDER_AGREEMENT"
+     {
+      "type": "PARTY_TO",
+      "dir": "in",
+      "other": [
+       "Organization"
+      ]
+     },
+     {
+      "type": "UNDER_AGREEMENT",
+      "dir": "in",
+      "other": [
+       "ReceptionSite",
+       "ServiceArrangement",
+       "TransportResource"
+      ]
+     }
     ],
     "note": "חלופות שנשענות על ספקים והסכמים קיימים."
    }
@@ -2405,7 +3457,13 @@ window.MRFPS_LOGIC = {
      "feasibility"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "חלופות לכל פער קריטי."
    }
@@ -2435,7 +3493,13 @@ window.MRFPS_LOGIC = {
      "urgency"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "הפעולות המוצעות."
    },
@@ -2449,7 +3513,13 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "פעולות שכבר מקצות משאבים."
    },
@@ -2463,7 +3533,13 @@ window.MRFPS_LOGIC = {
      "approval_status"
     ],
     "rels": [
-     "APPROVED_BY"
+     {
+      "type": "APPROVED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "התקציב הזמין."
    },
@@ -2521,8 +3597,21 @@ window.MRFPS_LOGIC = {
      "magnitude"
     ],
     "rels": [
-     "AFFECTS",
-     "REVEALS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "הפער."
    },
@@ -2536,7 +3625,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ההתנגדויות מרכיב 5."
    },
@@ -2552,7 +3647,13 @@ window.MRFPS_LOGIC = {
      "verification_method"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "ההמלצה והחלופות."
    },
@@ -2565,7 +3666,13 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "נקודת המפגש של מסלולי הסיכון."
    },
@@ -2578,7 +3685,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיות."
    }
@@ -2609,8 +3722,20 @@ window.MRFPS_LOGIC = {
      "timing"
     ],
     "rels": [
-     "RESPONDS_WITH",
-     "DECIDED_BY"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     },
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "ההחלטה ונימוקה."
    }
@@ -2639,7 +3764,14 @@ window.MRFPS_LOGIC = {
      "severity"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער הידע."
    },
@@ -2652,7 +3784,13 @@ window.MRFPS_LOGIC = {
      "required_evidence"
     ],
     "rels": [
-     "HAS_COMPONENT"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "מה הדרישה מצפה לדעת."
    },
@@ -2666,7 +3804,14 @@ window.MRFPS_LOGIC = {
      "issued_at"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שממנו נבנית ההדרכה."
    },
@@ -2678,7 +3823,14 @@ window.MRFPS_LOGIC = {
      "statement"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "Procedure",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "לקחים רלוונטיים."
    },
@@ -2690,7 +3842,13 @@ window.MRFPS_LOGIC = {
      "title"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "התפקיד שאליו מכוונת ההדרכה."
    }
@@ -2720,7 +3878,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "השלמת ההדרכה כראיה מוצעת לרכיב 3."
    }
@@ -2753,9 +3917,27 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "IMPLEMENTS",
-     "ADDRESSES",
-     "OWNED_BY"
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     },
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "הפעולות לסנכרון."
    },
@@ -2768,7 +3950,13 @@ window.MRFPS_LOGIC = {
      "decided_at"
     ],
     "rels": [
-     "IMPLEMENTS"
+     {
+      "type": "IMPLEMENTS",
+      "dir": "in",
+      "other": [
+       "CorrectiveAction"
+      ]
+     }
     ],
     "note": "רק פעולה עם החלטה מאושרת מסונכרנת."
    },
@@ -2844,7 +4032,13 @@ window.MRFPS_LOGIC = {
      "closure_test"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "הפעולה."
    },
@@ -2858,7 +4052,14 @@ window.MRFPS_LOGIC = {
      "severity"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "חומרה קובעת היקף."
    },
@@ -2873,7 +4074,13 @@ window.MRFPS_LOGIC = {
      "required_evidence"
     ],
     "rels": [
-     "ACTIVE_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     }
     ],
     "note": "הסף שמולו נבדק."
    },
@@ -2886,7 +4093,13 @@ window.MRFPS_LOGIC = {
      "stress_number"
     ],
     "rels": [
-     "ACTIVE_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "התנאים הקשים לבדיקת CONDITION."
    }
@@ -2917,7 +4130,14 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction",
+       "Gap"
+      ]
+     }
     ],
     "note": "ארבע בדיקות מתוכננות."
    }
@@ -2954,7 +4174,14 @@ window.MRFPS_LOGIC = {
      "repeat_findings_count"
     ],
     "rels": [
-     "REVIEWED_BY"
+     {
+      "type": "REVIEWED_BY",
+      "dir": "in",
+      "other": [
+       "Exercise",
+       "Incident"
+      ]
+     }
     ],
     "note": "התחקיר."
    },
@@ -2968,7 +4195,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "REPEATS"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "ממצאים קודמים."
    },
@@ -2981,7 +4214,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "in",
+      "other": [
+       "Lesson"
+      ]
+     }
     ],
     "note": "מה הלקח אמור לשנות."
    }
@@ -3003,7 +4242,13 @@ window.MRFPS_LOGIC = {
      "epistemic_class"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "לקחים מקושרים."
    },
@@ -3019,8 +4264,20 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "PRODUCES",
-     "REPEATS"
+     {
+      "type": "PRODUCES",
+      "dir": "in",
+      "other": [
+       "AfterActionReview"
+      ]
+     },
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "ממצאים וחזרתם."
    }
@@ -3049,7 +4306,14 @@ window.MRFPS_LOGIC = {
      "approved_by"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "DecisionRule",
+       "MissionTemplate"
+      ]
+     }
     ],
     "note": "הלקח."
    },
@@ -3062,7 +4326,13 @@ window.MRFPS_LOGIC = {
      "mandatory_task_codes"
     ],
     "rels": [
-     "INSTANTIATED_FROM"
+     {
+      "type": "INSTANTIATED_FROM",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "תבנית לעדכון."
    },
@@ -3077,7 +4347,14 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "GOVERNED_BY_RULE"
+     {
+      "type": "GOVERNED_BY_RULE",
+      "dir": "in",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "כללים לעדכון."
    },
@@ -3090,7 +4367,13 @@ window.MRFPS_LOGIC = {
      "severity"
     ],
     "rels": [
-     "REPEATS"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "כמה מקרים תומכים."
    }
@@ -3111,7 +4394,13 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "REPLACED_BY"
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "גרסה חדשה."
    },
@@ -3125,7 +4414,13 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "REPLACED_BY"
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "כלל מעודכן."
    }
@@ -3166,9 +4461,28 @@ window.MRFPS_LOGIC = {
      "approval_status"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "ACTIVE_UNDER",
-     "ANCHORED_TO"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "in",
+      "other": [
+       "StateRecord"
+      ]
+     }
     ],
     "note": "הדרישות שהטריגר נוגע בהן."
    },
@@ -3181,8 +4495,20 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "המשימות הקשורות, לדירוג לפי השפעה."
    },
@@ -3196,8 +4522,20 @@ window.MRFPS_LOGIC = {
      "deputy_role"
     ],
     "rels": [
-     "OWNED_BY",
-     "HOLDS_ROLE"
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "בעל התפקיד שאליו מנותבת השאלה, וממלא מקומו."
    },
@@ -3212,7 +4550,13 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "שאלות שכבר נשאלו ומצבן."
    },
@@ -3225,7 +4569,13 @@ window.MRFPS_LOGIC = {
      "decided_at"
     ],
     "rels": [
-     "RESPONDS_WITH"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     }
     ],
     "note": "תשובות שכבר ניתנו בהחלטות."
    },
@@ -3271,9 +4621,27 @@ window.MRFPS_LOGIC = {
      "decisive_test"
     ],
     "rels": [
-     "REQUESTS",
-     "OWNED_BY",
-     "ADDRESSED_TO"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSED_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "כרטיס שאלה. origin = C11."
    },
@@ -3335,7 +4703,13 @@ window.MRFPS_LOGIC = {
      "record_status"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "קריטיות המשימה קובעת אם להפעיל את לולאת האתגור."
    },
@@ -3348,7 +4722,13 @@ window.MRFPS_LOGIC = {
      "readiness_level"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מסקנה מוכן על משימה קריטית מפעילה את רכיב 5."
    },
@@ -3437,10 +4817,34 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "INSTANTIATED_FROM",
-     "BASED_ON",
-     "RESPONDS_TO",
-     "COVERS_ZONE"
+     {
+      "type": "INSTANTIATED_FROM",
+      "dir": "out",
+      "other": [
+       "MissionTemplate"
+      ]
+     },
+     {
+      "type": "BASED_ON",
+      "dir": "out",
+      "other": [
+       "LegalBasis"
+      ]
+     },
+     {
+      "type": "RESPONDS_TO",
+      "dir": "out",
+      "other": [
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "COVERS_ZONE",
+      "dir": "out",
+      "other": [
+       "EvacuationZone"
+      ]
+     }
     ],
     "note": "מופע המשימה שאותו מפרקים, עם הקשר הנורמטיבי והגזרה."
    },
@@ -3472,7 +4876,13 @@ window.MRFPS_LOGIC = {
      "source_rank"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "חובת מקור: כל דרישה מצביעה על הסעיף שממנו נגזרה."
    },
@@ -3489,7 +4899,13 @@ window.MRFPS_LOGIC = {
      "duration_days"
     ],
     "rels": [
-     "SET_BY"
+     {
+      "type": "SET_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "תרחישי הייחוס שהדרישות צריכות לענות עליהם."
    },
@@ -3517,7 +4933,14 @@ window.MRFPS_LOGIC = {
      "approved_by"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "MissionTemplate",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "לקחים מאומתים מרכיב 10 שמעדכנים תבניות ודרישות."
    },
@@ -3532,8 +4955,20 @@ window.MRFPS_LOGIC = {
      "conditions"
     ],
     "rels": [
-     "APPROVED_THROUGH",
-     "SIGNED_BY"
+     {
+      "type": "APPROVED_THROUGH",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "SIGNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "מעמד האישור של התוכנית. אישור חסר או שפג תוקפו הוא ממצא (כלל R7)."
    }
@@ -3560,11 +4995,41 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "BELONGS_TO_OBJECTIVE",
-     "IN_PHASE",
-     "REQUIRES_CAPABILITY",
-     "MEASURED_BY"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "BELONGS_TO_OBJECTIVE",
+      "dir": "out",
+      "other": [
+       "MissionObjective"
+      ]
+     },
+     {
+      "type": "IN_PHASE",
+      "dir": "out",
+      "other": [
+       "EvacuationPhase"
+      ]
+     },
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "MEASURED_BY",
+      "dir": "out",
+      "other": [
+       "PerformanceCriterion"
+      ]
+     }
     ],
     "note": "המטלות הקריטיות של המשימה."
    },
@@ -3587,12 +5052,48 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "ACTIVE_UNDER",
-     "HAS_COMPONENT",
-     "DERIVED_FROM",
-     "OWNED_BY",
-     "REPLACED_BY"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "עץ הדרישות המאושר והמנוהל בגרסאות."
    },
@@ -3614,8 +5115,20 @@ window.MRFPS_LOGIC = {
      "is_verifiable"
     ],
     "rels": [
-     "EVALUATED_BY",
-     "MEASURED_BY"
+     {
+      "type": "EVALUATED_BY",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "MEASURED_BY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "תנאי הצלחה מדידים, עם חמש בדיקות האיכות."
    },
@@ -3632,7 +5145,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "THRESHOLD_MISSING, מטלה חסרה מהתבנית וסתירות בין מסמכים, עם detected_by=C1."
    },
@@ -3700,8 +5219,20 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "FEEDS",
-     "OPERATED_BY"
+     {
+      "type": "FEEDS",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     },
+     {
+      "type": "OPERATED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "מקור המידע, הקצב הצפוי שלו וכיסוי המתפנים העצמאיים."
    },
@@ -3721,8 +5252,22 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "רשומת המצב הקודמת, שנסגרת כשמגיע מצב חדש."
    },
@@ -3739,9 +5284,27 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "LOCATED_IN",
-     "UNDER_AGREEMENT",
-     "ASSIGNED_TO"
+     {
+      "type": "LOCATED_IN",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     },
+     {
+      "type": "UNDER_AGREEMENT",
+      "dir": "out",
+      "other": [
+       "Agreement"
+      ]
+     },
+     {
+      "type": "ASSIGNED_TO",
+      "dir": "out",
+      "other": [
+       "Community"
+      ]
+     }
     ],
     "note": "דוגמה לנכס שמצבו נמדד (קיבולת, מיגון, נגישות)."
    },
@@ -3758,8 +5321,20 @@ window.MRFPS_LOGIC = {
      "returned"
     ],
     "rels": [
-     "OF_COMMUNITY",
-     "FROM_SYSTEM"
+     {
+      "type": "OF_COMMUNITY",
+      "dir": "out",
+      "other": [
+       "Community"
+      ]
+     },
+     {
+      "type": "FROM_SYSTEM",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "תמונת האוכלוסייה בכל רגע, כולל מיקום לא ידוע."
    }
@@ -3789,9 +5364,29 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO",
-     "DERIVED_FROM"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "רשומת מצב חדשה, מתוארכת ומקושרת לנכס ולדרישה."
    },
@@ -3808,8 +5403,20 @@ window.MRFPS_LOGIC = {
      "returned"
     ],
     "rels": [
-     "OF_COMMUNITY",
-     "FROM_SYSTEM"
+     {
+      "type": "OF_COMMUNITY",
+      "dir": "out",
+      "other": [
+       "Community"
+      ]
+     },
+     {
+      "type": "FROM_SYSTEM",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "תמונת אוכלוסייה מעודכנת."
    },
@@ -3833,7 +5440,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מקור ששתק, מיזוג חשוד או אירוע פגום (detected_by=C2)."
    }
@@ -3885,9 +5498,27 @@ window.MRFPS_LOGIC = {
      "reverify_by"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ראיות קיימות, לניקוד, להשוואה ולזיהוי עותקים."
    },
@@ -3905,7 +5536,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "ACTIVE_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     }
     ],
     "note": "הדרישה שמולה מעריכים את הראיה, ואיזו ראיה היא דורשת."
    },
@@ -3946,8 +5583,22 @@ window.MRFPS_LOGIC = {
      "decision_makers_participated"
     ],
     "rels": [
-     "PRODUCED_EVIDENCE",
-     "EXERCISED"
+     {
+      "type": "PRODUCED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "EXERCISED",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "תרגילים כמקור ראיה מסוג EXERCISE_RESULT."
    },
@@ -3992,9 +5643,27 @@ window.MRFPS_LOGIC = {
      "description"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "כרטיס ראיה עם ציון מילולי לכל ממד, כיסוי ונימוק."
    },
@@ -4009,8 +5678,20 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT",
-     "DECLARED_BY"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DECLARED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "הטענה שהראיה תומכת בה, עם מעמדה לפי הראיות."
    },
@@ -4025,7 +5706,14 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער ראיות (gap_kind=EVIDENCE) כשאין בסיס מספיק או שהראיה התיישנה."
    },
@@ -4042,7 +5730,15 @@ window.MRFPS_LOGIC = {
      "origin"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Claim",
+       "Gap",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "בקשת ראיה חסרה או אימות חוזר. origin = C3."
    },
@@ -4089,9 +5785,28 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "ACTIVE_UNDER",
-     "HAS_COMPONENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "הדרישה והסף בגרסה שבתוקף."
    },
@@ -4109,8 +5824,30 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "ANCHORED_TO",
-     "DESCRIBES"
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "המצב בפועל של הנכס שמממש את הדרישה."
    },
@@ -4126,8 +5863,20 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיות ואיכותן מרכיב 3, לבדיקת מספיקות."
    },
@@ -4142,7 +5891,13 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מעמד הטענה על הדרישה, כולל CONFLICTING."
    },
@@ -4156,8 +5911,36 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "REALIZED_BY",
-     "DEPENDS_ON"
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "הרכיבים והנכסים שמממשים את הדרישה, ותלויותיהם."
    },
@@ -4170,8 +5953,20 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "לצבירה מדרישה ליכולת, למטלה ולמשימה."
    },
@@ -4202,8 +5997,21 @@ window.MRFPS_LOGIC = {
      "transport_need"
     ],
     "rels": [
-     "HAS_GROUP",
-     "SERVES"
+     {
+      "type": "HAS_GROUP",
+      "dir": "in",
+      "other": [
+       "Community"
+      ]
+     },
+     {
+      "type": "SERVES",
+      "dir": "in",
+      "other": [
+       "CommunicationChannel",
+       "ServiceArrangement"
+      ]
+     }
     ],
     "note": "השוואת הנדרש לקבוצות המיוחדות מול מה שקיים בפועל."
    }
@@ -4231,9 +6039,27 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE",
-     "REVEALS"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "הערכה לכל דרישה, עם הראיות וגרסת הדרישה."
    },
@@ -4249,7 +6075,13 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "פער מוכנות או פער ראיות, משויך למטלה ולמשימה."
    },
@@ -4266,8 +6098,21 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING",
-     "INVOLVES"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "INVOLVES",
+      "dir": "out",
+      "other": [
+       "Claim",
+       "Evidence"
+      ]
+     }
     ],
     "note": "סף חסר, סתירה או נקודת כשל יחידה (detected_by=C4). בסתירה: INVOLVES לראיות ולטענות שבסתירה."
    },
@@ -4320,8 +6165,20 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "המסקנה שמאתגרים והראיות שעליהן היא נשענת."
    },
@@ -4340,9 +6197,27 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "לבדיקת איכות הראיות ולחיפוש ראיה נגדית."
    },
@@ -4357,7 +6232,13 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "ההנחות שהתוכנית או המסקנה נשענות עליהן."
    },
@@ -4374,8 +6255,21 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "ACTIVE_UNDER"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "עץ הדרישות שבשלב אישור (מסלול ב': האם הדרישות עצמן נכונות)."
    },
@@ -4387,8 +6281,29 @@ window.MRFPS_LOGIC = {
      "family"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "תלויות עקיפות שהמבקר מחפש בהן חולשה."
    },
@@ -4401,7 +6316,13 @@ window.MRFPS_LOGIC = {
      "learning_level"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "לקחים ומקרים דומים מהעבר, דרך Organizational Memory Agent."
    },
@@ -4435,8 +6356,20 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "CHALLENGES",
-     "DERIVED_FROM"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "רשומת אתגור (MRFPS-0399): טענה, ראיה, השלכה, בדיקה מוצעת, טכניקה, החלטה ונימוק."
    },
@@ -4451,8 +6384,20 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "RESTS_ON",
-     "PART_OF_CHAIN"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "out",
+      "other": [
+       "FailureChain"
+      ]
+     }
     ],
     "note": "הנחות שזוהו, עם מעמד ביסוס."
    },
@@ -4466,7 +6411,13 @@ window.MRFPS_LOGIC = {
      "result_basis"
     ],
     "rels": [
-     "TESTS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption"
+      ]
+     }
     ],
     "note": "תרחיש כשל של Red Team כהשערה לבדיקה ברכיב 7."
    },
@@ -4534,8 +6485,31 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אותות קודמים וקווי הבסיס שלהם."
    },
@@ -4549,7 +6523,23 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "סדרות זמן של מצב הנכסים מרכיב 2."
    },
@@ -4562,7 +6552,13 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "המטלות שנחשפות לסימן, לקביעת רגישות הסף."
    },
@@ -4595,8 +6591,31 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אות חלש משויך לישות."
    },
@@ -4611,7 +6630,13 @@ window.MRFPS_LOGIC = {
      "decision_recorded"
     ],
     "rels": [
-     "ESCALATES_TO"
+     {
+      "type": "ESCALATES_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "התרעה מנומקת: אילו סימנים, מה השתנה, אילו משימות חשופות."
    },
@@ -4653,7 +6678,13 @@ window.MRFPS_LOGIC = {
      "magnitude"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הפער או הכשל שמשמש נקודת מוצא."
    },
@@ -4667,8 +6698,27 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "TransportResource"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "TransportResource"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "TransportResource"
+      ]
+     }
     ],
     "note": "רשת התלויות, עם dependency_type, activation_condition, time_to_impact_hours ו-backup_exists על הקשת."
    },
@@ -4682,8 +6732,20 @@ window.MRFPS_LOGIC = {
      "max_start_hours"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "המטלות והמשימות שאליהן ההשפעה מגיעה."
    },
@@ -4698,7 +6760,14 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "Mission",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הנחות מאותגרות מרכיב 5 שנבדקות בסימולציה."
    },
@@ -4713,8 +6782,20 @@ window.MRFPS_LOGIC = {
      "activation_hours"
     ],
     "rels": [
-     "OPERATED_BY",
-     "UNDER_AGREEMENT"
+     {
+      "type": "OPERATED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     },
+     {
+      "type": "UNDER_AGREEMENT",
+      "dir": "out",
+      "other": [
+       "Agreement"
+      ]
+     }
     ],
     "note": "דוגמה לנכס עם קיבולת וזמן הפעלה, לחישוב חלוקת קיבולת."
    },
@@ -4745,7 +6826,15 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Assumption",
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "שרשרת ההשפעה ונקודת השבירה."
    },
@@ -4760,8 +6849,20 @@ window.MRFPS_LOGIC = {
      "result_basis"
     ],
     "rels": [
-     "TESTS",
-     "FINDS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption"
+      ]
+     },
+     {
+      "type": "FINDS",
+      "dir": "out",
+      "other": [
+       "BreakingPoint"
+      ]
+     }
     ],
     "note": "תרחיש ותוצאתו, כהשערה."
    },
@@ -4791,7 +6892,13 @@ window.MRFPS_LOGIC = {
      "risk_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "משימות מושפעות, מתי ובאיזו מידה."
    },
@@ -4848,7 +6955,14 @@ window.MRFPS_LOGIC = {
      "review_due"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "מודל הנוהל שמולו משווים את הביצוע בפועל."
    },
@@ -4863,7 +6977,13 @@ window.MRFPS_LOGIC = {
      "decision_recorded"
     ],
     "rels": [
-     "ESCALATES_TO"
+     {
+      "type": "ESCALATES_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "התרעות שנדחו או נסגרו בלי החלטה מתועדת."
    },
@@ -4876,7 +6996,13 @@ window.MRFPS_LOGIC = {
      "response"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "דחייה שיטתית של התנגדויות ברכיב 5 כאות."
    },
@@ -4915,7 +7041,14 @@ window.MRFPS_LOGIC = {
      "risk_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "שורה בטבלת הסיכונים הארגוניים: יחידה או תהליך, אינדיקציה, הסברים אפשריים, דרך בדיקה, השפעה על מוכנות."
    },
@@ -4933,7 +7066,13 @@ window.MRFPS_LOGIC = {
      "subject_level"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "אינדיקציה ברמת תהליך (detected_by=C8). finding_type = KNOWLEDGE_CONCENTRATION, PROCESS_DEVIATION או ORG_METRIC_ANOMALY; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
@@ -4976,8 +7115,21 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS",
-     "PART_OF_CHAIN"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     },
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "out",
+      "other": [
+       "FailureChain"
+      ]
+     }
     ],
     "note": "הפער שעליו ממליצים; gap_kind קובע את סוג הפעולה."
    },
@@ -4990,7 +7142,14 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "מיקום בשרשרת ונקודת שבירה מרכיב 7, לתעדוף."
    },
@@ -5005,7 +7164,14 @@ window.MRFPS_LOGIC = {
      "risk_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "השפעה ומגמה לתעדוף."
    },
@@ -5021,8 +7187,21 @@ window.MRFPS_LOGIC = {
      "recommendation_status"
     ],
     "rels": [
-     "ADDRESSES",
-     "RESPONDS_WITH"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     },
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "in",
+      "other": [
+       "Decision"
+      ]
+     }
     ],
     "note": "ספריית ההמלצות ופעולות קודמות."
    },
@@ -5036,7 +7215,13 @@ window.MRFPS_LOGIC = {
      "deputy_role"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "אחראי מוצע לפי תפקיד, לא לפי שם, ותקרת פעולות פתוחות."
    },
@@ -5058,7 +7243,13 @@ window.MRFPS_LOGIC = {
      "approval_status"
     ],
     "rels": [
-     "APPROVED_BY"
+     {
+      "type": "APPROVED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "בדיקת מספיקות משאבים."
    }
@@ -5089,9 +7280,28 @@ window.MRFPS_LOGIC = {
      "recommendation_status"
     ],
     "rels": [
-     "ADDRESSES",
-     "OWNED_BY",
-     "DERIVED_FROM"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "שורת המלצה מלאה לבחינת הגורם המוסמך."
    },
@@ -5107,8 +7317,20 @@ window.MRFPS_LOGIC = {
      "rationale"
     ],
     "rels": [
-     "RESPONDS_WITH",
-     "DECIDED_BY"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     },
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "החלטת הגורם המוסמך, כולל קבלת סיכון (ACCEPT_RISK)."
    },
@@ -5124,9 +7346,28 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "IMPLEMENTS",
-     "ADDRESSES",
-     "OWNED_BY"
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     },
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "הפעולה שנפתחת במערכת המשימות."
    },
@@ -5177,9 +7418,27 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "IMPLEMENTS",
-     "ADDRESSES",
-     "OWNED_BY"
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     },
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "הפעולה ומבחן הסגירה שנקבע מראש."
    },
@@ -5194,7 +7453,14 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "מחזור החיים המחייב הוא של הפער, לא של המשימה."
    },
@@ -5210,7 +7476,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיה החדשה שעמדה במבחן."
    },
@@ -5232,7 +7504,14 @@ window.MRFPS_LOGIC = {
      "repeat_findings_count"
     ],
     "rels": [
-     "PRODUCES"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding",
+       "Lesson"
+      ]
+     }
     ],
     "note": "מקור הלקחים והממצאים."
    },
@@ -5246,7 +7525,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "REPEATS"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "ממצאים קודמים, לזיהוי הישנות."
    },
@@ -5261,8 +7546,20 @@ window.MRFPS_LOGIC = {
      "rationale"
     ],
     "rels": [
-     "DECIDED_BY",
-     "RESPONDS_WITH"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     }
     ],
     "note": "ההחלטה שהפעולה מממשת, כולל סטייה מההמלצה."
    }
@@ -5285,8 +7582,21 @@ window.MRFPS_LOGIC = {
      "verified_at"
     ],
     "rels": [
-     "VERIFIES",
-     "VERIFIED_BY"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction",
+       "Gap"
+      ]
+     },
+     {
+      "type": "VERIFIED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "תוצאת האימות."
    },
@@ -5301,7 +7611,13 @@ window.MRFPS_LOGIC = {
      "updated_by"
     ],
     "rels": [
-     "REPLACED_BY"
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מעבר מצב של הפער, או פתיחה מחדש (REOPENED)."
    },
@@ -5315,7 +7631,16 @@ window.MRFPS_LOGIC = {
      "approved_by"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "DecisionRule",
+       "MissionTemplate",
+       "Procedure",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "לקח מאומת שמעדכן דרישה, נוהל, תבנית או כלל."
    },
@@ -5331,7 +7656,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "REPEATS"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "ממצא חוזר (detected_by=C10)."
    },
@@ -5388,7 +7719,13 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "פער או UNKNOWN שמעורר שאלה."
    },
@@ -5402,7 +7739,13 @@ window.MRFPS_LOGIC = {
      "decision_recorded"
     ],
     "rels": [
-     "ESCALATES_TO"
+     {
+      "type": "ESCALATES_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "התרעה עם \"מה מצדיק בירור\" מרכיב 6."
    },
@@ -5416,9 +7759,27 @@ window.MRFPS_LOGIC = {
      "max_start_hours"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "REQUIRES_CAPABILITY",
-     "OWNED_BY"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "ההקשר והנמען (בעל התפקיד)."
    },
@@ -5448,7 +7809,15 @@ window.MRFPS_LOGIC = {
      "rationale"
     ],
     "rels": [
-     "APPLIES_TO"
+     {
+      "type": "APPLIES_TO",
+      "dir": "out",
+      "other": [
+       "Community",
+       "EvacuationZone",
+       "Mission"
+      ]
+     }
     ],
     "note": "החלטות קודמות שאולי כבר ענו על השאלה."
    }
@@ -5476,9 +7845,27 @@ window.MRFPS_LOGIC = {
      "decisive_test"
     ],
     "rels": [
-     "REQUESTS",
-     "OWNED_BY",
-     "ADDRESSED_TO"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSED_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "כרטיס השאלה: question, trigger, consequence_if_unanswered, decisive_test, due_date ו-origin = C11. הנמען בקשר ADDRESSED_TO, והמשפחה נגזרת מהדרישה שהבקשה מופנית אליה."
    },
@@ -5492,7 +7879,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "שאלה שמועברת ללולאת המציע והמבקר."
    },
@@ -5552,7 +7945,13 @@ window.MRFPS_LOGIC = {
      "source_rank"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "רישום כל מקור כצומת, לעקיבות."
    },
@@ -5637,7 +8036,14 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "ההצעה שעומדת להחלטה, וסימון שהיא נוצרה בידי AI."
    },
@@ -5652,7 +8058,13 @@ window.MRFPS_LOGIC = {
      "deputy_role"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "מי מוסמך להחליט, וממלא מקומו."
    },
@@ -5668,8 +8080,20 @@ window.MRFPS_LOGIC = {
      "dmn_ref"
     ],
     "rels": [
-     "DECIDED_BY",
-     "BASED_ON"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "BASED_ON",
+      "dir": "out",
+      "other": [
+       "LegalBasis"
+      ]
+     }
     ],
     "note": "כללי ההחלטה וזמן ההחלטה המרבי."
    },
@@ -5714,10 +8138,36 @@ window.MRFPS_LOGIC = {
      "rationale"
     ],
     "rels": [
-     "RESPONDS_WITH",
-     "DECIDED_BY",
-     "AUTHORIZED_BY",
-     "APPLIES_TO"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     },
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "AUTHORIZED_BY",
+      "dir": "out",
+      "other": [
+       "Authorization"
+      ]
+     },
+     {
+      "type": "APPLIES_TO",
+      "dir": "out",
+      "other": [
+       "Community",
+       "EvacuationZone",
+       "Mission"
+      ]
+     }
     ],
     "note": "ההחלטה האנושית בכל נקודת עצירה."
    },
@@ -5731,7 +8181,13 @@ window.MRFPS_LOGIC = {
      "ratified_at"
     ],
     "rels": [
-     "BASED_ON"
+     {
+      "type": "BASED_ON",
+      "dir": "out",
+      "other": [
+       "LegalBasis"
+      ]
+     }
     ],
     "note": "ההסמכה שמכוחה ההחלטה התקבלה."
    },
@@ -5870,8 +8326,20 @@ window.MRFPS_LOGIC = {
      "updated_by"
     ],
     "rels": [
-     "DECIDED_BY",
-     "AUTHORIZED_BY"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "AUTHORIZED_BY",
+      "dir": "out",
+      "other": [
+       "Authorization"
+      ]
+     }
     ],
     "note": "החלטות לתיעוד."
    },
@@ -5886,7 +8354,13 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "RESPONDS_WITH"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "in",
+      "other": [
+       "Decision"
+      ]
+     }
     ],
     "note": "מה ה-AI המליץ, לצד מה שהוחלט."
    },
@@ -5902,7 +8376,13 @@ window.MRFPS_LOGIC = {
      "content_hash"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ראיות שנקלטו, לטביעת אצבע ולעקיבות."
    },
@@ -5916,7 +8396,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "נימוקי דחייה וקבלה של התנגדויות."
    },
@@ -5997,7 +8483,13 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "FEEDS"
+     {
+      "type": "FEEDS",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "קצב העדכון הצפוי של כל מקור, לזיהוי שתיקה."
    },
@@ -6010,7 +8502,13 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "RESPONDS_WITH"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "in",
+      "other": [
+       "Decision"
+      ]
+     }
     ],
     "note": "לחישוב שיעור אימוץ וסטיות."
    },
@@ -6084,8 +8582,20 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "INSTANTIATED_FROM",
-     "HAS_OBJECTIVE"
+     {
+      "type": "INSTANTIATED_FROM",
+      "dir": "out",
+      "other": [
+       "MissionTemplate"
+      ]
+     },
+     {
+      "type": "HAS_OBJECTIVE",
+      "dir": "out",
+      "other": [
+       "MissionObjective"
+      ]
+     }
     ],
     "note": "המשימה שמפרקים."
    },
@@ -6112,7 +8622,13 @@ window.MRFPS_LOGIC = {
      "definition_status"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "המטלות שחולצו מהמסמכים בידי סוכן החילוץ."
    },
@@ -6136,7 +8652,13 @@ window.MRFPS_LOGIC = {
      "statement"
     ],
     "rels": [
-     "IS_REALIZED_BY"
+     {
+      "type": "IS_REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "התכלית שממנה נגזרים יעדי המשימה."
    },
@@ -6149,8 +8671,20 @@ window.MRFPS_LOGIC = {
      "success_definition"
     ],
     "rels": [
-     "HAS_OBJECTIVE",
-     "BELONGS_TO_OBJECTIVE"
+     {
+      "type": "HAS_OBJECTIVE",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "BELONGS_TO_OBJECTIVE",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "כל משימה קריטית משויכת ליעד. יעד בלי משימה הוא פער."
    }
@@ -6174,9 +8708,27 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "BELONGS_TO_OBJECTIVE",
-     "IN_PHASE"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "BELONGS_TO_OBJECTIVE",
+      "dir": "out",
+      "other": [
+       "MissionObjective"
+      ]
+     },
+     {
+      "type": "IN_PHASE",
+      "dir": "out",
+      "other": [
+       "EvacuationPhase"
+      ]
+     }
     ],
     "note": "מטלות קריטיות, כולל מטלות חסרות מהתבנית."
    },
@@ -6205,7 +8757,13 @@ window.MRFPS_LOGIC = {
      "detected_by"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מטלה או שלב חובה שחסרים (detected_by=C1)."
    }
@@ -6235,8 +8793,20 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "נקודת ההתחלה של השרשרת."
    },
@@ -6249,7 +8819,13 @@ window.MRFPS_LOGIC = {
      "capability_area"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "היכולות שהמטלה דורשת."
    },
@@ -6266,8 +8842,21 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HAS_COMPONENT",
-     "ACTIVE_UNDER"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "הדרישות בגרסה שבתוקף."
    },
@@ -6281,7 +8870,22 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "REALIZED_BY"
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "רכיבי המוכנות והנכסים שמממשים אותם."
    },
@@ -6298,8 +8902,20 @@ window.MRFPS_LOGIC = {
      "unprotected_share_pct"
     ],
     "rels": [
-     "COVERS_ZONE",
-     "IN_ZONE"
+     {
+      "type": "COVERS_ZONE",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "IN_ZONE",
+      "dir": "in",
+      "other": [
+       "Community"
+      ]
+     }
     ],
     "note": "היקף האוכלוסייה שהמשימה מכסה, לחישוב הכמויות הנדרשות."
    },
@@ -6316,7 +8932,13 @@ window.MRFPS_LOGIC = {
      "vetting_required"
     ],
     "rels": [
-     "HAS_GROUP"
+     {
+      "type": "HAS_GROUP",
+      "dir": "in",
+      "other": [
+       "Community"
+      ]
+     }
     ],
     "note": "קבוצות עם צרכים מיוחדים, שמגדירות רכיבי מוכנות נפרדים."
    }
@@ -6333,10 +8955,18 @@ window.MRFPS_LOGIC = {
     "targetNote": "גרף הידע (Neo4j)",
     "fields": [],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT",
-     "HAS_COMPONENT",
-     "REALIZED_BY"
+     {
+      "type": "REQUIRES_CAPABILITY"
+     },
+     {
+      "type": "HAS_REQUIREMENT"
+     },
+     {
+      "type": "HAS_COMPONENT"
+     },
+     {
+      "type": "REALIZED_BY"
+     }
     ],
     "note": "מפת המוכנות של המשימה כתת-גרף."
    },
@@ -6351,7 +8981,13 @@ window.MRFPS_LOGIC = {
      "detected_by"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "חוליה חסרה בשרשרת (detected_by=C1)."
    }
@@ -6380,8 +9016,42 @@ window.MRFPS_LOGIC = {
      "required_quantity"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Route",
+       "ServiceArrangement"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Route",
+       "ServiceArrangement"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Route",
+       "ServiceArrangement"
+      ]
+     }
     ],
     "note": "הרכיבים שביניהם התלות."
    },
@@ -6397,7 +9067,13 @@ window.MRFPS_LOGIC = {
      "quantity"
     ],
     "rels": [
-     "PARTY_TO"
+     {
+      "type": "PARTY_TO",
+      "dir": "in",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "תלות בספק דרך הסכם."
    },
@@ -6410,8 +9086,20 @@ window.MRFPS_LOGIC = {
      "update_latency_hours"
     ],
     "rels": [
-     "FEEDS",
-     "OPERATED_BY"
+     {
+      "type": "FEEDS",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     },
+     {
+      "type": "OPERATED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "תלות בין מערכות מידע."
    },
@@ -6433,9 +9121,32 @@ window.MRFPS_LOGIC = {
      "coordinated_with_military"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "FROM",
-     "TO"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReadinessComponent",
+       "ServiceArrangement"
+      ]
+     },
+     {
+      "type": "FROM",
+      "dir": "out",
+      "other": [
+       "Community"
+      ]
+     },
+     {
+      "type": "TO",
+      "dir": "out",
+      "other": [
+       "ReceptionSite"
+      ]
+     }
     ],
     "note": "תלויות של השינוע בצירים."
    },
@@ -6450,10 +9161,40 @@ window.MRFPS_LOGIC = {
      "staff_reserve"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "UNDER_AGREEMENT",
-     "SERVES",
-     "LED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReadinessComponent",
+       "Route"
+      ]
+     },
+     {
+      "type": "UNDER_AGREEMENT",
+      "dir": "out",
+      "other": [
+       "Agreement"
+      ]
+     },
+     {
+      "type": "SERVES",
+      "dir": "out",
+      "other": [
+       "Community",
+       "PopulationGroup"
+      ]
+     },
+     {
+      "type": "LED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "תלויות של השירותים בהסכמים, בכוח אדם ובמובילים."
    },
@@ -6468,8 +9209,26 @@ window.MRFPS_LOGIC = {
      "includes_operational_instructions"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "SERVES"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "ControlCenter",
+       "InformationSystem",
+       "ReadinessComponent",
+       "Route",
+       "ServiceArrangement"
+      ]
+     },
+     {
+      "type": "SERVES",
+      "dir": "out",
+      "other": [
+       "Community",
+       "PopulationGroup"
+      ]
+     }
     ],
     "note": "תלויות בערוצי התקשורת לציבור ולמפעילים."
    },
@@ -6483,9 +9242,32 @@ window.MRFPS_LOGIC = {
      "activation_hours"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "LED_BY",
-     "GOVERNED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "InformationSystem",
+       "ReadinessComponent",
+       "Route",
+       "ServiceArrangement"
+      ]
+     },
+     {
+      "type": "LED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     },
+     {
+      "type": "GOVERNED_BY",
+      "dir": "out",
+      "other": [
+       "Procedure"
+      ]
+     }
     ],
     "note": "תלויות במרכזי השליטה ובמי שמוביל אותם."
    }
@@ -6502,9 +9284,18 @@ window.MRFPS_LOGIC = {
     "targetNote": "גרף הידע (Neo4j)",
     "fields": [],
     "rels": [
-     "DEPENDS_ON",
-     "UNDER_AGREEMENT",
-     "OPERATED_BY"
+     {
+      "type": "DEPENDS_ON"
+     },
+     {
+      "type": "BACKED_UP_BY"
+     },
+     {
+      "type": "UNDER_AGREEMENT"
+     },
+     {
+      "type": "OPERATED_BY"
+     }
     ],
     "note": "מודל התלויות שמזין את רכיב 7."
    },
@@ -6544,8 +9335,21 @@ window.MRFPS_LOGIC = {
      "threshold_status"
     ],
     "rels": [
-     "ACTIVE_UNDER",
-     "DERIVED_FROM"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הדרישה שנבדקת."
    },
@@ -6605,7 +9409,13 @@ window.MRFPS_LOGIC = {
      "detected_by"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ניסוח עמום או סתירה בין מסמכים."
    }
@@ -6640,9 +9450,28 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "ACTIVE_UNDER",
-     "DERIVED_FROM"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הדרישות להשוואה זוגית."
    },
@@ -6677,7 +9506,13 @@ window.MRFPS_LOGIC = {
      "conditions"
     ],
     "rels": [
-     "APPROVED_THROUGH"
+     {
+      "type": "APPROVED_THROUGH",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "דרישה שנשענת על תוכנית שלא אושרה, או שאישורה פג."
    }
@@ -6701,7 +9536,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "סתירה או כפילות בין דרישות."
    },
@@ -6745,8 +9586,20 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DECIDED_BY",
-     "BASED_ON"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "BASED_ON",
+      "dir": "out",
+      "other": [
+       "LegalBasis"
+      ]
+     }
     ],
     "note": "הכלל, הפעולה שהוא מפעיל והקישור לטבלת DMN."
    },
@@ -6844,8 +9697,20 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הרשומה הקודמת שנסגרת."
    },
@@ -6895,9 +9760,27 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO",
-     "DERIVED_FROM"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "רשומת מצב חדשה."
    },
@@ -6939,8 +9822,30 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "שתי הגרסאות להשוואה."
    },
@@ -6953,7 +9858,13 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מועד ההערכה האחרונה כנקודת T1."
    },
@@ -7018,7 +9929,14 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "InformationSystem",
+       "PopulationSnapshot"
+      ]
+     }
     ],
     "note": "היסטוריית המצב והפער במידע."
    },
@@ -7034,8 +9952,20 @@ window.MRFPS_LOGIC = {
      "location_unknown"
     ],
     "rels": [
-     "OF_COMMUNITY",
-     "FROM_SYSTEM"
+     {
+      "type": "OF_COMMUNITY",
+      "dir": "out",
+      "other": [
+       "Community"
+      ]
+     },
+     {
+      "type": "FROM_SYSTEM",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "דוגמה להערכה כשמיקום חלק מהאוכלוסייה לא ידוע."
    },
@@ -7073,8 +10003,21 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "InformationSystem",
+       "PopulationSnapshot"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "רשומת מצב מוערכת, מסומנת כהסקה."
    }
@@ -7104,7 +10047,13 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HAS_COMPONENT"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "הדרישות שצריך לכסות."
    },
@@ -7118,8 +10067,30 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "ANCHORED_TO",
-     "DESCRIBES"
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "קיום רשומת מצב ומועדה."
    },
@@ -7133,8 +10104,20 @@ window.MRFPS_LOGIC = {
      "has_emergency_team"
     ],
     "rels": [
-     "IN_ZONE",
-     "HAS_GROUP"
+     {
+      "type": "IN_ZONE",
+      "dir": "out",
+      "other": [
+       "EvacuationZone"
+      ]
+     },
+     {
+      "type": "HAS_GROUP",
+      "dir": "out",
+      "other": [
+       "PopulationGroup"
+      ]
+     }
     ],
     "note": "דוגמה ליחידה שצריכה תמונת אוכלוסייה."
    }
@@ -7156,7 +10139,13 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "ANCHORED_TO"
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "סימון existence=UNKNOWN במקום שאין מידע."
    },
@@ -7171,7 +10160,13 @@ window.MRFPS_LOGIC = {
      "detected_by"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "אזור בלי מספיק מידע (detected_by=C2)."
    }
@@ -7216,8 +10211,20 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT",
-     "DECLARED_BY"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "DECLARED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "הטענה שהראיה מתייחסת אליה."
    },
@@ -7265,9 +10272,27 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ראיה מקושרת."
    },
@@ -7282,7 +10307,13 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "טענה חדשה או מעודכנת."
    }
@@ -7315,9 +10346,27 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הראיה להערכה."
    },
@@ -7332,7 +10381,13 @@ window.MRFPS_LOGIC = {
      "required_evidence"
     ],
     "rels": [
-     "ACTIVE_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     }
     ],
     "note": "הדרישה שמולה מעריכים."
    },
@@ -7433,7 +10488,13 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מעמד הטענה על הדרישה."
    },
@@ -7449,8 +10510,20 @@ window.MRFPS_LOGIC = {
      "reverify_by"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיות ואיכותן."
    }
@@ -7472,7 +10545,14 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער ראיות."
    },
@@ -7489,7 +10569,15 @@ window.MRFPS_LOGIC = {
      "origin"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Claim",
+       "Gap",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "בקשה לראיה החסרה. origin = C3."
    }
@@ -7520,7 +10608,23 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "נקודת ההתחלה."
    },
@@ -7536,9 +10640,27 @@ window.MRFPS_LOGIC = {
      "traceability"
     ],
     "rels": [
-     "SUPPORTS",
-     "DERIVED_FROM",
-     "PRODUCED_EVIDENCE"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     },
+     {
+      "type": "PRODUCED_EVIDENCE",
+      "dir": "in",
+      "other": [
+       "Exercise"
+      ]
+     }
     ],
     "note": "הראיות בשרשרת."
    },
@@ -7565,8 +10687,21 @@ window.MRFPS_LOGIC = {
      "verified_at"
     ],
     "rels": [
-     "VERIFIES",
-     "VERIFIED_BY"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction",
+       "Gap"
+      ]
+     },
+     {
+      "type": "VERIFIED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "האימות שסוגר את השרשרת."
    }
@@ -7624,7 +10759,13 @@ window.MRFPS_LOGIC = {
      "reverify_by"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיות ומועדיהן."
    },
@@ -7679,7 +10820,16 @@ window.MRFPS_LOGIC = {
      "origin"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Claim",
+       "Gap",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "בקשת אימות חוזר. origin = C3."
    },
@@ -7722,7 +10872,14 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "ACTIVE_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "הדרישה והסף בגרסה שבתוקף."
    },
@@ -7738,7 +10895,13 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "ANCHORED_TO"
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "המצב בפועל."
    },
@@ -7753,8 +10916,20 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "מספיקות הראיות."
    },
@@ -7766,7 +10941,13 @@ window.MRFPS_LOGIC = {
      "claim_state"
     ],
     "rels": [
-     "ABOUT"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "סתירות מתועדות."
    },
@@ -7805,8 +10986,20 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "תוצאת ההשוואה."
    },
@@ -7851,8 +11044,20 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "תוצאת ההשוואה."
    },
@@ -7907,7 +11112,14 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "הפער, עם gap_status=IDENTIFIED."
    },
@@ -7917,7 +11129,9 @@ window.MRFPS_LOGIC = {
     "targetNote": "גרף הידע (Neo4j)",
     "fields": [],
     "rels": [
-     "REVEALS"
+     {
+      "type": "REVEALS"
+     }
     ],
     "note": "קישור ההערכה לפער."
    }
@@ -7947,8 +11161,36 @@ window.MRFPS_LOGIC = {
      "required_quantity"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ControlCenter",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "רשת התלויות, כולל backup_exists על הקשת."
    },
@@ -7962,7 +11204,13 @@ window.MRFPS_LOGIC = {
      "quantity"
     ],
     "rels": [
-     "PARTY_TO"
+     {
+      "type": "PARTY_TO",
+      "dir": "in",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "ספק משותף למסלולים שונים."
    },
@@ -7987,7 +11235,13 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "המטלות שנחשפות."
    },
@@ -8001,7 +11255,16 @@ window.MRFPS_LOGIC = {
      "languages"
     ],
     "rels": [
-     "DEPENDS_ON"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "ControlCenter",
+       "ReadinessComponent",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערוץ יחיד או חד-כיווני הוא נקודת כשל יחידה."
    },
@@ -8015,8 +11278,23 @@ window.MRFPS_LOGIC = {
      "activation_hours"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "LED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "CommunicationChannel",
+       "ReadinessComponent",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "LED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "מרכז שליטה בלי גיבוי, או בלי איש קשר יחיד."
    }
@@ -8038,7 +11316,13 @@ window.MRFPS_LOGIC = {
      "magnitude"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "פער מסוג SPOF."
    },
@@ -8053,7 +11337,13 @@ window.MRFPS_LOGIC = {
      "detected_by"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "תלות משותפת או גיבוי מדומה (detected_by=C4)."
    }
@@ -8085,8 +11375,20 @@ window.MRFPS_LOGIC = {
      "assessed_at"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "תוצאות הסיווג ברמת הדרישה."
    },
@@ -8099,7 +11401,13 @@ window.MRFPS_LOGIC = {
      "req_type"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "קריטיות לצבירה."
    },
@@ -8125,7 +11433,13 @@ window.MRFPS_LOGIC = {
      "basis"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "נקודת שבירה מרכיב 7 לחישוב מרווח."
    },
@@ -8159,9 +11473,27 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE",
-     "REVEALS"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "הערכת המוכנות ברמת יכולת ומשימה."
    },
@@ -8208,8 +11540,30 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "סדרות הזמן של מצב הנכסים, שמהן מחושבים האינדיקטורים הכמותיים."
    },
@@ -8247,9 +11601,36 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "REALIZED_BY",
-     "DEPENDS_ON",
-     "HAS_COMPONENT"
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מעבר מהנכס שהסימן עליו אל הדרישות שהוא מממש."
    },
@@ -8263,9 +11644,20 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT",
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "המשימות החשופות לסימן, והקריטיות שלהן קובעת רגישות סף גבוהה יותר."
    },
@@ -8281,7 +11673,13 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "SIGNALS"
+     {
+      "type": "SIGNALS",
+      "dir": "in",
+      "other": [
+       "WeakSignal"
+      ]
+     }
     ],
     "note": "תוצאות התרעות קודמות, לכיול הספים וללמידה מהתרעות שווא."
    }
@@ -8312,8 +11710,31 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "האות המאוגם, מסומן כהסקה ולא כסיכון."
    },
@@ -8330,8 +11751,20 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "SIGNALS",
-     "ESCALATES_TO"
+     {
+      "type": "SIGNALS",
+      "dir": "in",
+      "other": [
+       "WeakSignal"
+      ]
+     },
+     {
+      "type": "ESCALATES_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "התרעה מנומקת שעונה על ארבע השאלות, מוסלמת לתפקיד המוסמך."
    },
@@ -8381,8 +11814,30 @@ window.MRFPS_LOGIC = {
      "ingested_at"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "המצב שנצפה בפועל ומועד התצפית."
    },
@@ -8400,9 +11855,27 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "PRODUCED_EVIDENCE",
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "PRODUCED_EVIDENCE",
+      "dir": "in",
+      "other": [
+       "Exercise"
+      ]
+     },
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "תוצאות בדיקה ותרגיל שמעידות על אי-תפקוד, עם תנאי הבדיקה."
    },
@@ -8421,9 +11894,28 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "ACTIVE_UNDER",
-     "HAS_COMPONENT",
-     "HAS_REQUIREMENT"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "הסף ותנאי ההפעלה שמולם נקבע אם יש כשל."
    },
@@ -8437,7 +11929,22 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "REALIZED_BY"
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "קישור מהנכס שנכשל לרכיב המוכנות ולדרישה."
    },
@@ -8450,8 +11957,20 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "המשימה והמופע שהכשל פוגע בהם."
    },
@@ -8492,8 +12011,20 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "HAS_FINDING",
-     "DERIVED_FROM"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ממצא כשל משויך לנכס, לדרישה ולמשימה."
    },
@@ -8537,8 +12068,20 @@ window.MRFPS_LOGIC = {
      "magnitude"
     ],
     "rels": [
-     "AFFECTS",
-     "REVEALS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "נקודת מוצא כשמדובר בפער."
    },
@@ -8552,7 +12095,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "נקודת מוצא כשמדובר בכשל בפועל."
    },
@@ -8569,9 +12118,37 @@ window.MRFPS_LOGIC = {
      "updated_by"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY",
-     "HAS_COMPONENT"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReceptionSite",
+       "Route"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "ReceptionSite",
+       "Route"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "ReceptionSite",
+       "Route"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "רשת התלויות. קשרי DEPENDS_ON נושאים dependency_type, activation_condition, time_to_impact_hours ו-backup_exists."
    },
@@ -8584,8 +12161,21 @@ window.MRFPS_LOGIC = {
      "status"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "UNDER_AGREEMENT"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent",
+       "Route"
+      ]
+     },
+     {
+      "type": "UNDER_AGREEMENT",
+      "dir": "out",
+      "other": [
+       "Agreement"
+      ]
+     }
     ],
     "note": "דוגמה לנכס בשרשרת: קיבולת וצרכנים משותפים."
    },
@@ -8599,9 +12189,20 @@ window.MRFPS_LOGIC = {
      "max_start_hours"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT",
-     "HAS_CRITICAL_TASK"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "יעד ההתפשטות: אילו משימות נפגעות ומתי."
    },
@@ -8614,7 +12215,13 @@ window.MRFPS_LOGIC = {
      "review_due"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "שכבת הגנה במודל המחסומים."
    },
@@ -8636,8 +12243,20 @@ window.MRFPS_LOGIC = {
      "includes_cities"
     ],
     "rels": [
-     "COVERS_ZONE",
-     "IN_ZONE"
+     {
+      "type": "COVERS_ZONE",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     },
+     {
+      "type": "IN_ZONE",
+      "dir": "in",
+      "other": [
+       "Community"
+      ]
+     }
     ],
     "note": "כמה אנשים בכל אזור נפגעים מהכשל."
    },
@@ -8652,9 +12271,28 @@ window.MRFPS_LOGIC = {
      "travel_minutes"
     ],
     "rels": [
-     "FROM",
-     "TO",
-     "DEPENDS_ON"
+     {
+      "type": "FROM",
+      "dir": "out",
+      "other": [
+       "Community"
+      ]
+     },
+     {
+      "type": "TO",
+      "dir": "out",
+      "other": [
+       "ReceptionSite"
+      ]
+     },
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent",
+       "ReceptionSite"
+      ]
+     }
     ],
     "note": "כשל בציר מתפשט לשינוע ולקליטה."
    }
@@ -8680,7 +12318,13 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "שרשרת ההשפעה ונקודת השבירה."
    },
@@ -8695,8 +12339,20 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS",
-     "PART_OF_CHAIN"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "out",
+      "other": [
+       "FailureChain"
+      ]
+     }
     ],
     "note": "פער SPOF חדש כשנמצאה נקודת כשל יחידה, משויך למשימות הנפגעות."
    },
@@ -8738,8 +12394,31 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הסימנים שמצביעים על סיכון אפשרי."
    },
@@ -8754,7 +12433,14 @@ window.MRFPS_LOGIC = {
      "magnitude"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער שמשמעותו למשימה נבדקת."
    },
@@ -8767,7 +12453,14 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "מיקום הסיכון בשרשרת והאם החוליות מבוססות ראיה."
    },
@@ -8782,8 +12475,20 @@ window.MRFPS_LOGIC = {
      "owner"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "OPERATES_UNDER"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     }
     ],
     "note": "הקשר המשימה שמולו נמדדת ההשפעה."
    },
@@ -8797,7 +12502,13 @@ window.MRFPS_LOGIC = {
      "max_start_hours"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "המשימה הקריטית החשופה."
    },
@@ -8839,11 +12550,42 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "AFFECTS",
-     "SIGNALS",
-     "PART_OF_CHAIN",
-     "OWNED_BY",
-     "REPLACED_BY"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     },
+     {
+      "type": "SIGNALS",
+      "dir": "in",
+      "other": [
+       "WeakSignal"
+      ]
+     },
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "out",
+      "other": [
+       "FailureChain"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "סיכון משימתי מקושר למשימה ולאותות שהובילו אליו."
    },
@@ -8884,8 +12626,20 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "ACTIVE_UNDER",
-     "HAS_COMPONENT"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "הסף שמולו נמדד המרווח."
    },
@@ -8900,8 +12654,30 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הערך הנוכחי של המשאב או הקיבולת."
    },
@@ -8916,7 +12692,13 @@ window.MRFPS_LOGIC = {
      "basis"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "הערך שבו היכולת נשברת."
    },
@@ -8931,8 +12713,20 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "ACTIVE_UNDER",
-     "OPERATES_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "חישוב המרווח גם בתנאי הקיצון."
    },
@@ -8947,7 +12741,13 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "ההערכה שאליה נרשם המרווח."
    }
@@ -8970,7 +12770,13 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "המרווח עם יחידה ובסיס."
    },
@@ -9018,10 +12824,34 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "OPERATES_UNDER",
-     "RESPONDS_TO",
-     "RESTS_ON"
+     {
+      "type": "HAS_CRITICAL_TASK",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "OPERATES_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition"
+      ]
+     },
+     {
+      "type": "RESPONDS_TO",
+      "dir": "out",
+      "other": [
+       "ReferenceScenario"
+      ]
+     },
+     {
+      "type": "RESTS_ON",
+      "dir": "out",
+      "other": [
+       "Assumption"
+      ]
+     }
     ],
     "note": "מבנה המשימה שעליו רץ התרחיש."
    },
@@ -9035,8 +12865,29 @@ window.MRFPS_LOGIC = {
      "unit"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "התלויות והקיבולות שמשתנות בסימולציה."
    },
@@ -9051,7 +12902,23 @@ window.MRFPS_LOGIC = {
      "verification_standing"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "מצב הבסיס של הנכסים לפני השינוי."
    },
@@ -9066,7 +12933,13 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "RESTS_ON"
+     {
+      "type": "RESTS_ON",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "ההנחה שהתרחיש בודק."
    },
@@ -9082,7 +12955,13 @@ window.MRFPS_LOGIC = {
      "fronts"
     ],
     "rels": [
-     "RESPONDS_TO"
+     {
+      "type": "RESPONDS_TO",
+      "dir": "in",
+      "other": [
+       "Mission"
+      ]
+     }
     ],
     "note": "תרחיש הבסיס שממנו נמדד ה-ΔS."
    }
@@ -9109,8 +12988,21 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "TESTS",
-     "FINDS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Mission"
+      ]
+     },
+     {
+      "type": "FINDS",
+      "dir": "out",
+      "other": [
+       "BreakingPoint"
+      ]
+     }
     ],
     "note": "התרחיש ותוצאתו, מסומנים כהשערה."
    },
@@ -9126,7 +13018,13 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "הערך שבו היכולת נשברת, עם basis = SIMULATED."
    },
@@ -9167,7 +13065,13 @@ window.MRFPS_LOGIC = {
      "decision_recorded"
     ],
     "rels": [
-     "ESCALATES_TO"
+     {
+      "type": "ESCALATES_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "התרעות שנדחו או נסגרו בלי החלטה, מצורפות לפי תפקיד ויחידה."
    },
@@ -9181,7 +13085,13 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "in",
+      "other": [
+       "Verification"
+      ]
+     }
     ],
     "note": "פערים שנסגרו בלי אימות."
    },
@@ -9195,7 +13105,13 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "דחייה שיטתית של התנגדויות כאות לחשיבה קבוצתית."
    },
@@ -9210,8 +13126,20 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HOLDS_ROLE",
-     "OWNED_BY"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "תחלופה בתפקידים קריטיים והיעדר ממלא מקום, ברמת תפקיד ולא אדם."
    },
@@ -9224,7 +13152,13 @@ window.MRFPS_LOGIC = {
      "name_he"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "in",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "יחידת הצבירה."
    },
@@ -9269,7 +13203,13 @@ window.MRFPS_LOGIC = {
      "subject_level"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "אינדיקציה ארגונית כשאלה לבירור, עם detected_by = C8. finding_type = ORG_METRIC_ANOMALY; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
@@ -9320,7 +13260,14 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שבתוקף בזמן הביצוע, שמולו בודקים התאמה."
    },
@@ -9335,8 +13282,21 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "ADDRESSES",
-     "IMPLEMENTS"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     },
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     }
     ],
     "note": "מחזור החיים של פעולות מתקנות, לזיהוי סגירה בלי בדיקה."
    },
@@ -9371,7 +13331,13 @@ window.MRFPS_LOGIC = {
      "subject_level"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "סטייה חוזרת מהנוהל כאינדיקציה לבירור. finding_type = PROCESS_DEVIATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
@@ -9420,8 +13386,20 @@ window.MRFPS_LOGIC = {
      "decision_authority"
     ],
     "rels": [
-     "HOLDS_ROLE",
-     "OWNED_BY"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מיפוי לתפקיד ולא לאדם, ובדיקה אם יש ממלא מקום."
    },
@@ -9434,7 +13412,13 @@ window.MRFPS_LOGIC = {
      "name_he"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "in",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "יחידת הצבירה."
    },
@@ -9446,8 +13430,20 @@ window.MRFPS_LOGIC = {
      "family"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "HAS_COMPONENT"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "רכיבי מוכנות במשפחות PEOPLE ו-KNOWLEDGE שתלויים בצוות."
    },
@@ -9482,7 +13478,13 @@ window.MRFPS_LOGIC = {
      "subject_level"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "אינדיקציה לריכוז ידע או תלות במומחה, כשאלה. finding_type = KNOWLEDGE_CONCENTRATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
@@ -9523,7 +13525,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "האינדיקציה שצריך לברר."
    },
@@ -9563,7 +13571,13 @@ window.MRFPS_LOGIC = {
      "epistemic_class"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "תוצאת הסקר כראיה מצרפית שמאששת או מפריכה הסבר, בלי נתונים אישיים."
    },
@@ -9606,8 +13620,21 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS",
-     "REVEALS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "סוג הפער קובע את סוג הפעולה."
    },
@@ -9622,7 +13649,14 @@ window.MRFPS_LOGIC = {
      "trend"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "סיכון שדורש התערבות."
    },
@@ -9635,7 +13669,14 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "זיהוי נקודת מינוף."
    },
@@ -9648,7 +13689,16 @@ window.MRFPS_LOGIC = {
      "learning_level"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "DecisionRule",
+       "MissionTemplate",
+       "Procedure",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "לקחים מאומתים על פעולות שעבדו."
    },
@@ -9684,7 +13734,14 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "המלצות מועמדות (CANDIDATE) לכל פער או סיכון."
    },
@@ -9701,7 +13758,13 @@ window.MRFPS_LOGIC = {
      "origin"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "בפער ראיות: בקשת ראיה במקום פעולת תיקון. origin = C9."
    }
@@ -9736,7 +13799,14 @@ window.MRFPS_LOGIC = {
      "recommendation_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "הפריטים לדירוג."
    },
@@ -9750,8 +13820,20 @@ window.MRFPS_LOGIC = {
      "gap_kind"
     ],
     "rels": [
-     "AFFECTS",
-     "PART_OF_CHAIN"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "out",
+      "other": [
+       "FailureChain"
+      ]
+     }
     ],
     "note": "חומרה וסוג (SPOF מקבל עדיפות)."
    },
@@ -9765,8 +13847,20 @@ window.MRFPS_LOGIC = {
      "trend"
     ],
     "rels": [
-     "AFFECTS",
-     "PART_OF_CHAIN"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "out",
+      "other": [
+       "FailureChain"
+      ]
+     }
     ],
     "note": "השפעה, בסיס הסבירות ומגמה."
    },
@@ -9779,7 +13873,14 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "מיקום בשרשרת ומספר המסלולים שנחסמים."
    },
@@ -9793,7 +13894,13 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "REVEALS"
+     {
+      "type": "REVEALS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "מרווח המוכנות ורמת הביטחון."
    },
@@ -9806,7 +13913,13 @@ window.MRFPS_LOGIC = {
      "max_start_hours"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "קריטיות המשימה וזמן עד שהיא נדרשת."
    },
@@ -9819,7 +13932,14 @@ window.MRFPS_LOGIC = {
      "due_date"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "פעולות פתוחות לבדיקת עומס ועיכובים."
    }
@@ -9843,7 +13963,14 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "עדיפות ונימוק, וסטטוס RECOMMENDED."
    },
@@ -9886,9 +14013,27 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "ADDRESSES",
-     "IMPLEMENTS",
-     "OWNED_BY"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "הפעולה, מבחן הסגירה ובעל הפעולה."
    },
@@ -9903,7 +14048,14 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "הסטטוס המחייב הוא של הפער ולא של המשימה."
    },
@@ -9920,8 +14072,20 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "PRODUCED_EVIDENCE",
-     "SUPPORTS"
+     {
+      "type": "PRODUCED_EVIDENCE",
+      "dir": "in",
+      "other": [
+       "Exercise"
+      ]
+     },
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ראיה חדשה שעמדה במבחן. ראיה מלפני התיקון אינה מספיקה."
    },
@@ -9936,7 +14100,14 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "ACTIVE_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "הסף ותנאי הקיצון לבדיקה."
    },
@@ -9948,8 +14119,20 @@ window.MRFPS_LOGIC = {
      "title"
     ],
     "rels": [
-     "OWNED_BY",
-     "VERIFIED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "VERIFIED_BY",
+      "dir": "in",
+      "other": [
+       "Verification"
+      ]
+     }
     ],
     "note": "בדיקת הפרדת סמכויות בין בעל הפעולה לגורם המאמת."
    },
@@ -9981,8 +14164,21 @@ window.MRFPS_LOGIC = {
      "created_at"
     ],
     "rels": [
-     "VERIFIES",
-     "VERIFIED_BY"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction",
+       "Gap"
+      ]
+     },
+     {
+      "type": "VERIFIED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "רשומת אימות לכל אחד מארבעת סוגי הבדיקה."
    },
@@ -9998,7 +14194,13 @@ window.MRFPS_LOGIC = {
      "updated_by"
     ],
     "rels": [
-     "REPLACED_BY"
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מעבר מצב: VERIFIED / CLOSED או חזרה ל-DECIDED."
    },
@@ -10049,8 +14251,20 @@ window.MRFPS_LOGIC = {
      "description"
     ],
     "rels": [
-     "HAS_FINDING",
-     "REPEATS"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "הממצא החדש והממצאים הקודמים להשוואה."
    },
@@ -10064,8 +14278,22 @@ window.MRFPS_LOGIC = {
      "repeat_findings_count"
     ],
     "rels": [
-     "PRODUCES",
-     "REVIEWED_BY"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding",
+       "Lesson"
+      ]
+     },
+     {
+      "type": "REVIEWED_BY",
+      "dir": "in",
+      "other": [
+       "Exercise",
+       "Incident"
+      ]
+     }
     ],
     "note": "הביקורות שהפיקו את הממצאים."
    },
@@ -10087,8 +14315,21 @@ window.MRFPS_LOGIC = {
      "closure_test"
     ],
     "rels": [
-     "ADDRESSES",
-     "IMPLEMENTS"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     },
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     }
     ],
     "note": "מה נעשה בעבר על אותו ממצא."
    },
@@ -10102,7 +14343,13 @@ window.MRFPS_LOGIC = {
      "verified_at"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction"
+      ]
+     }
     ],
     "note": "האם הטיפול הקודם אומת, כולל אימות שימור."
    },
@@ -10115,8 +14362,23 @@ window.MRFPS_LOGIC = {
      "learning_level"
     ],
     "rels": [
-     "PRODUCES",
-     "UPDATES"
+     {
+      "type": "PRODUCES",
+      "dir": "in",
+      "other": [
+       "AfterActionReview"
+      ]
+     },
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "DecisionRule",
+       "MissionTemplate",
+       "Procedure",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "האם הלקח הקודם הוטמע ואומת."
    }
@@ -10138,7 +14400,13 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "REPEATS"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "קישור REPEATS לממצאים הקודמים."
    },
@@ -10150,7 +14418,14 @@ window.MRFPS_LOGIC = {
      "repeat_findings_count"
     ],
     "rels": [
-     "PRODUCES"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding",
+       "Lesson"
+      ]
+     }
     ],
     "note": "מונה הממצאים החוזרים בביקורת."
    },
@@ -10192,8 +14467,21 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "ACTIVE_UNDER"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "ההקשר שמולו המודל מחלץ, שופט ראיה או מאתגר."
    },
@@ -10208,7 +14496,13 @@ window.MRFPS_LOGIC = {
      "source_rank"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "הטקסט שהמודל קורא, עם מזהה מקור שחובה לצטט."
    },
@@ -10242,7 +14536,13 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "דרישה מוצעת (PROPOSED_BY_AI) עם הפניה לסעיף המקור."
    },
@@ -10256,8 +14556,20 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "CHALLENGES",
-     "DERIVED_FROM"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "התנגדות מעוגנת במקור שמוגשת להכרעת ההנהלה."
    }
@@ -10288,9 +14600,37 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT",
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "SUPPORTS",
+      "dir": "in",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "in",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "הטענה שהמבקר מפרק ומחפש בה פרצות."
    },
@@ -10307,7 +14647,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "הראיות שעליהן המציע נשען, ושהשופט קורא מול הדרישה."
    },
@@ -10338,8 +14684,20 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "CHALLENGES",
-     "DERIVED_FROM"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "התנגדות מעוגנת שעוברת להכרעה אנושית."
    },
@@ -10401,7 +14759,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מצב הוויכוח: התנגדויות פתוחות ששרדו את תשובת המציע."
    }
@@ -10459,7 +14823,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "ההקשר שהסוכן מעבד."
    },
@@ -10486,7 +14856,13 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הצעת סוכן שממתינה לאישור."
    }
@@ -10564,8 +14940,20 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "המסקנה שעומדת לוויכוח."
    },
@@ -10580,8 +14968,20 @@ window.MRFPS_LOGIC = {
      "overall_confidence"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "החומר שעליו נשענים הטיעונים."
    }
@@ -10602,7 +15002,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ההתנגדויות ששרדו את הוויכוח."
    }
@@ -10781,7 +15187,14 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "הפער שבעל התפקיד שואל עליו."
    },
@@ -10795,7 +15208,13 @@ window.MRFPS_LOGIC = {
      "recommendation_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "מה לעשות ואיך יוכח שהפער נסגר."
    },
@@ -10810,7 +15229,14 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הקטע הרלוונטי מהנוהל; עדכון גרסה מאפס את המטמון."
    },
@@ -10983,7 +15409,14 @@ window.MRFPS_LOGIC = {
      "required_evidence"
     ],
     "rels": [
-     "ACTIVE_UNDER"
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "ההקשר שממנו נבנית השאילתה, למשל איזו ראיה דרושה."
    },
@@ -11013,7 +15446,13 @@ window.MRFPS_LOGIC = {
      "test_conditions"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "קטע שהפך לראיה מוצעת, מקושר למקורו."
    },
@@ -11059,7 +15498,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "מה מודדים, מול איזה קו בסיס ובאיזה חלון."
    }
@@ -11081,8 +15537,32 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערך נוכחי מול קו בסיס, למאגד ההתרעות."
    }
@@ -11112,7 +15592,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הנתונים שמוצגים."
    },
@@ -11127,7 +15624,13 @@ window.MRFPS_LOGIC = {
      "decision_recorded"
     ],
     "rels": [
-     "ESCALATES_TO"
+     {
+      "type": "ESCALATES_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "ההתרעה שנחקרת ומעקב התגובה אליה."
    }
@@ -11226,11 +15729,28 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HAS_CRITICAL_TASK",
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT",
-     "HAS_COMPONENT",
-     "ACTIVE_UNDER"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "ACTIVE_UNDER",
+      "dir": "out",
+      "other": [
+       "MissionCondition",
+       "ReferenceScenario"
+      ]
+     }
     ],
     "note": "השבלונה שמולה כל המנועים מודדים."
    },
@@ -11247,9 +15767,30 @@ window.MRFPS_LOGIC = {
      "ingested_at"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO",
-     "REALIZED_BY"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "המצב בפועל של הנכסים שמממשים את הרכיבים."
    },
@@ -11265,10 +15806,27 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS",
-     "ABOUT",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "שרשרת העקיבות טענה ← ראיה ← מקור."
    },
@@ -11281,8 +15839,13 @@ window.MRFPS_LOGIC = {
      "required_quantity"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "AFFECTS"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "מפת התלויות לרכיב 7 ולבדיקת חשיפה ברכיב 6."
    }
@@ -11305,9 +15868,27 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE",
-     "REVEALS"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "סיווג כל דרישה וקישור לראיות שעליהן נשען."
    },
@@ -11322,7 +15903,14 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער מוכנות או פער ראיות, מקושר למשימה שנפגעת."
    }
@@ -11359,8 +15947,20 @@ window.MRFPS_LOGIC = {
      "capability_area"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "HAS_REQUIREMENT"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     },
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "השכנים בגרף שמצורפים להקשר."
    },
@@ -11374,7 +15974,13 @@ window.MRFPS_LOGIC = {
      "published_at"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "ההפניה שכל פריט חייב לשאת."
    }
@@ -11396,7 +16002,13 @@ window.MRFPS_LOGIC = {
      "created_by_type"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "מועמדים לדרישות עם מקור, לאישור מומחה."
    },
@@ -11434,8 +16046,36 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REALIZED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "BACKED_UP_BY",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הצמתים והתלויות; מאפייני הקשר (dependency_type, backup_exists, time_to_impact_hours) משמשים כמשקלות."
    },
@@ -11448,8 +16088,20 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "AFFECTS",
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "AFFECTS",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "היעדים שאליהם בודקים אם הכשל מגיע."
    }
@@ -11471,7 +16123,13 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "נקודת כשל יחידה כפער מוכנות מוצע."
    },
@@ -11484,7 +16142,13 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "חוליות השרשרת ונקודת המינוף לשבירה."
    }
@@ -11512,7 +16176,15 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Assumption",
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "השרשרת שמוצגת."
    },
@@ -11525,8 +16197,13 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "AFFECTS"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "התלויות שהמומחה בודק ומתקן."
    }
@@ -11546,8 +16223,20 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "DEPENDS_ON",
-     "REPLACED_BY"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "תיקון מומחה למודל התלויות."
    }
@@ -11575,7 +16264,13 @@ window.MRFPS_LOGIC = {
      "breakable_at"
     ],
     "rels": [
-     "PART_OF_CHAIN"
+     {
+      "type": "PART_OF_CHAIN",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "השרשרת לתצוגה."
    },
@@ -11588,7 +16283,14 @@ window.MRFPS_LOGIC = {
      "severity"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פערים מסוג SPOF שמודגשים במפה."
    }
@@ -11643,7 +16345,23 @@ window.MRFPS_LOGIC = {
      "ingested_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "המצב החדש שנרשם."
    }
@@ -11664,8 +16382,30 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מצב הישות בגרף והדרישות שהוא רלוונטי להן."
    }
@@ -11695,7 +16435,13 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "עץ הדרישות."
    },
@@ -11708,7 +16454,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ראיות מקושרות."
    }
@@ -11726,7 +16478,13 @@ window.MRFPS_LOGIC = {
      "comparison_result"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "תוצאות המנועים נשמרות באותו מבנה."
    }
@@ -11849,7 +16607,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "עץ הדרישות."
    },
@@ -11861,7 +16625,13 @@ window.MRFPS_LOGIC = {
      "family"
     ],
     "rels": [
-     "DEPENDS_ON"
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "מפת התלויות."
    }
@@ -11902,7 +16672,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "עץ הדרישות."
    },
@@ -11914,7 +16690,13 @@ window.MRFPS_LOGIC = {
      "locator"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "הפניות למקור באחזור."
    }
@@ -12144,7 +16926,23 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "המצב שנרשם דו-זמנית."
    },
@@ -12178,7 +16976,13 @@ window.MRFPS_LOGIC = {
      "updated_by"
     ],
     "rels": [
-     "RESPONDS_WITH"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     }
     ],
     "note": "ההחלטות שנכתבות ליומן."
    }
@@ -12244,7 +17048,13 @@ window.MRFPS_LOGIC = {
      "update_latency_hours"
     ],
     "rels": [
-     "FEEDS"
+     {
+      "type": "FEEDS",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "קצב העדכון הצפוי, לניטור שתיקת מקור."
    }
@@ -12265,7 +17075,13 @@ window.MRFPS_LOGIC = {
      "verification_standing"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "רשומות מצב מועמדות."
    }
@@ -12304,7 +17120,13 @@ window.MRFPS_LOGIC = {
      "ingested_at"
     ],
     "rels": [
-     "ANCHORED_TO"
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "תוכן אירוע מצב השתנה."
    }
@@ -12467,7 +17289,14 @@ window.MRFPS_LOGIC = {
      "recommendation_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "התוכן שנשמר במטמון."
    }
@@ -12518,7 +17347,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "מה מחשבים ובאיזה חלון."
    }
@@ -12537,8 +17383,32 @@ window.MRFPS_LOGIC = {
      "baseline"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערך נוכחי למאגד."
    }
@@ -12591,7 +17461,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "סימן חריג לאיגום."
    }
@@ -12628,7 +17515,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הגדרת החלון והבסיס."
    }
@@ -12646,7 +17550,24 @@ window.MRFPS_LOGIC = {
      "current_value"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "סימן חריג."
    }
@@ -12682,7 +17603,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "מה מחשבים."
    }
@@ -12701,7 +17639,24 @@ window.MRFPS_LOGIC = {
      "baseline"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערכים למאגד."
    }
@@ -12786,7 +17741,13 @@ window.MRFPS_LOGIC = {
      "update_latency_hours"
     ],
     "rels": [
-     "FEEDS"
+     {
+      "type": "FEEDS",
+      "dir": "out",
+      "other": [
+       "InformationSystem"
+      ]
+     }
     ],
     "note": "קצב העדכון הצפוי."
    }
@@ -13135,7 +18096,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הראיות שמקושרות למסמך."
    }
@@ -13157,7 +18124,13 @@ window.MRFPS_LOGIC = {
      "content_hash"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "קישור למסמך ולגרסה."
    }
@@ -13198,7 +18171,13 @@ window.MRFPS_LOGIC = {
      "version"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "קישור למסמך."
    }
@@ -13235,7 +18214,13 @@ window.MRFPS_LOGIC = {
      "resource_type"
     ],
     "rels": [
-     "OPERATED_BY"
+     {
+      "type": "OPERATED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "המועמדים להתאמה."
    },
@@ -13268,7 +18253,13 @@ window.MRFPS_LOGIC = {
      "updated_at"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "מזהה אחיד עם קישור לכל המקורות."
    },
@@ -13329,7 +18320,13 @@ window.MRFPS_LOGIC = {
      "updated_by"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "מיזוג עם קישור למקורות."
    },
@@ -13369,7 +18366,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "בדיקת שלמות: לראיה חייבים להיות מקור, מועד ושיטת איסוף."
    },
@@ -13386,7 +18389,23 @@ window.MRFPS_LOGIC = {
      "ingested_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "בדיקת סבירות ערכים וכפילויות לפני עדכון תמונת המציאות."
    },
@@ -13431,7 +18450,13 @@ window.MRFPS_LOGIC = {
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "סימון רשומה להשלמה במקום להכניס אותה להערכה."
    }
@@ -13467,8 +18492,20 @@ window.MRFPS_LOGIC = {
      "overall_confidence"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ציוני האמת שמולם נמדד הסוכן."
    },
@@ -13543,8 +18580,20 @@ window.MRFPS_LOGIC = {
      "overall_confidence"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ציוני האמת שמולם נמדד הסוכן."
    },
@@ -13614,8 +18663,30 @@ window.MRFPS_LOGIC = {
      "period"
     ],
     "rels": [
-     "ABOUT",
-     "DECLARED_BY"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "DECLARED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "הטענות שמושוות זו לזו."
    },
@@ -13630,8 +18701,20 @@ window.MRFPS_LOGIC = {
      "consistency"
     ],
     "rels": [
-     "SUPPORTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "טקסט הראיה שמול הטענה."
    },
@@ -13659,7 +18742,13 @@ window.MRFPS_LOGIC = {
      "consistency"
     ],
     "rels": [
-     "CONTRADICTS"
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "רישום הסתירה עם משקל."
    },
@@ -13684,8 +18773,21 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "REVEALS",
-     "INVOLVES"
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     },
+     {
+      "type": "INVOLVES",
+      "dir": "out",
+      "other": [
+       "Claim",
+       "Evidence"
+      ]
+     }
     ],
     "note": "gap_kind=EVIDENCE, gap_type=CONTRADICTORY. INVOLVES לשתי הראיות שבסתירה."
    }
@@ -13716,8 +18818,30 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מצב הנכסים כראיה לצמתים ברשת."
    },
@@ -13730,7 +18854,13 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "USED_EVIDENCE"
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "רמת האמון קובעת את אי-הוודאות של הצומת."
    },
@@ -13758,7 +18888,13 @@ window.MRFPS_LOGIC = {
      "readiness_margin"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "התפלגות ואי-ודאות, לצד ההערכה."
    },
@@ -13772,7 +18908,14 @@ window.MRFPS_LOGIC = {
      "mission_exposure"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "likelihood_basis=HISTORICAL_DATA כשההסתברות מנתוני עבר."
    }
@@ -13800,9 +18943,36 @@ window.MRFPS_LOGIC = {
      "required_quantity"
     ],
     "rels": [
-     "REALIZED_BY",
-     "DEPENDS_ON",
-     "HAS_COMPONENT"
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "צמתים וקשתות התלות של הסימולציה."
    },
@@ -13815,8 +18985,20 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "AFFECTS"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "AFFECTS",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "יעדי הבדיקה: אילו משימות נפגעות."
    },
@@ -13846,7 +19028,14 @@ window.MRFPS_LOGIC = {
      "result_basis"
     ],
     "rels": [
-     "TESTS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Mission"
+      ]
+     }
     ],
     "note": "מה הוסר ומה קרה."
    },
@@ -13861,7 +19050,13 @@ window.MRFPS_LOGIC = {
      "basis"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "basis=SIMULATED."
    },
@@ -13875,7 +19070,13 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "נקודת כשל יחידה שנמצאה."
    }
@@ -13905,7 +19106,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הסדרות שעליהן רץ המודל."
    },
@@ -13919,7 +19137,23 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערכי מצב שהופכים לנקודות בסדרה."
    }
@@ -13940,8 +19174,32 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -13971,7 +19229,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הסדרות שעליהן רץ המודל."
    },
@@ -13985,7 +19260,23 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערכי מצב שהופכים לנקודות בסדרה."
    }
@@ -14006,8 +19297,32 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -14037,7 +19352,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הסדרה והחלון."
    },
@@ -14065,8 +19397,32 @@ window.MRFPS_LOGIC = {
      "current_value"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "קו בסיס וסטייה."
    }
@@ -14094,7 +19450,13 @@ window.MRFPS_LOGIC = {
      "published_at"
     ],
     "rels": [
-     "PRODUCES"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "קורפוס התחקירים."
    },
@@ -14124,8 +19486,32 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אות טקסטואלי: נושא שתדירותו עולה."
    },
@@ -14138,7 +19524,13 @@ window.MRFPS_LOGIC = {
      "detected_by"
     ],
     "rels": [
-     "REPEATS"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "קישור בין ממצאים דומים מתחקירים שונים."
    }
@@ -14168,7 +19560,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "נתוני אימון ונתוני ריצה."
    },
@@ -14182,7 +19591,23 @@ window.MRFPS_LOGIC = {
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערכי מצב לבניית סדרות האימון."
    }
@@ -14202,8 +19627,32 @@ window.MRFPS_LOGIC = {
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ציון חריגה ונימוק."
    },
@@ -14240,7 +19689,14 @@ window.MRFPS_LOGIC = {
      "review_due"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שמולו משווים."
    },
@@ -14253,7 +19709,13 @@ window.MRFPS_LOGIC = {
      "due_date"
     ],
     "rels": [
-     "IMPLEMENTS"
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     }
     ],
     "note": "מעברי מצב כאירועים בתהליך."
    },
@@ -14285,7 +19747,13 @@ window.MRFPS_LOGIC = {
      "subject_level"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "סטייה חוזרת בתהליך. finding_type = PROCESS_DEVIATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
@@ -14326,8 +19794,30 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מצב הנכסים לחישוב."
    },
@@ -14342,7 +19832,13 @@ window.MRFPS_LOGIC = {
      "criticality"
     ],
     "rels": [
-     "HAS_COMPONENT"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "הסף שמולו מחשבים מרווח."
    },
@@ -14355,7 +19851,14 @@ window.MRFPS_LOGIC = {
      "parameters"
     ],
     "rels": [
-     "TESTS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Mission"
+      ]
+     }
     ],
     "note": "פרמטרי סימולציה."
    }
@@ -14377,7 +19880,13 @@ window.MRFPS_LOGIC = {
      "basis"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "basis=SIMULATED או ESTIMATED."
    },
@@ -14390,7 +19899,13 @@ window.MRFPS_LOGIC = {
      "assessed_at"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מרווח מוכנות מחושב."
    }
@@ -14420,9 +19935,27 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "ADDRESSES",
-     "IMPLEMENTS",
-     "OWNED_BY"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "מצב הפעולה ומבחן הסגירה."
    },
@@ -14435,7 +19968,13 @@ window.MRFPS_LOGIC = {
      "severity"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "in",
+      "other": [
+       "CorrectiveAction"
+      ]
+     }
     ],
     "note": "הפער שהפעולה סוגרת."
    },
@@ -14473,7 +20012,13 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "in",
+      "other": [
+       "Verification"
+      ]
+     }
     ],
     "note": "FIXED_PENDING_VERIFICATION → VERIFIED/REOPENED."
    },
@@ -14514,7 +20059,13 @@ window.MRFPS_LOGIC = {
      "valid_to"
     ],
     "rels": [
-     "DECIDED_BY"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "הכלל והטבלה שמממשת אותו."
    },
@@ -14561,7 +20112,13 @@ window.MRFPS_LOGIC = {
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "תוצאת ההשוואה לפי הטבלה."
    },
@@ -14575,8 +20132,20 @@ window.MRFPS_LOGIC = {
      "rationale"
     ],
     "rels": [
-     "DECIDED_BY",
-     "RESPONDS_WITH"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     }
     ],
     "note": "תשובת בעל התפקיד מ-Tasklist."
    },
@@ -14642,7 +20211,13 @@ window.MRFPS_LOGIC = {
      "comparison_result"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "סיווג ההשוואה."
    }
@@ -14685,7 +20260,13 @@ window.MRFPS_LOGIC = {
      "approval_status"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "בדיקת עקביות מבנית של העץ."
    },
@@ -14748,7 +20329,14 @@ window.MRFPS_LOGIC = {
      "due_date"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "מצב הפעולה בתהליך."
    },
@@ -14762,7 +20350,13 @@ window.MRFPS_LOGIC = {
      "verified_at"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction"
+      ]
+     }
     ],
     "note": "תוצאת האימות שסוגרת שלב."
    }
@@ -14809,7 +20403,13 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "מה לסנכרן ולמי."
    },
@@ -14871,8 +20471,21 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "OWNED_BY",
-     "ADDRESSES"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "תוכן הכרטיס."
    },
@@ -14886,7 +20499,16 @@ window.MRFPS_LOGIC = {
      "request_status"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Claim",
+       "Gap",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "שאלות ובקשות ראיה לניתוב."
    }
@@ -14943,8 +20565,21 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "OWNED_BY",
-     "ADDRESSES"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "תוכן הכרטיס."
    },
@@ -14958,7 +20593,16 @@ window.MRFPS_LOGIC = {
      "request_status"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Claim",
+       "Gap",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "שאלות ובקשות ראיה לניתוב."
    }
@@ -15014,7 +20658,13 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "תוכן המשימה."
    },
@@ -15027,7 +20677,13 @@ window.MRFPS_LOGIC = {
      "deputy_role"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "בעל הפעולה ומ\"מ."
    }
@@ -15082,7 +20738,13 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "תוכן המשימה."
    },
@@ -15095,7 +20757,13 @@ window.MRFPS_LOGIC = {
      "deputy_role"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "בעל הפעולה ומ\"מ."
    }
@@ -15156,7 +20824,13 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Risk"
+      ]
+     }
     ],
     "note": "פעולות לשליחה."
    }
@@ -15177,7 +20851,13 @@ window.MRFPS_LOGIC = {
      "risk_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "סיכון שנקלט מה-GRC."
    },
@@ -15222,7 +20902,13 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Risk"
+      ]
+     }
     ],
     "note": "פעולות לשליחה."
    }
@@ -15243,7 +20929,13 @@ window.MRFPS_LOGIC = {
      "risk_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "סיכון שנקלט מה-GRC."
    },
@@ -15288,7 +20980,13 @@ window.MRFPS_LOGIC = {
      "action_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Risk"
+      ]
+     }
     ],
     "note": "פעולות לשליחה."
    }
@@ -15309,7 +21007,13 @@ window.MRFPS_LOGIC = {
      "risk_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "סיכון שנקלט מה-GRC."
    },
@@ -15347,7 +21051,14 @@ window.MRFPS_LOGIC = {
      "approved_by"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "MissionTemplate",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הלקח שמצדיק את השינוי."
    },
@@ -15379,7 +21090,13 @@ window.MRFPS_LOGIC = {
      "valid_from"
     ],
     "rels": [
-     "REPLACED_BY"
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "גרסה חדשה; הקודמת נסגרת ב-valid_to."
    }
@@ -15413,8 +21130,20 @@ window.MRFPS_LOGIC = {
      "approval_status"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "DERIVED_FROM"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הדרישות להצגה."
    },
@@ -15427,7 +21156,13 @@ window.MRFPS_LOGIC = {
      "capability_area"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "מבנה העץ."
    }
@@ -15477,8 +21212,20 @@ window.MRFPS_LOGIC = {
      "assessed_at"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "תאי המטריצה."
    },
@@ -15493,7 +21240,13 @@ window.MRFPS_LOGIC = {
      "gap_status"
     ],
     "rels": [
-     "REVEALS"
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "צבע לפי gap_kind."
    },
@@ -15509,7 +21262,13 @@ window.MRFPS_LOGIC = {
      "recommendation_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "המלצות להחלטה."
    }
@@ -15531,7 +21290,13 @@ window.MRFPS_LOGIC = {
      "decided_at"
     ],
     "rels": [
-     "RESPONDS_WITH"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     }
     ],
     "note": "בחירת בעל הסמכות."
    },
@@ -15629,7 +21394,24 @@ window.MRFPS_LOGIC = {
      "current_value"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "גרפים של סדרות."
    },
@@ -15785,9 +21567,27 @@ window.MRFPS_LOGIC = {
      "readiness_level"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE",
-     "REVEALS"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "צמתי ההערכה."
    },
@@ -15800,8 +21600,20 @@ window.MRFPS_LOGIC = {
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הסבר 'WHY?'."
    }
@@ -15844,7 +21656,14 @@ window.MRFPS_LOGIC = {
      "severity"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער שדורש הדרכה."
    },
@@ -15857,7 +21676,14 @@ window.MRFPS_LOGIC = {
      "issued_at"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שמולו מתרגלים."
    }
@@ -15886,7 +21712,13 @@ window.MRFPS_LOGIC = {
      "method"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "תיעוד השלמת הדרכה."
    }
@@ -15913,7 +21745,14 @@ window.MRFPS_LOGIC = {
      "severity"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער שדורש הדרכה."
    },
@@ -15926,7 +21765,14 @@ window.MRFPS_LOGIC = {
      "issued_at"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שמולו מתרגלים."
    }
@@ -15955,7 +21801,13 @@ window.MRFPS_LOGIC = {
      "method"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "תיעוד השלמת הדרכה."
    }
@@ -15983,9 +21835,27 @@ window.MRFPS_LOGIC = {
      "request_status"
     ],
     "rels": [
-     "REQUESTS",
-     "OWNED_BY",
-     "ADDRESSED_TO"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSED_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "השאלה לניתוב, לנמען שבקשר ADDRESSED_TO."
    },
@@ -15998,7 +21868,13 @@ window.MRFPS_LOGIC = {
      "deputy_role"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "למי לשלוח, וממלא מקום."
    }
@@ -16028,7 +21904,13 @@ window.MRFPS_LOGIC = {
      "claim_state"
     ],
     "rels": [
-     "DECLARED_BY"
+     {
+      "type": "DECLARED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "התשובה נרשמת כטענה."
    }
@@ -16083,7 +21965,13 @@ window.MRFPS_LOGIC = {
      "coverage"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ראיה מצרפית לרכיב 8."
    }
@@ -16138,7 +22026,13 @@ window.MRFPS_LOGIC = {
      "coverage"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ראיה מצרפית לרכיב 8."
    }
@@ -16166,7 +22060,13 @@ window.MRFPS_LOGIC = {
      "decision_authority"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "מיפוי קבוצה לתפקיד."
    },
@@ -16324,7 +22224,14 @@ window.MRFPS_LOGIC = {
      "published_at"
     ],
     "rels": [
-     "PRODUCES"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding",
+       "Lesson"
+      ]
+     }
     ],
     "note": "הקשר התחקיר."
    }
@@ -16374,7 +22281,13 @@ window.MRFPS_LOGIC = {
      "org_type"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "in",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "המבנה הארגוני לאגרגציה."
    }
@@ -16426,7 +22339,13 @@ window.MRFPS_LOGIC = {
      "source_rank"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מקור הקטע לצורך תיעוד."
    }
@@ -16524,7 +22443,13 @@ window.MRFPS_LOGIC = {
      "content_hash"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ראיה שנשמרת."
    },
@@ -16538,7 +22463,13 @@ window.MRFPS_LOGIC = {
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "אתגורים ופסיקות לשמירה."
    },
@@ -16597,7 +22528,13 @@ window.MRFPS_LOGIC = {
      "rationale"
     ],
     "rels": [
-     "DECIDED_BY"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "החלטות שנרשמות."
    }
@@ -16826,7 +22763,24 @@ window.MRFPS_LOGIC = {
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "נתוני הניסוי."
    },

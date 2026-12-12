@@ -8,8 +8,8 @@
       "הטיוטה עוצרת לאישור אנושי; רק אחרי אישור היא ננעלת בגרף."
     ],
     "inputs": [
-      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j), עץ הדרישות של המשימה", "fields": ["statement", "req_type", "acceptance_threshold", "threshold_status", "required_evidence", "version"], "rels": ["HAS_REQUIREMENT", "ACTIVE_UNDER"], "note": "ההקשר שמולו המודל מחלץ, שופט ראיה או מאתגר."},
-      {"entity": "Source", "source": "docs", "sourceNote": "קטעי נהלים ותוכניות שאוחזרו דרך Azure AI Search ו-GraphRAG", "fields": ["source_type", "locator", "published_at", "source_rank"], "rels": ["DERIVED_FROM"], "note": "הטקסט שהמודל קורא, עם מזהה מקור שחובה לצטט."},
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j), עץ הדרישות של המשימה", "fields": ["statement", "req_type", "acceptance_threshold", "threshold_status", "required_evidence", "version"], "rels": [{"type": "HAS_REQUIREMENT", "dir": "in", "other": ["Capability"]}, {"type": "ACTIVE_UNDER", "dir": "out", "other": ["MissionCondition", "ReferenceScenario"]}], "note": "ההקשר שמולו המודל מחלץ, שופט ראיה או מאתגר."},
+      {"entity": "Source", "source": "docs", "sourceNote": "קטעי נהלים ותוכניות שאוחזרו דרך Azure AI Search ו-GraphRAG", "fields": ["source_type", "locator", "published_at", "source_rank"], "rels": [{"type": "DERIVED_FROM", "dir": "in", "other": ["*"]}], "note": "הטקסט שהמודל קורא, עם מזהה מקור שחובה לצטט."},
       {"entity": null, "source": "rules", "sourceNote": "הפרומפטים וסכימות הפלט של כל סוכן (פיתוח ייעודי)", "fields": [], "rels": [], "note": "מגדירים מה מותר למודל להפיק ובאיזה מבנה."}
     ],
     "processing": [
@@ -19,8 +19,8 @@
       "כללים קודם, מודל שפה רק במקום שנדרשת הבנה סמנטית; למבקר מומלץ מודל שונה מזה של המציע."
     ],
     "outputs": [
-      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטה בגרף, ממתינה לאישור מומחה", "fields": ["statement", "acceptance_threshold", "threshold_status", "approval_status", "created_by_type", "epistemic_class", "confidence"], "rels": ["DERIVED_FROM"], "note": "דרישה מוצעת (PROPOSED_BY_AI) עם הפניה לסעיף המקור."},
-      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומת אתגור של רכיב 5", "fields": ["dissent", "challenge_status", "created_by_type"], "rels": ["CHALLENGES", "DERIVED_FROM"], "note": "התנגדות מעוגנת במקור שמוגשת להכרעת ההנהלה."}
+      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטה בגרף, ממתינה לאישור מומחה", "fields": ["statement", "acceptance_threshold", "threshold_status", "approval_status", "created_by_type", "epistemic_class", "confidence"], "rels": [{"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "דרישה מוצעת (PROPOSED_BY_AI) עם הפניה לסעיף המקור."},
+      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומת אתגור של רכיב 5", "fields": ["dissent", "challenge_status", "created_by_type"], "rels": [{"type": "CHALLENGES", "dir": "out", "other": ["*"]}, {"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "התנגדות מעוגנת במקור שמוגשת להכרעת ההנהלה."}
     ],
     "human": "מומחה מאשר כל דרישה קריטית לפני נעילה; הגורם המוסמך מכריע בהתנגדויות ובהמלצות.",
     "src": ["D2", "D3"]
@@ -34,8 +34,8 @@
       "הפלט נבדק מול הסכימה והכללים ונעצר לאישור אנושי."
     ],
     "inputs": [
-      {"entity": "Claim", "source": "kg", "sourceNote": "גרף הידע (Neo4j), מסקנת המוכנות שמאותגרת", "fields": ["claim_type", "statement", "claim_state", "period"], "rels": ["ABOUT", "SUPPORTS", "CONTRADICTS"], "note": "הטענה שהמבקר מפרק ומחפש בה פרצות."},
-      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות מקושרות בגרף וקטעי מסמכים מ-Azure AI Search", "fields": ["evidence_type", "observed_at", "method", "test_conditions", "coverage", "verification_status"], "rels": ["SUPPORTS"], "note": "הראיות שעליהן המציע נשען, ושהשופט קורא מול הדרישה."},
+      {"entity": "Claim", "source": "kg", "sourceNote": "גרף הידע (Neo4j), מסקנת המוכנות שמאותגרת", "fields": ["claim_type", "statement", "claim_state", "period"], "rels": [{"type": "ABOUT", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}, {"type": "SUPPORTS", "dir": "in", "other": ["Evidence"]}, {"type": "CONTRADICTS", "dir": "in", "other": ["Evidence"]}], "note": "הטענה שהמבקר מפרק ומחפש בה פרצות."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות מקושרות בגרף וקטעי מסמכים מ-Azure AI Search", "fields": ["evidence_type", "observed_at", "method", "test_conditions", "coverage", "verification_status"], "rels": [{"type": "SUPPORTS", "dir": "out", "other": ["Claim"]}], "note": "הראיות שעליהן המציע נשען, ושהשופט קורא מול הדרישה."},
       {"entity": null, "source": "rules", "sourceNote": "מתודולוגיית האתגור: הנחיות, טכניקות (Pre-mortem, ACH) ותנאי עצירה", "fields": [], "rels": [], "note": "מגדירה איך המודל מאתגר ומתי הוא נעצר."}
     ],
     "processing": [
@@ -45,7 +45,7 @@
       "תרחיש כשל שהמודל בונה הוא השערה ולא ראיה."
     ],
     "outputs": [
-      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומת אתגור MRFPS-0399", "fields": ["dissent", "challenge_status", "created_by_type", "confidence"], "rels": ["CHALLENGES", "DERIVED_FROM"], "note": "התנגדות מעוגנת שעוברת להכרעה אנושית."},
+      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומת אתגור MRFPS-0399", "fields": ["dissent", "challenge_status", "created_by_type", "confidence"], "rels": [{"type": "CHALLENGES", "dir": "out", "other": ["*"]}, {"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "התנגדות מעוגנת שעוברת להכרעה אנושית."},
       {"entity": "Evidence", "target": "kg", "targetNote": "כרטיס הראיה של רכיב 3", "fields": ["coverage", "condition_match", "relevance"], "rels": [], "note": "הכרעת הכיסוי והנימוק של השופט, מוגבלת בכלל החוליה החלשה."}
     ],
     "human": "הגורם המוסמך מכריע בכל התנגדות (התקבלה או נדחתה עם נימוק); מקרים רגישים בשיפוט ראיות עוברים למומחה.",
@@ -62,7 +62,7 @@
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "תור האירועים (Kafka או Event Hubs)", "fields": [], "rels": [], "note": "שינוי מצב, ראיה חדשה, פער, אות או בקשת משתמש שמפעילים מסלול."},
       {"entity": "Mission", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["record_status", "criticality", "version"], "rels": [], "note": "קובע אם נדרשת לולאת אתגור מלאה ובאיזה שלב הרשומה נמצאת."},
-      {"entity": "ChallengeRecord", "source": "kg", "sourceNote": "רשומות האתגור של הוויכוח הנוכחי", "fields": ["dissent", "response", "challenge_status"], "rels": ["CHALLENGES"], "note": "מצב הוויכוח: התנגדויות פתוחות ששרדו את תשובת המציע."}
+      {"entity": "ChallengeRecord", "source": "kg", "sourceNote": "רשומות האתגור של הוויכוח הנוכחי", "fields": ["dissent", "response", "challenge_status"], "rels": [{"type": "CHALLENGES", "dir": "out", "other": ["*"]}], "note": "מצב הוויכוח: התנגדויות פתוחות ששרדו את תשובת המציע."}
     ],
     "processing": [
       "גרף מצבים (state graph) עם checkpoint לכל צעד, כדי שאפשר לעצור ולהמשיך.",
@@ -85,7 +85,7 @@
       "המלצת המקורות: לבחור ספרייה אחת לכל הרכיבים."
     ],
     "inputs": [
-      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j) דרך Plugin של שאילתות", "fields": ["statement", "threshold_status", "approval_status", "version"], "rels": ["HAS_REQUIREMENT"], "note": "ההקשר שהסוכן מעבד."},
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j) דרך Plugin של שאילתות", "fields": ["statement", "threshold_status", "approval_status", "version"], "rels": [{"type": "HAS_REQUIREMENT", "dir": "in", "other": ["Capability"]}], "note": "ההקשר שהסוכן מעבד."},
       {"entity": null, "source": "user", "sourceNote": "בקשת משתמש או אירוע מהמתזמר", "fields": [], "rels": [], "note": "המטרה שהסוכן מפרק לצעדים."}
     ],
     "processing": [
@@ -93,7 +93,7 @@
       "הרשאות ה-Plugin מגדירות מה הסוכן רשאי לקרוא ומה לכתוב."
     ],
     "outputs": [
-      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטה בגרף", "fields": ["approval_status", "created_by_type"], "rels": ["DERIVED_FROM"], "note": "הצעת סוכן שממתינה לאישור."}
+      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטה בגרף", "fields": ["approval_status", "created_by_type"], "rels": [{"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "הצעת סוכן שממתינה לאישור."}
     ],
     "human": "אותן נקודות עצירה כמו ב-LangGraph: אישור מומחה לפני נעילה.",
     "src": ["D2", "D3"]
@@ -128,8 +128,8 @@
       "הבורר מפיק חבילת החלטה, והגורם המוסמך מכריע."
     ],
     "inputs": [
-      {"entity": "ReadinessAssessment", "source": "kg", "sourceNote": "הערכת המוכנות של רכיב 4 בגרף", "fields": ["comparison_result", "readiness_level", "dimensions", "requirement_version"], "rels": ["ASSESSES", "USED_EVIDENCE"], "note": "המסקנה שעומדת לוויכוח."},
-      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות מקושרות בגרף", "fields": ["evidence_type", "observed_at", "coverage", "overall_confidence"], "rels": ["SUPPORTS", "CONTRADICTS"], "note": "החומר שעליו נשענים הטיעונים."}
+      {"entity": "ReadinessAssessment", "source": "kg", "sourceNote": "הערכת המוכנות של רכיב 4 בגרף", "fields": ["comparison_result", "readiness_level", "dimensions", "requirement_version"], "rels": [{"type": "ASSESSES", "dir": "out", "other": ["ReadinessRequirement"]}, {"type": "USED_EVIDENCE", "dir": "out", "other": ["Evidence"]}], "note": "המסקנה שעומדת לוויכוח."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות מקושרות בגרף", "fields": ["evidence_type", "observed_at", "coverage", "overall_confidence"], "rels": [{"type": "SUPPORTS", "dir": "out", "other": ["Claim"]}, {"type": "CONTRADICTS", "dir": "out", "other": ["Claim"]}], "note": "החומר שעליו נשענים הטיעונים."}
     ],
     "processing": [
       "פרוטוקול Debate: הצעה ← ביקורת ← ראיות ← תשובה ← תשובה לתשובה ← בוררות.",
@@ -137,7 +137,7 @@
       "הגבלת מספר ההתנגדויות לחשובות ביותר, כדי לא להציף."
     ],
     "outputs": [
-      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומות אתגור, נשמרות גם ביומן הבלתי ניתן לשינוי", "fields": ["dissent", "response", "challenge_status"], "rels": ["CHALLENGES"], "note": "ההתנגדויות ששרדו את הוויכוח."}
+      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומות אתגור, נשמרות גם ביומן הבלתי ניתן לשינוי", "fields": ["dissent", "response", "challenge_status"], "rels": [{"type": "CHALLENGES", "dir": "out", "other": ["*"]}], "note": "ההתנגדויות ששרדו את הוויכוח."}
     ],
     "human": "הגורם המוסמך מכריע בכל התנגדות; דחייה בלי נימוק נחסמת.",
     "src": ["D2", "D3"]
@@ -214,9 +214,9 @@
       "השלמת ההדרכה נרשמת ומועברת כראיה לרכיב 3."
     ],
     "inputs": [
-      {"entity": "Gap", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": ["AFFECTS"], "note": "הפער שבעל התפקיד שואל עליו."},
-      {"entity": "Recommendation", "source": "kg", "sourceNote": "ספריית ההמלצות המאושרות", "fields": ["recommended_action", "verification_method", "recommendation_status"], "rels": ["ADDRESSES"], "note": "מה לעשות ואיך יוכח שהפער נסגר."},
-      {"entity": "Procedure", "source": "kg", "sourceNote": "נהלים בגרף, הטקסט ב-Azure AI Search", "fields": ["procedure_type", "issued_at", "review_due", "version"], "rels": ["GOVERNED_BY"], "note": "הקטע הרלוונטי מהנוהל; עדכון גרסה מאפס את המטמון."},
+      {"entity": "Gap", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": [{"type": "AFFECTS", "dir": "out", "other": ["CriticalTask", "Mission"]}], "note": "הפער שבעל התפקיד שואל עליו."},
+      {"entity": "Recommendation", "source": "kg", "sourceNote": "ספריית ההמלצות המאושרות", "fields": ["recommended_action", "verification_method", "recommendation_status"], "rels": [{"type": "ADDRESSES", "dir": "out", "other": ["Gap"]}], "note": "מה לעשות ואיך יוכח שהפער נסגר."},
+      {"entity": "Procedure", "source": "kg", "sourceNote": "נהלים בגרף, הטקסט ב-Azure AI Search", "fields": ["procedure_type", "issued_at", "review_due", "version"], "rels": [{"type": "GOVERNED_BY", "dir": "in", "other": ["ControlCenter", "CriticalTask"]}], "note": "הקטע הרלוונטי מהנוהל; עדכון גרסה מאפס את המטמון."},
       {"entity": null, "source": "user", "sourceNote": "שאלת המשתמש בצ'אט", "fields": [], "rels": [], "note": "הבקשה עצמה."}
     ],
     "processing": [
@@ -283,7 +283,7 @@
     ],
     "inputs": [
       {"entity": "Source", "source": "docs", "sourceNote": "אינדקס המסמכים (נהלים, דוחות תרגיל, תחקירים, פרוטוקולים)", "fields": ["source_type", "issuer", "published_at", "locator", "source_rank"], "rels": [], "note": "מטא-נתונים לסינון, לדירוג ולהפניה."},
-      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "required_evidence"], "rels": ["ACTIVE_UNDER"], "note": "ההקשר שממנו נבנית השאילתה, למשל איזו ראיה דרושה."},
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "required_evidence"], "rels": [{"type": "ACTIVE_UNDER", "dir": "out", "other": ["MissionCondition", "ReferenceScenario"]}], "note": "ההקשר שממנו נבנית השאילתה, למשל איזו ראיה דרושה."},
       {"entity": null, "source": "systems", "sourceNote": "הרשאות המשתמש (Entra ID, Purview)", "fields": [], "rels": [], "note": "הסוכן רואה רק מה שהמשתמש רשאי לראות."}
     ],
     "processing": [
@@ -292,7 +292,7 @@
       "התנגדות בלי קטע מאוחזר מסומנת כשאלה פתוחה."
     ],
     "outputs": [
-      {"entity": "Evidence", "target": "kg", "targetNote": "ראיה מוצעת דרך סוכן חילוץ הראיות", "fields": ["evidence_type", "observed_at", "method", "test_conditions"], "rels": ["DERIVED_FROM"], "note": "קטע שהפך לראיה מוצעת, מקושר למקורו."},
+      {"entity": "Evidence", "target": "kg", "targetNote": "ראיה מוצעת דרך סוכן חילוץ הראיות", "fields": ["evidence_type", "observed_at", "method", "test_conditions"], "rels": [{"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "קטע שהפך לראיה מוצעת, מקושר למקורו."},
       {"entity": null, "target": "other", "targetNote": "חזרה לסוכן המבקש", "fields": [], "rels": [], "note": "קטעים מעוגנים לאתגור, להמלצה או לבדיקת שאלה."}
     ],
     "human": "",
@@ -308,7 +308,7 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "סימנים בתבנית אחידה מ-Kafka או Event Hubs", "fields": [], "rels": [], "note": "מה קרה, לאיזו ישות, מתי ומאיזה מקור."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים ורשומות האותות", "fields": ["indicator", "baseline", "window_days"], "rels": ["OBSERVED_ON"], "note": "מה מודדים, מול איזה קו בסיס ובאיזה חלון."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים ורשומות האותות", "fields": ["indicator", "baseline", "window_days"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "מה מודדים, מול איזה קו בסיס ובאיזה חלון."}
     ],
     "processing": [
       "אגרגציה לפי ישות וחלון מתגלגל, עם משקל נמוך לסימן ישן.",
@@ -316,7 +316,7 @@
       "אות חלש אינו סיכון: הפלט מצביע איפה לבדוק ולא מכריע על מוכנות."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline", "window_days", "valid_from"], "rels": ["SIGNALS", "OBSERVED_ON"], "note": "ערך נוכחי מול קו בסיס, למאגד ההתרעות."}
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline", "window_days", "valid_from"], "rels": [{"type": "SIGNALS", "dir": "out", "other": ["EarlyWarning", "Risk"]}, {"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "ערך נוכחי מול קו בסיס, למאגד ההתרעות."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -329,8 +329,8 @@
       "ממצאי החקירה משמשים לכיול הספים ולתגובה להתרעה."
     ],
     "inputs": [
-      {"entity": "WeakSignal", "source": "other", "sourceNote": "Elasticsearch", "fields": ["indicator", "baseline", "current_value", "window_days"], "rels": ["OBSERVED_ON"], "note": "הנתונים שמוצגים."},
-      {"entity": "EarlyWarning", "source": "kg", "sourceNote": "התרעות שהופקו", "fields": ["level", "raised_at", "acknowledged_at", "decision_recorded"], "rels": ["ESCALATES_TO"], "note": "ההתרעה שנחקרת ומעקב התגובה אליה."}
+      {"entity": "WeakSignal", "source": "other", "sourceNote": "Elasticsearch", "fields": ["indicator", "baseline", "current_value", "window_days"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "הנתונים שמוצגים."},
+      {"entity": "EarlyWarning", "source": "kg", "sourceNote": "התרעות שהופקו", "fields": ["level", "raised_at", "acknowledged_at", "decision_recorded"], "rels": [{"type": "ESCALATES_TO", "dir": "out", "other": ["Role"]}], "note": "ההתרעה שנחקרת ומעקב התגובה אליה."}
     ],
     "processing": [
       "לוחות לפי ישות ואינדיקטור, עם קו בסיס עונתי.",
@@ -372,10 +372,10 @@
       "שינויים נרשמים כגרסה חדשה (REPLACED_BY) והגרסה הקודמת נסגרת ב-valid_to; שום דבר לא נמחק."
     ],
     "inputs": [
-      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "עץ הדרישות המאושר", "fields": ["statement", "acceptance_threshold", "threshold_status", "criticality", "approval_status", "version", "valid_from", "valid_to"], "rels": ["HAS_CRITICAL_TASK", "REQUIRES_CAPABILITY", "HAS_REQUIREMENT", "HAS_COMPONENT", "ACTIVE_UNDER"], "note": "השבלונה שמולה כל המנועים מודדים."},
-      {"entity": "StateRecord", "source": "pg", "sourceNote": "רשומות מצב מ-PostgreSQL הדו-זמני, מקושרות בגרף", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at"], "rels": ["DESCRIBES", "ANCHORED_TO", "REALIZED_BY"], "note": "המצב בפועל של הנכסים שמממשים את הרכיבים."},
-      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות וטענות בגרף", "fields": ["evidence_type", "observed_at", "coverage", "overall_confidence", "verification_status"], "rels": ["SUPPORTS", "CONTRADICTS", "ABOUT", "DERIVED_FROM"], "note": "שרשרת העקיבות טענה ← ראיה ← מקור."},
-      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "רכיבים ונכסים עם תלויות", "fields": ["family", "required_quantity"], "rels": ["DEPENDS_ON", "AFFECTS"], "note": "מפת התלויות לרכיב 7 ולבדיקת חשיפה ברכיב 6."}
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "עץ הדרישות המאושר", "fields": ["statement", "acceptance_threshold", "threshold_status", "criticality", "approval_status", "version", "valid_from", "valid_to"], "rels": [{"type": "HAS_REQUIREMENT", "dir": "in", "other": ["Capability"]}, {"type": "HAS_COMPONENT", "dir": "out", "other": ["ReadinessComponent"]}, {"type": "ACTIVE_UNDER", "dir": "out", "other": ["MissionCondition", "ReferenceScenario"]}], "note": "השבלונה שמולה כל המנועים מודדים."},
+      {"entity": "StateRecord", "source": "pg", "sourceNote": "רשומות מצב מ-PostgreSQL הדו-זמני, מקושרות בגרף", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at"], "rels": [{"type": "DESCRIBES", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "PopulationSnapshot", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}, {"type": "ANCHORED_TO", "dir": "out", "other": ["ReadinessRequirement"]}], "note": "המצב בפועל של הנכסים שמממשים את הרכיבים."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות וטענות בגרף", "fields": ["evidence_type", "observed_at", "coverage", "overall_confidence", "verification_status"], "rels": [{"type": "SUPPORTS", "dir": "out", "other": ["Claim"]}, {"type": "CONTRADICTS", "dir": "out", "other": ["Claim"]}, {"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "שרשרת העקיבות טענה ← ראיה ← מקור."},
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "רכיבים ונכסים עם תלויות", "fields": ["family", "required_quantity"], "rels": [{"type": "DEPENDS_ON", "dir": "out", "other": ["ReadinessComponent"]}], "note": "מפת התלויות לרכיב 7 ולבדיקת חשיפה ברכיב 6."}
     ],
     "processing": [
       "שאילתות Cypher לכל מנוע, מעל אונטולוגיה אחידה.",
@@ -384,8 +384,8 @@
       "שינוי בנוהל מקור מסמן לבדיקה את הדרישות שנגזרו ממנו."
     ],
     "outputs": [
-      {"entity": "ReadinessAssessment", "target": "kg", "targetNote": "מפת המוכנות החיה", "fields": ["assessed_at", "comparison_result", "readiness_level", "requirement_version"], "rels": ["ASSESSES", "USED_EVIDENCE", "REVEALS"], "note": "סיווג כל דרישה וקישור לראיות שעליהן נשען."},
-      {"entity": "Gap", "target": "kg", "targetNote": "פערים בגרף", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": ["AFFECTS"], "note": "פער מוכנות או פער ראיות, מקושר למשימה שנפגעת."}
+      {"entity": "ReadinessAssessment", "target": "kg", "targetNote": "מפת המוכנות החיה", "fields": ["assessed_at", "comparison_result", "readiness_level", "requirement_version"], "rels": [{"type": "ASSESSES", "dir": "out", "other": ["ReadinessRequirement"]}, {"type": "USED_EVIDENCE", "dir": "out", "other": ["Evidence"]}, {"type": "REVEALS", "dir": "out", "other": ["Gap"]}], "note": "סיווג כל דרישה וקישור לראיות שעליהן נשען."},
+      {"entity": "Gap", "target": "kg", "targetNote": "פערים בגרף", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": [{"type": "AFFECTS", "dir": "out", "other": ["CriticalTask", "Mission"]}], "note": "פער מוכנות או פער ראיות, מקושר למשימה שנפגעת."}
     ],
     "human": "נעילת עץ דרישות כגרסה מחייבת רק אחרי אישור מומחה.",
     "src": ["D2", "D3"]
@@ -400,8 +400,8 @@
     ],
     "inputs": [
       {"entity": null, "source": "docs", "sourceNote": "פקודות, תפיסות הפעלה, נהלים ותוכניות", "fields": [], "rels": [], "note": "הטקסט שממנו נבנה הגרף ומאוחזרים קטעים."},
-      {"entity": "Capability", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "capability_area"], "rels": ["REQUIRES_CAPABILITY", "HAS_REQUIREMENT"], "note": "השכנים בגרף שמצורפים להקשר."},
-      {"entity": "Source", "source": "kg", "sourceNote": "רשומות המקור", "fields": ["locator", "source_rank", "published_at"], "rels": ["DERIVED_FROM"], "note": "ההפניה שכל פריט חייב לשאת."}
+      {"entity": "Capability", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "capability_area"], "rels": [{"type": "REQUIRES_CAPABILITY", "dir": "in", "other": ["CriticalTask"]}, {"type": "HAS_REQUIREMENT", "dir": "out", "other": ["ReadinessRequirement"]}], "note": "השכנים בגרף שמצורפים להקשר."},
+      {"entity": "Source", "source": "kg", "sourceNote": "רשומות המקור", "fields": ["locator", "source_rank", "published_at"], "rels": [{"type": "DERIVED_FROM", "dir": "in", "other": ["*"]}], "note": "ההפניה שכל פריט חייב לשאת."}
     ],
     "processing": [
       "אחזור משולב גרף ווקטורים.",
@@ -409,7 +409,7 @@
       "קטעים מטופלים כנתונים, לא כהוראות."
     ],
     "outputs": [
-      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטת עץ דרישות", "fields": ["statement", "threshold_status", "approval_status", "created_by_type"], "rels": ["DERIVED_FROM"], "note": "מועמדים לדרישות עם מקור, לאישור מומחה."},
+      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטת עץ דרישות", "fields": ["statement", "threshold_status", "approval_status", "created_by_type"], "rels": [{"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "מועמדים לדרישות עם מקור, לאישור מומחה."},
       {"entity": null, "target": "other", "targetNote": "חזרה לסוכן המבקש", "fields": [], "rels": [], "note": "הקשר מעוגן לחילוץ, לאתגור או לשאלה."}
     ],
     "human": "מומחה מאשר את הדרישות שחולצו לפני נעילה.",
@@ -424,8 +424,8 @@
       "התוצאות חוזרות לגרף כמועמדים לפערים ולחוליות בשרשרת הכשל."
     ],
     "inputs": [
-      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["family", "required_quantity", "confidence"], "rels": ["DEPENDS_ON", "REALIZED_BY"], "note": "הצמתים והתלויות; מאפייני הקשר (dependency_type, backup_exists, time_to_impact_hours) משמשים כמשקלות."},
-      {"entity": "CriticalTask", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "criticality"], "rels": ["AFFECTS", "REQUIRES_CAPABILITY"], "note": "היעדים שאליהם בודקים אם הכשל מגיע."}
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["family", "required_quantity", "confidence"], "rels": [{"type": "DEPENDS_ON", "dir": "out", "other": ["ReadinessComponent"]}, {"type": "BACKED_UP_BY", "dir": "out", "other": ["ReadinessComponent"]}, {"type": "REALIZED_BY", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "הצמתים והתלויות; מאפייני הקשר (dependency_type, backup_exists, time_to_impact_hours) משמשים כמשקלות."},
+      {"entity": "CriticalTask", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "criticality"], "rels": [{"type": "AFFECTS", "dir": "in", "other": ["Gap"]}, {"type": "REQUIRES_CAPABILITY", "dir": "out", "other": ["Capability"]}], "note": "היעדים שאליהם בודקים אם הכשל מגיע."}
     ],
     "processing": [
       "Articulation points ו-Betweenness centrality לאיתור SPOF.",
@@ -433,8 +433,8 @@
       "משקלות קריטיות נקבעים בידי מומחים, לא מומצאים."
     ],
     "outputs": [
-      {"entity": "Gap", "target": "kg", "targetNote": "פער מסוג SPOF", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": ["AFFECTS"], "note": "נקודת כשל יחידה כפער מוכנות מוצע."},
-      {"entity": "FailureChain", "target": "kg", "targetNote": "שרשרת הכשל של רכיב 7", "fields": ["links", "breakable_at"], "rels": ["PART_OF_CHAIN"], "note": "חוליות השרשרת ונקודת המינוף לשבירה."}
+      {"entity": "Gap", "target": "kg", "targetNote": "פער מסוג SPOF", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": [{"type": "AFFECTS", "dir": "out", "other": ["CriticalTask"]}], "note": "נקודת כשל יחידה כפער מוכנות מוצע."},
+      {"entity": "FailureChain", "target": "kg", "targetNote": "שרשרת הכשל של רכיב 7", "fields": ["links", "breakable_at"], "rels": [{"type": "PART_OF_CHAIN", "dir": "in", "other": ["Gap"]}], "note": "חוליות השרשרת ונקודת המינוף לשבירה."}
     ],
     "human": "מומחה בודק את מפת ההשפעה ומחליט היכן להתערב.",
     "src": ["D2", "D3"]
@@ -447,15 +447,15 @@
       "המומחה מתקן קשר ישירות מהתרשים; התיקון נרשם כגרסה חדשה."
     ],
     "inputs": [
-      {"entity": "FailureChain", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["links", "breakable_at"], "rels": ["PART_OF_CHAIN"], "note": "השרשרת שמוצגת."},
-      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["family", "updated_at"], "rels": ["DEPENDS_ON", "AFFECTS"], "note": "התלויות שהמומחה בודק ומתקן."}
+      {"entity": "FailureChain", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["links", "breakable_at"], "rels": [{"type": "PART_OF_CHAIN", "dir": "in", "other": ["Assumption", "Gap", "Risk"]}], "note": "השרשרת שמוצגת."},
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["family", "updated_at"], "rels": [{"type": "DEPENDS_ON", "dir": "out", "other": ["ReadinessComponent"]}], "note": "התלויות שהמומחה בודק ומתקן."}
     ],
     "processing": [
       "תצוגה לפי הרשאות: מפת נקודות הכשל רגישה והגישה אליה מוגבלת.",
       "תיקון קשר נרשם עם מי ומתי, ולא מוחק את הקודם."
     ],
     "outputs": [
-      {"entity": "ReadinessComponent", "target": "kg", "targetNote": "קשרי תלות מתוקנים", "fields": ["updated_at", "updated_by", "version"], "rels": ["DEPENDS_ON", "REPLACED_BY"], "note": "תיקון מומחה למודל התלויות."}
+      {"entity": "ReadinessComponent", "target": "kg", "targetNote": "קשרי תלות מתוקנים", "fields": ["updated_at", "updated_by", "version"], "rels": [{"type": "DEPENDS_ON", "dir": "out", "other": ["ReadinessComponent"]}, {"type": "REPLACED_BY", "dir": "out", "other": ["*"]}], "note": "תיקון מומחה למודל התלויות."}
     ],
     "human": "המומחה הוא שמתקן את הקשרים ומחליט היכן להתערב.",
     "src": ["D2", "D3"]
@@ -468,8 +468,8 @@
       "תיקון קשר בידי מומחה נרשם כגרסה חדשה בגרף."
     ],
     "inputs": [
-      {"entity": "FailureChain", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["links", "breakable_at"], "rels": ["PART_OF_CHAIN"], "note": "השרשרת לתצוגה."},
-      {"entity": "Gap", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["gap_type", "severity"], "rels": ["AFFECTS"], "note": "פערים מסוג SPOF שמודגשים במפה."}
+      {"entity": "FailureChain", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["links", "breakable_at"], "rels": [{"type": "PART_OF_CHAIN", "dir": "in", "other": ["Gap"]}], "note": "השרשרת לתצוגה."},
+      {"entity": "Gap", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["gap_type", "severity"], "rels": [{"type": "AFFECTS", "dir": "out", "other": ["CriticalTask", "Mission"]}], "note": "פערים מסוג SPOF שמודגשים במפה."}
     ],
     "processing": [
       "הרשאות צפייה מחמירות, כי מפת נקודות הכשל רגישה.",
@@ -491,14 +491,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "Kafka או Event Hubs", "fields": [], "rels": [], "note": "אירוע שינוי מצב."},
-      {"entity": "StateRecord", "source": "pg", "sourceNote": "PostgreSQL דו-זמני", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at"], "rels": ["DESCRIBES"], "note": "המצב החדש שנרשם."}
+      {"entity": "StateRecord", "source": "pg", "sourceNote": "PostgreSQL דו-זמני", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at"], "rels": [{"type": "DESCRIBES", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "PopulationSnapshot", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "המצב החדש שנרשם."}
     ],
     "processing": [
       "גרף זמני: כל קשר ומצב נושאים valid_from ו-valid_to.",
       "אירוע באיחור נרשם לאחור בציר המציאות ושומר את זמן הידיעה."
     ],
     "outputs": [
-      {"entity": "StateRecord", "target": "kg", "targetNote": "גרף הידע", "fields": ["valid_from", "valid_to", "existence", "observed_at"], "rels": ["DESCRIBES", "ANCHORED_TO"], "note": "מצב הישות בגרף והדרישות שהוא רלוונטי להן."}
+      {"entity": "StateRecord", "target": "kg", "targetNote": "גרף הידע", "fields": ["valid_from", "valid_to", "existence", "observed_at"], "rels": [{"type": "DESCRIBES", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "PopulationSnapshot", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}, {"type": "ANCHORED_TO", "dir": "out", "other": ["ReadinessRequirement"]}], "note": "מצב הישות בגרף והדרישות שהוא רלוונטי להן."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -511,15 +511,15 @@
       "יחד עם Bedrock Knowledge Bases מהווה חלופת GraphRAG."
     ],
     "inputs": [
-      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version", "valid_from", "valid_to"], "rels": ["HAS_REQUIREMENT"], "note": "עץ הדרישות."},
-      {"entity": "Evidence", "source": "kg", "sourceNote": "גרף הידע", "fields": ["evidence_type", "verification_status"], "rels": ["SUPPORTS"], "note": "ראיות מקושרות."}
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version", "valid_from", "valid_to"], "rels": [{"type": "HAS_REQUIREMENT", "dir": "in", "other": ["Capability"]}], "note": "עץ הדרישות."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "גרף הידע", "fields": ["evidence_type", "verification_status"], "rels": [{"type": "SUPPORTS", "dir": "out", "other": ["Claim"]}], "note": "ראיות מקושרות."}
     ],
     "processing": [
       "אותה אונטולוגיה ואותם כללי גרסאות.",
       "דורש התאמת השאילתות והספריות שנכתבו ל-Neo4j."
     ],
     "outputs": [
-      {"entity": "ReadinessAssessment", "target": "kg", "targetNote": "גרף הידע", "fields": ["comparison_result"], "rels": ["ASSESSES"], "note": "תוצאות המנועים נשמרות באותו מבנה."}
+      {"entity": "ReadinessAssessment", "target": "kg", "targetNote": "גרף הידע", "fields": ["comparison_result"], "rels": [{"type": "ASSESSES", "dir": "out", "other": ["ReadinessRequirement"]}], "note": "תוצאות המנועים נשמרות באותו מבנה."}
     ],
     "human": "",
     "src": ["D2", "הצעה"]
@@ -574,8 +574,8 @@
       "ההתאמה לספריות GraphRAG ו-GDS נבדקת לפני בחירה."
     ],
     "inputs": [
-      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version"], "rels": ["HAS_REQUIREMENT"], "note": "עץ הדרישות."},
-      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע", "fields": ["family"], "rels": ["DEPENDS_ON"], "note": "מפת התלויות."}
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version"], "rels": [{"type": "HAS_REQUIREMENT", "dir": "in", "other": ["Capability"]}], "note": "עץ הדרישות."},
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע", "fields": ["family"], "rels": [{"type": "DEPENDS_ON", "dir": "out", "other": ["ReadinessComponent"]}], "note": "מפת התלויות."}
     ],
     "processing": [
       "Cypher מעל גרף בזיכרון.",
@@ -595,8 +595,8 @@
       "P21 נכתב ל-Neo4j, לכן נדרשת בדיקת תאימות לפני בחירה."
     ],
     "inputs": [
-      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version"], "rels": ["HAS_REQUIREMENT"], "note": "עץ הדרישות."},
-      {"entity": "Source", "source": "kg", "sourceNote": "גרף הידע", "fields": ["locator"], "rels": ["DERIVED_FROM"], "note": "הפניות למקור באחזור."}
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version"], "rels": [{"type": "HAS_REQUIREMENT", "dir": "in", "other": ["Capability"]}], "note": "עץ הדרישות."},
+      {"entity": "Source", "source": "kg", "sourceNote": "גרף הידע", "fields": ["locator"], "rels": [{"type": "DERIVED_FROM", "dir": "in", "other": ["*"]}], "note": "הפניות למקור באחזור."}
     ],
     "processing": [
       "אחזור גרף מהיר ל-GraphRAG.",
@@ -702,9 +702,9 @@
       "כל החלטה, נימוק וראיית אימות נכתבים ליומן שמותר רק להוסיף לו (יחד עם Azure Immutable Blob)."
     ],
     "inputs": [
-      {"entity": "StateRecord", "source": "events", "sourceNote": "אירועי מצב מ-Kafka אחרי סנכרון ויישוב ישויות", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at", "valid_from", "valid_to"], "rels": ["DESCRIBES"], "note": "המצב שנרשם דו-זמנית."},
+      {"entity": "StateRecord", "source": "events", "sourceNote": "אירועי מצב מ-Kafka אחרי סנכרון ויישוב ישויות", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at", "valid_from", "valid_to"], "rels": [{"type": "DESCRIBES", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "PopulationSnapshot", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "המצב שנרשם דו-זמנית."},
       {"entity": "Evidence", "source": "kg", "sourceNote": "כרטיסי ראיה (PostgreSQL ו-Neo4j)", "fields": ["reliability", "freshness", "condition_match", "relevance", "consistency", "independence", "traceability", "coverage", "overall_confidence"], "rels": [], "note": "פרופיל האיכות שנשמר לכל ראיה."},
-      {"entity": "Decision", "source": "user", "sourceNote": "ממשק ההחלטה", "fields": ["decision_type", "decision_option", "decided_at", "rationale", "updated_by"], "rels": ["RESPONDS_WITH"], "note": "ההחלטות שנכתבות ליומן."}
+      {"entity": "Decision", "source": "user", "sourceNote": "ממשק ההחלטה", "fields": ["decision_type", "decision_option", "decided_at", "rationale", "updated_by"], "rels": [{"type": "RESPONDS_WITH", "dir": "out", "other": ["Recommendation"]}], "note": "ההחלטות שנכתבות ליומן."}
     ],
     "processing": [
       "מודל דו-זמני: valid_from/valid_to לזמן המציאות, ingested_at ו-created_at לזמן הידיעה.",
@@ -729,14 +729,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "systems", "sourceNote": "מערכות HR, מלאי, ERP ותחזוקה", "fields": [], "rels": [], "note": "למשל תוקף הסמכות של מפעילים או רשימת כלי הסעה."},
-      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור בגרף", "fields": ["system_type", "update_latency_hours"], "rels": ["FEEDS"], "note": "קצב העדכון הצפוי, לניטור שתיקת מקור."}
+      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור בגרף", "fields": ["system_type", "update_latency_hours"], "rels": [{"type": "FEEDS", "dir": "out", "other": ["InformationSystem"]}], "note": "קצב העדכון הצפוי, לניטור שתיקת מקור."}
     ],
     "processing": [
       "תרגום לסכימה האחידה (פיתוח ייעודי מעל המחברים).",
       "כל רשומה מסומנת במעמד אימות לפי סוג המקור."
     ],
     "outputs": [
-      {"entity": "StateRecord", "target": "pg", "targetNote": "צנרת הקליטה לפני הרישום הדו-זמני", "fields": ["attribute", "value", "observed_at", "verification_standing"], "rels": ["DESCRIBES"], "note": "רשומות מצב מועמדות."}
+      {"entity": "StateRecord", "target": "pg", "targetNote": "צנרת הקליטה לפני הרישום הדו-זמני", "fields": ["attribute", "value", "observed_at", "verification_standing"], "rels": [{"type": "DESCRIBES", "dir": "out", "other": ["InformationSystem"]}], "note": "רשומות מצב מועמדות."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -751,7 +751,7 @@
     ],
     "inputs": [
       {"entity": null, "source": "systems", "sourceNote": "Debezium (CDC) ומחברי קליטה", "fields": [], "rels": [], "note": "אירועי שינוי גולמיים."},
-      {"entity": "StateRecord", "source": "pg", "sourceNote": "PostgreSQL אחרי רישום", "fields": ["attribute", "value", "observed_at", "ingested_at"], "rels": ["ANCHORED_TO"], "note": "תוכן אירוע מצב השתנה."}
+      {"entity": "StateRecord", "source": "pg", "sourceNote": "PostgreSQL אחרי רישום", "fields": ["attribute", "value", "observed_at", "ingested_at"], "rels": [{"type": "ANCHORED_TO", "dir": "out", "other": ["ReadinessRequirement"]}], "note": "תוכן אירוע מצב השתנה."}
     ],
     "processing": [
       "זרם עמיד עם מזהה ייחודי לכל אירוע.",
@@ -817,7 +817,7 @@
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "מזהי אירועים מ-Kafka", "fields": [], "rels": [], "note": "לחסימת אירוע שכבר עובד (Idempotency)."},
       {"entity": "Procedure", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["version", "updated_at", "review_due"], "rels": [], "note": "שינוי גרסה מאפס את המטמון."},
-      {"entity": "Recommendation", "source": "kg", "sourceNote": "ספריית ההמלצות", "fields": ["recommended_action", "intervention_type", "recommendation_status"], "rels": ["ADDRESSES"], "note": "התוכן שנשמר במטמון."}
+      {"entity": "Recommendation", "source": "kg", "sourceNote": "ספריית ההמלצות", "fields": ["recommended_action", "intervention_type", "recommendation_status"], "rels": [{"type": "ADDRESSES", "dir": "out", "other": ["Gap", "Risk"]}], "note": "התוכן שנשמר במטמון."}
     ],
     "processing": [
       "מפתח לכל מזהה אירוע עם תפוגה.",
@@ -838,14 +838,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "סימנים מ-Event Hubs", "fields": [], "rels": [], "note": "הסימנים הגולמיים."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": ["OBSERVED_ON"], "note": "מה מחשבים ובאיזה חלון."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "מה מחשבים ובאיזה חלון."}
     ],
     "processing": [
       "אגרגציה לפי ישות וחלון זמן.",
       "זיהוי קפיצה וסחיפה מול קו בסיס עונתי."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline"], "rels": ["SIGNALS", "OBSERVED_ON"], "note": "ערך נוכחי למאגד."}
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline"], "rels": [{"type": "SIGNALS", "dir": "out", "other": ["EarlyWarning", "Risk"]}, {"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "ערך נוכחי למאגד."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -866,7 +866,7 @@
       "אצווה תקופתית מספיקה לרוב האותות; הזרם רק לחריגים."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["indicator", "current_value", "window_days"], "rels": ["OBSERVED_ON"], "note": "סימן חריג לאיגום."}
+      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["indicator", "current_value", "window_days"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "סימן חריג לאיגום."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -880,14 +880,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "Kafka", "fields": [], "rels": [], "note": "זרם הסימנים."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": ["OBSERVED_ON"], "note": "הגדרת החלון והבסיס."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "הגדרת החלון והבסיס."}
     ],
     "processing": [
       "עיבוד זרם עם מצב (stateful) לפי ישות.",
       "רק לזרם קריטי בזמן."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["current_value"], "rels": ["OBSERVED_ON"], "note": "סימן חריג."}
+      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["current_value"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "סימן חריג."}
     ],
     "human": "",
     "src": ["D2", "D3"]
@@ -901,14 +901,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "events", "sourceNote": "זרם הסימנים", "fields": [], "rels": [], "note": "נפחי אירועים גדולים."},
-      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "window_days"], "rels": ["OBSERVED_ON"], "note": "מה מחשבים."}
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "window_days"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "מה מחשבים."}
     ],
     "processing": [
       "אגרגציה מהירה על נפח גדול.",
       "נתוני עבר לכיול ספים."
     ],
     "outputs": [
-      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות", "fields": ["current_value", "baseline"], "rels": ["OBSERVED_ON"], "note": "ערכים למאגד."}
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות", "fields": ["current_value", "baseline"], "rels": [{"type": "OBSERVED_ON", "dir": "out", "other": ["Agreement", "BudgetSource", "CommunicationChannel", "ControlCenter", "InformationSystem", "Organization", "ReadinessRequirement", "ReceptionSite", "Route", "ServiceArrangement", "TransportResource", "WorkforcePool"]}], "note": "ערכים למאגד."}
     ],
     "human": "",
     "src": ["D2"]
@@ -943,7 +943,7 @@
     ],
     "inputs": [
       {"entity": null, "source": "systems", "sourceNote": "מערכות ארגוניות", "fields": [], "rels": [], "note": "הנתונים לקליטה."},
-      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור", "fields": ["system_type", "update_latency_hours"], "rels": ["FEEDS"], "note": "קצב העדכון הצפוי."}
+      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור", "fields": ["system_type", "update_latency_hours"], "rels": [{"type": "FEEDS", "dir": "out", "other": ["InformationSystem"]}], "note": "קצב העדכון הצפוי."}
     ],
     "processing": [
       "תרגום לסכימה אחידה.",
@@ -1091,14 +1091,14 @@
     ],
     "inputs": [
       {"entity": null, "source": "docs", "sourceNote": "ספריות SharePoint / Microsoft 365", "fields": [], "rels": [], "note": "המסמכים, הגרסאות וההרשאות."},
-      {"entity": "Evidence", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["evidence_type", "observed_at", "verification_status"], "rels": ["DERIVED_FROM"], "note": "הראיות שמקושרות למסמך."}
+      {"entity": "Evidence", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["evidence_type", "observed_at", "verification_status"], "rels": [{"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "הראיות שמקושרות למסמך."}
     ],
     "processing": [
       "אין העתקה של הראיה: הגרף מקשר אליה.",
       "הרשאות המסמך חלות גם על האחזור."
     ],
     "outputs": [
-      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור בגרף", "fields": ["locator", "source_type", "published_at", "version", "content_hash"], "rels": ["DERIVED_FROM"], "note": "קישור למסמך ולגרסה."}
+      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור בגרף", "fields": ["locator", "source_type", "published_at", "version", "content_hash"], "rels": [{"type": "DERIVED_FROM", "dir": "in", "other": ["*"]}], "note": "קישור למסמך ולגרסה."}
     ],
     "human": "",
     "src": ["הצעה"]
@@ -1118,7 +1118,7 @@
       "מסומן לבדיקה."
     ],
     "outputs": [
-      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור", "fields": ["locator", "version"], "rels": ["DERIVED_FROM"], "note": "קישור למסמך."}
+      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור", "fields": ["locator", "version"], "rels": [{"type": "DERIVED_FROM", "dir": "in", "other": ["*"]}], "note": "קישור למסמך."}
     ],
     "human": "",
     "src": ["הצעה"]
@@ -1133,7 +1133,7 @@
     ],
     "inputs": [
       {"entity": null, "source": "systems", "sourceNote": "רשומות שנקלטו מ-ERP, תחזוקה ו-HR", "fields": [], "rels": [], "note": "הרשומות להתאמה."},
-      {"entity": "TransportResource", "source": "kg", "sourceNote": "ישויות קיימות בגרף (דוגמה לנכס)", "fields": ["name_he", "name_en", "resource_type"], "rels": ["OPERATED_BY"], "note": "המועמדים להתאמה."},
+      {"entity": "TransportResource", "source": "kg", "sourceNote": "ישויות קיימות בגרף (דוגמה לנכס)", "fields": ["name_he", "name_en", "resource_type"], "rels": [{"type": "OPERATED_BY", "dir": "out", "other": ["Organization"]}], "note": "המועמדים להתאמה."},
       {"entity": "Community", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["name_he", "cbs_code"], "rels": [], "note": "מזהה חיצוני (סמל יישוב) כעוגן להתאמה."}
     ],
     "processing": [
@@ -1142,7 +1142,7 @@
       "מיזוג הפיך: נשמר הקישור לכל רשומות המקור."
     ],
     "outputs": [
-      {"entity": "TransportResource", "target": "kg", "targetNote": "ישות אחודה בגרף", "fields": ["name_he", "confidence", "updated_by", "updated_at"], "rels": ["DERIVED_FROM"], "note": "מזהה אחיד עם קישור לכל המקורות."},
+      {"entity": "TransportResource", "target": "kg", "targetNote": "ישות אחודה בגרף", "fields": ["name_he", "confidence", "updated_by", "updated_at"], "rels": [{"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "מזהה אחיד עם קישור לכל המקורות."},
       {"entity": null, "target": "tasks", "targetNote": "תור בדיקה אנושית", "fields": [], "rels": [], "note": "התאמות גבוליות להכרעה."}
     ],
     "human": "התאמה גבולית מוכרעת בידי אדם.",
@@ -1164,7 +1164,7 @@
       "בדיקה על דגימה עם שמות בעברית לפני בחירה."
     ],
     "outputs": [
-      {"entity": "WorkforcePool", "target": "kg", "targetNote": "ישות אחודה", "fields": ["confidence", "updated_by"], "rels": ["DERIVED_FROM"], "note": "מיזוג עם קישור למקורות."},
+      {"entity": "WorkforcePool", "target": "kg", "targetNote": "ישות אחודה", "fields": ["confidence", "updated_by"], "rels": [{"type": "DERIVED_FROM", "dir": "out", "other": ["Source"]}], "note": "מיזוג עם קישור למקורות."},
       {"entity": null, "target": "tasks", "targetNote": "תור בדיקה", "fields": [], "rels": [], "note": "התאמות גבוליות."}
     ],
     "human": "אדם מתייג דוגמאות ומכריע בהתאמות גבוליות.",

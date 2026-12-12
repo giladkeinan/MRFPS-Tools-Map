@@ -20,7 +20,13 @@
      "verification_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "בדיקת שלמות: לראיה חייבים להיות מקור, מועד ושיטת איסוף."
    },
@@ -37,7 +43,23 @@
      "ingested_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "בדיקת סבירות ערכים וכפילויות לפני עדכון תמונת המציאות."
    },
@@ -82,7 +104,13 @@
      "detected_at"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "סימון רשומה להשלמה במקום להכניס אותה להערכה."
    }
@@ -118,8 +146,20 @@
      "overall_confidence"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ציוני האמת שמולם נמדד הסוכן."
    },
@@ -194,8 +234,20 @@
      "overall_confidence"
     ],
     "rels": [
-     "SUPPORTS",
-     "CONTRADICTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ציוני האמת שמולם נמדד הסוכן."
    },
@@ -265,8 +317,30 @@
      "period"
     ],
     "rels": [
-     "ABOUT",
-     "DECLARED_BY"
+     {
+      "type": "ABOUT",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "DECLARED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "הטענות שמושוות זו לזו."
    },
@@ -281,8 +355,20 @@
      "consistency"
     ],
     "rels": [
-     "SUPPORTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "טקסט הראיה שמול הטענה."
    },
@@ -310,7 +396,13 @@
      "consistency"
     ],
     "rels": [
-     "CONTRADICTS"
+     {
+      "type": "CONTRADICTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "רישום הסתירה עם משקל."
    },
@@ -335,8 +427,21 @@
      "gap_status"
     ],
     "rels": [
-     "REVEALS",
-     "INVOLVES"
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     },
+     {
+      "type": "INVOLVES",
+      "dir": "out",
+      "other": [
+       "Claim",
+       "Evidence"
+      ]
+     }
     ],
     "note": "gap_kind=EVIDENCE, gap_type=CONTRADICTORY. INVOLVES לשתי הראיות שבסתירה."
    }
@@ -367,8 +472,30 @@
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מצב הנכסים כראיה לצמתים ברשת."
    },
@@ -381,7 +508,13 @@
      "verification_status"
     ],
     "rels": [
-     "USED_EVIDENCE"
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "רמת האמון קובעת את אי-הוודאות של הצומת."
    },
@@ -409,7 +542,13 @@
      "readiness_margin"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "התפלגות ואי-ודאות, לצד ההערכה."
    },
@@ -423,7 +562,14 @@
      "mission_exposure"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "likelihood_basis=HISTORICAL_DATA כשההסתברות מנתוני עבר."
    }
@@ -451,9 +597,36 @@
      "required_quantity"
     ],
     "rels": [
-     "REALIZED_BY",
-     "DEPENDS_ON",
-     "HAS_COMPONENT"
+     {
+      "type": "REALIZED_BY",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "DEPENDS_ON",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     },
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "in",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "צמתים וקשתות התלות של הסימולציה."
    },
@@ -466,8 +639,20 @@
      "criticality"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY",
-     "AFFECTS"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "out",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "AFFECTS",
+      "dir": "in",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "יעדי הבדיקה: אילו משימות נפגעות."
    },
@@ -497,7 +682,14 @@
      "result_basis"
     ],
     "rels": [
-     "TESTS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Mission"
+      ]
+     }
     ],
     "note": "מה הוסר ומה קרה."
    },
@@ -512,7 +704,13 @@
      "basis"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "basis=SIMULATED."
    },
@@ -526,7 +724,13 @@
      "gap_status"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "נקודת כשל יחידה שנמצאה."
    }
@@ -556,7 +760,24 @@
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הסדרות שעליהן רץ המודל."
    },
@@ -570,7 +791,23 @@
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערכי מצב שהופכים לנקודות בסדרה."
    }
@@ -591,8 +828,32 @@
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -622,7 +883,24 @@
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הסדרות שעליהן רץ המודל."
    },
@@ -636,7 +914,23 @@
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערכי מצב שהופכים לנקודות בסדרה."
    }
@@ -657,8 +951,32 @@
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אות חלש שמצביע על סיכון אפשרי."
    }
@@ -688,7 +1006,24 @@
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "הסדרה והחלון."
    },
@@ -716,8 +1051,32 @@
      "current_value"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "קו בסיס וסטייה."
    }
@@ -745,7 +1104,13 @@
      "published_at"
     ],
     "rels": [
-     "PRODUCES"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "קורפוס התחקירים."
    },
@@ -775,8 +1140,32 @@
      "window_days"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "אות טקסטואלי: נושא שתדירותו עולה."
    },
@@ -789,7 +1178,13 @@
      "detected_by"
     ],
     "rels": [
-     "REPEATS"
+     {
+      "type": "REPEATS",
+      "dir": "out",
+      "other": [
+       "Finding"
+      ]
+     }
     ],
     "note": "קישור בין ממצאים דומים מתחקירים שונים."
    }
@@ -819,7 +1214,24 @@
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "נתוני אימון ונתוני ריצה."
    },
@@ -833,7 +1245,23 @@
      "observed_at"
     ],
     "rels": [
-     "DESCRIBES"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ערכי מצב לבניית סדרות האימון."
    }
@@ -853,8 +1281,32 @@
      "confidence"
     ],
     "rels": [
-     "SIGNALS",
-     "OBSERVED_ON"
+     {
+      "type": "SIGNALS",
+      "dir": "out",
+      "other": [
+       "EarlyWarning",
+       "Risk"
+      ]
+     },
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "ציון חריגה ונימוק."
    },
@@ -891,7 +1343,14 @@
      "review_due"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שמולו משווים."
    },
@@ -904,7 +1363,13 @@
      "due_date"
     ],
     "rels": [
-     "IMPLEMENTS"
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     }
     ],
     "note": "מעברי מצב כאירועים בתהליך."
    },
@@ -936,7 +1401,13 @@
      "subject_level"
     ],
     "rels": [
-     "HAS_FINDING"
+     {
+      "type": "HAS_FINDING",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "סטייה חוזרת בתהליך. finding_type = PROCESS_DEVIATION; finding_standing = INDICATION; subject_level = UNIT, PROCESS או ORGANIZATION, לעולם לא עובד."
    },
@@ -977,8 +1448,30 @@
      "valid_to"
     ],
     "rels": [
-     "DESCRIBES",
-     "ANCHORED_TO"
+     {
+      "type": "DESCRIBES",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "PopulationSnapshot",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     },
+     {
+      "type": "ANCHORED_TO",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מצב הנכסים לחישוב."
    },
@@ -993,7 +1486,13 @@
      "criticality"
     ],
     "rels": [
-     "HAS_COMPONENT"
+     {
+      "type": "HAS_COMPONENT",
+      "dir": "out",
+      "other": [
+       "ReadinessComponent"
+      ]
+     }
     ],
     "note": "הסף שמולו מחשבים מרווח."
    },
@@ -1006,7 +1505,14 @@
      "parameters"
     ],
     "rels": [
-     "TESTS"
+     {
+      "type": "TESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Mission"
+      ]
+     }
     ],
     "note": "פרמטרי סימולציה."
    }
@@ -1028,7 +1534,13 @@
      "basis"
     ],
     "rels": [
-     "FINDS"
+     {
+      "type": "FINDS",
+      "dir": "in",
+      "other": [
+       "SimulationScenario"
+      ]
+     }
     ],
     "note": "basis=SIMULATED או ESTIMATED."
    },
@@ -1041,7 +1553,13 @@
      "assessed_at"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "מרווח מוכנות מחושב."
    }
@@ -1071,9 +1589,27 @@
      "action_status"
     ],
     "rels": [
-     "ADDRESSES",
-     "IMPLEMENTS",
-     "OWNED_BY"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     },
+     {
+      "type": "IMPLEMENTS",
+      "dir": "out",
+      "other": [
+       "Decision"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "מצב הפעולה ומבחן הסגירה."
    },
@@ -1086,7 +1622,13 @@
      "severity"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "in",
+      "other": [
+       "CorrectiveAction"
+      ]
+     }
     ],
     "note": "הפער שהפעולה סוגרת."
    },
@@ -1124,7 +1666,13 @@
      "gap_status"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "in",
+      "other": [
+       "Verification"
+      ]
+     }
     ],
     "note": "FIXED_PENDING_VERIFICATION → VERIFIED/REOPENED."
    },
@@ -1165,7 +1713,13 @@
      "valid_to"
     ],
     "rels": [
-     "DECIDED_BY"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "הכלל והטבלה שמממשת אותו."
    },
@@ -1212,7 +1766,13 @@
      "requirement_version"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "תוצאת ההשוואה לפי הטבלה."
    },
@@ -1226,8 +1786,20 @@
      "rationale"
     ],
     "rels": [
-     "DECIDED_BY",
-     "RESPONDS_WITH"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     }
     ],
     "note": "תשובת בעל התפקיד מ-Tasklist."
    },
@@ -1293,7 +1865,13 @@
      "comparison_result"
     ],
     "rels": [
-     "ASSESSES"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "סיווג ההשוואה."
    }
@@ -1336,7 +1914,13 @@
      "approval_status"
     ],
     "rels": [
-     "HAS_REQUIREMENT"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     }
     ],
     "note": "בדיקת עקביות מבנית של העץ."
    },
@@ -1399,7 +1983,14 @@
      "due_date"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "מצב הפעולה בתהליך."
    },
@@ -1413,7 +2004,13 @@
      "verified_at"
     ],
     "rels": [
-     "VERIFIES"
+     {
+      "type": "VERIFIES",
+      "dir": "out",
+      "other": [
+       "CorrectiveAction"
+      ]
+     }
     ],
     "note": "תוצאת האימות שסוגרת שלב."
    }
@@ -1460,7 +2057,13 @@
      "action_status"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "מה לסנכרן ולמי."
    },
@@ -1522,8 +2125,21 @@
      "action_status"
     ],
     "rels": [
-     "OWNED_BY",
-     "ADDRESSES"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "תוכן הכרטיס."
    },
@@ -1537,7 +2153,16 @@
      "request_status"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Claim",
+       "Gap",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "שאלות ובקשות ראיה לניתוב."
    }
@@ -1594,8 +2219,21 @@
      "action_status"
     ],
     "rels": [
-     "OWNED_BY",
-     "ADDRESSES"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap",
+       "Risk"
+      ]
+     }
     ],
     "note": "תוכן הכרטיס."
    },
@@ -1609,7 +2247,16 @@
      "request_status"
     ],
     "rels": [
-     "REQUESTS"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Assumption",
+       "Claim",
+       "Gap",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "שאלות ובקשות ראיה לניתוב."
    }
@@ -1665,7 +2312,13 @@
      "action_status"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "תוכן המשימה."
    },
@@ -1678,7 +2331,13 @@
      "deputy_role"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "בעל הפעולה ומ\"מ."
    }
@@ -1733,7 +2392,13 @@
      "action_status"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "תוכן המשימה."
    },
@@ -1746,7 +2411,13 @@
      "deputy_role"
     ],
     "rels": [
-     "OWNED_BY"
+     {
+      "type": "OWNED_BY",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "בעל הפעולה ומ\"מ."
    }
@@ -1807,7 +2478,13 @@
      "action_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Risk"
+      ]
+     }
     ],
     "note": "פעולות לשליחה."
    }
@@ -1828,7 +2505,13 @@
      "risk_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "סיכון שנקלט מה-GRC."
    },
@@ -1873,7 +2556,13 @@
      "action_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Risk"
+      ]
+     }
     ],
     "note": "פעולות לשליחה."
    }
@@ -1894,7 +2583,13 @@
      "risk_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "סיכון שנקלט מה-GRC."
    },
@@ -1939,7 +2634,13 @@
      "action_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Risk"
+      ]
+     }
     ],
     "note": "פעולות לשליחה."
    }
@@ -1960,7 +2661,13 @@
      "risk_status"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "סיכון שנקלט מה-GRC."
    },
@@ -1998,7 +2705,14 @@
      "approved_by"
     ],
     "rels": [
-     "UPDATES"
+     {
+      "type": "UPDATES",
+      "dir": "out",
+      "other": [
+       "MissionTemplate",
+       "ReadinessRequirement"
+      ]
+     }
     ],
     "note": "הלקח שמצדיק את השינוי."
    },
@@ -2030,7 +2744,13 @@
      "valid_from"
     ],
     "rels": [
-     "REPLACED_BY"
+     {
+      "type": "REPLACED_BY",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "גרסה חדשה; הקודמת נסגרת ב-valid_to."
    }
@@ -2064,8 +2784,20 @@
      "approval_status"
     ],
     "rels": [
-     "HAS_REQUIREMENT",
-     "DERIVED_FROM"
+     {
+      "type": "HAS_REQUIREMENT",
+      "dir": "in",
+      "other": [
+       "Capability"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הדרישות להצגה."
    },
@@ -2078,7 +2810,13 @@
      "capability_area"
     ],
     "rels": [
-     "REQUIRES_CAPABILITY"
+     {
+      "type": "REQUIRES_CAPABILITY",
+      "dir": "in",
+      "other": [
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "מבנה העץ."
    }
@@ -2128,8 +2866,20 @@
      "assessed_at"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     }
     ],
     "note": "תאי המטריצה."
    },
@@ -2144,7 +2894,13 @@
      "gap_status"
     ],
     "rels": [
-     "REVEALS"
+     {
+      "type": "REVEALS",
+      "dir": "in",
+      "other": [
+       "ReadinessAssessment"
+      ]
+     }
     ],
     "note": "צבע לפי gap_kind."
    },
@@ -2160,7 +2916,13 @@
      "recommendation_status"
     ],
     "rels": [
-     "ADDRESSES"
+     {
+      "type": "ADDRESSES",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "המלצות להחלטה."
    }
@@ -2182,7 +2944,13 @@
      "decided_at"
     ],
     "rels": [
-     "RESPONDS_WITH"
+     {
+      "type": "RESPONDS_WITH",
+      "dir": "out",
+      "other": [
+       "Recommendation"
+      ]
+     }
     ],
     "note": "בחירת בעל הסמכות."
    },
@@ -2280,7 +3048,24 @@
      "current_value"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "גרפים של סדרות."
    },
@@ -2436,9 +3221,27 @@
      "readiness_level"
     ],
     "rels": [
-     "ASSESSES",
-     "USED_EVIDENCE",
-     "REVEALS"
+     {
+      "type": "ASSESSES",
+      "dir": "out",
+      "other": [
+       "ReadinessRequirement"
+      ]
+     },
+     {
+      "type": "USED_EVIDENCE",
+      "dir": "out",
+      "other": [
+       "Evidence"
+      ]
+     },
+     {
+      "type": "REVEALS",
+      "dir": "out",
+      "other": [
+       "Gap"
+      ]
+     }
     ],
     "note": "צמתי ההערכה."
    },
@@ -2451,8 +3254,20 @@
      "verification_status"
     ],
     "rels": [
-     "SUPPORTS",
-     "DERIVED_FROM"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "הסבר 'WHY?'."
    }
@@ -2495,7 +3310,14 @@
      "severity"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער שדורש הדרכה."
    },
@@ -2508,7 +3330,14 @@
      "issued_at"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שמולו מתרגלים."
    }
@@ -2537,7 +3366,13 @@
      "method"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "תיעוד השלמת הדרכה."
    }
@@ -2564,7 +3399,14 @@
      "severity"
     ],
     "rels": [
-     "AFFECTS"
+     {
+      "type": "AFFECTS",
+      "dir": "out",
+      "other": [
+       "CriticalTask",
+       "Mission"
+      ]
+     }
     ],
     "note": "פער שדורש הדרכה."
    },
@@ -2577,7 +3419,14 @@
      "issued_at"
     ],
     "rels": [
-     "GOVERNED_BY"
+     {
+      "type": "GOVERNED_BY",
+      "dir": "in",
+      "other": [
+       "ControlCenter",
+       "CriticalTask"
+      ]
+     }
     ],
     "note": "הנוהל שמולו מתרגלים."
    }
@@ -2606,7 +3455,13 @@
      "method"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "תיעוד השלמת הדרכה."
    }
@@ -2634,9 +3489,27 @@
      "request_status"
     ],
     "rels": [
-     "REQUESTS",
-     "OWNED_BY",
-     "ADDRESSED_TO"
+     {
+      "type": "REQUESTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     },
+     {
+      "type": "OWNED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     },
+     {
+      "type": "ADDRESSED_TO",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "השאלה לניתוב, לנמען שבקשר ADDRESSED_TO."
    },
@@ -2649,7 +3522,13 @@
      "deputy_role"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "למי לשלוח, וממלא מקום."
    }
@@ -2679,7 +3558,13 @@
      "claim_state"
     ],
     "rels": [
-     "DECLARED_BY"
+     {
+      "type": "DECLARED_BY",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "התשובה נרשמת כטענה."
    }
@@ -2734,7 +3619,13 @@
      "coverage"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ראיה מצרפית לרכיב 8."
    }
@@ -2789,7 +3680,13 @@
      "coverage"
     ],
     "rels": [
-     "SUPPORTS"
+     {
+      "type": "SUPPORTS",
+      "dir": "out",
+      "other": [
+       "Claim"
+      ]
+     }
     ],
     "note": "ראיה מצרפית לרכיב 8."
    }
@@ -2817,7 +3714,13 @@
      "decision_authority"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "out",
+      "other": [
+       "Organization"
+      ]
+     }
     ],
     "note": "מיפוי קבוצה לתפקיד."
    },
@@ -2975,7 +3878,14 @@
      "published_at"
     ],
     "rels": [
-     "PRODUCES"
+     {
+      "type": "PRODUCES",
+      "dir": "out",
+      "other": [
+       "Finding",
+       "Lesson"
+      ]
+     }
     ],
     "note": "הקשר התחקיר."
    }
@@ -3025,7 +3935,13 @@
      "org_type"
     ],
     "rels": [
-     "HOLDS_ROLE"
+     {
+      "type": "HOLDS_ROLE",
+      "dir": "in",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "המבנה הארגוני לאגרגציה."
    }
@@ -3077,7 +3993,13 @@
      "source_rank"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "in",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "מקור הקטע לצורך תיעוד."
    }
@@ -3175,7 +4097,13 @@
      "content_hash"
     ],
     "rels": [
-     "DERIVED_FROM"
+     {
+      "type": "DERIVED_FROM",
+      "dir": "out",
+      "other": [
+       "Source"
+      ]
+     }
     ],
     "note": "ראיה שנשמרת."
    },
@@ -3189,7 +4117,13 @@
      "challenge_status"
     ],
     "rels": [
-     "CHALLENGES"
+     {
+      "type": "CHALLENGES",
+      "dir": "out",
+      "other": [
+       "*"
+      ]
+     }
     ],
     "note": "אתגורים ופסיקות לשמירה."
    },
@@ -3248,7 +4182,13 @@
      "rationale"
     ],
     "rels": [
-     "DECIDED_BY"
+     {
+      "type": "DECIDED_BY",
+      "dir": "out",
+      "other": [
+       "Role"
+      ]
+     }
     ],
     "note": "החלטות שנרשמות."
    }
@@ -3477,7 +4417,24 @@
      "window_days"
     ],
     "rels": [
-     "OBSERVED_ON"
+     {
+      "type": "OBSERVED_ON",
+      "dir": "out",
+      "other": [
+       "Agreement",
+       "BudgetSource",
+       "CommunicationChannel",
+       "ControlCenter",
+       "InformationSystem",
+       "Organization",
+       "ReadinessRequirement",
+       "ReceptionSite",
+       "Route",
+       "ServiceArrangement",
+       "TransportResource",
+       "WorkforcePool"
+      ]
+     }
     ],
     "note": "נתוני הניסוי."
    },

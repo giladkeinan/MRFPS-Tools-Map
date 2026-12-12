@@ -267,6 +267,19 @@
   const ontoHref = (label) => ONTO + "#/type/" + encodeURIComponent(label);
   const entName = (label) => (ENT.types[label] ? ENT.types[label].he : label);
   const fieldLabel = (label, f) => (ENT.types[label] && ENT.types[label].fields[f]) || "";
+  // קשר ברשומת לוגיקה: {type, dir: "out" | "in", other: [...]}. "out" יוצא מהישות של השורה, "in" נכנס אליה.
+  function relChip(r) {
+    const meaning = (ENT.relations[r.type] || {}).meaning || "";
+    const o = r.other || [];
+    const other = o.includes("*") ? "כל צומת" : o.length > 3 ? `${o.length} סוגים` : o.join(" / ");
+    const full = o.includes("*") ? "כל צומת" : o.map((l) => `${entName(l)} (${l})`).join(", ");
+    if (!r.dir) return `<span class="rel ltr" title="${esc(meaning)}">${esc(r.type)}</span>`;
+    const tip = `${r.dir === "out" ? "יוצא מהישות אל" : "נכנס לישות מ-"} ${full}. ${meaning}`;
+    const body = r.dir === "out" ? `${esc(r.type)} → <span class="rel-o">${esc(other)}</span>` : `<span class="rel-o">${esc(other)}</span> → ${esc(r.type)}`;
+    return `<span class="rel ltr rel-${r.dir}" title="${esc(tip)}">${r.dir === "in" ? "⇠ " : ""}${body}</span>`;
+  }
+  const relText = (r) => (r.dir === "out" ? `${r.type}→${(r.other || []).join("/")}` : r.dir === "in" ? `${(r.other || []).join("/")}→${r.type}` : r.type);
+
   function ioRows(list, dir) {
     if (!list || !list.length) return `<p class="muted">—</p>`;
     return `<div class="scroll-x"><table class="io"><thead><tr><th>ישות מידע</th><th>${dir === "in" ? "מקור" : "יעד"}</th><th>שדות</th><th>קשרים</th><th>שימוש</th></tr></thead><tbody>${list.map((x) => {
@@ -275,7 +288,7 @@
         ? `<a href="${entHref(x.entity)}"><b>${esc(entName(x.entity))}</b></a><div class="ltr code">${esc(x.entity)}</div><a class="ext" href="${ontoHref(x.entity)}" target="_blank" rel="noopener" title="ההגדרה באפליקציית האונטולוגיה">הגדרה במודל ↗</a>`
         : `<span class="muted">לא ישות בגרף</span>`;
       const fields = (x.fields || []).map((f) => `<span class="fld" title="${esc(fieldLabel(x.entity, f))}"><bdi>${esc(f)}</bdi>${fieldLabel(x.entity, f) ? `<small>${esc(fieldLabel(x.entity, f))}</small>` : ""}</span>`).join("");
-      const rels = (x.rels || []).map((r) => `<span class="rel ltr" title="${esc((ENT.relations[r] || {}).meaning || "")}">${esc(r)}</span>`).join(" ");
+      const rels = (x.rels || []).map(relChip).join(" ");
       return `<tr><td>${ent}</td><td><span class="src-tag">${esc(SRC_LABEL[where] || where || "")}</span><div class="muted small">${esc(note || "")}</div></td><td class="flds">${fields || '<span class="muted">—</span>'}</td><td>${rels || '<span class="muted">—</span>'}</td><td>${esc(x.note || "")}</td></tr>`;
     }).join("")}</tbody></table></div>`;
   }
@@ -382,7 +395,7 @@
     }
   }
   function logicSentences(L) {
-    const io = (x) => `${x.entity ? entName(x.entity) + " " + x.entity : (x.sourceNote || x.targetNote || "")}: ${x.note || ""} (${[...(x.fields || []), ...(x.rels || [])].join(", ")})`;
+    const io = (x) => `${x.entity ? entName(x.entity) + " " + x.entity : (x.sourceNote || x.targetNote || "")}: ${x.note || ""} (${[...(x.fields || []), ...(x.rels || []).map(relText)].join(", ")})`;
     return [L.trigger, ...(L.logic || []), ...(L.processing || []), L.human, ...(L.inputs || []).map((x) => "קלט: " + io(x)),
       ...(L.outputs || []).map((x) => "פלט: " + io(x))].filter(Boolean);
   }

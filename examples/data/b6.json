@@ -1712,6 +1712,15 @@
          "time_to_impact_hours": 8,
          "backup_exists": false
         }
+       },
+       {
+        "type": "BACKED_UP_BY",
+        "to": "RCM-20",
+        "props": {
+         "activation_condition": "גיבוי מוצהר בתוכנית: אוטובוסים במקום רכבים נגישים",
+         "time_to_activate_hours": 4,
+         "verified": false
+        }
        }
       ]
      }

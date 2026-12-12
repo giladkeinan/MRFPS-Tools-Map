@@ -437,7 +437,7 @@
       "label": "Finding",
       "id": "FND-EX1-12",
       "fields": {
-       "finding_type": "AMBIGUITY",
+       "finding_type": "REQUIREMENT_CONFLICT",
        "severity": "HIGH",
        "layer": 2,
        "detected_by": "C1",
@@ -1304,6 +1304,15 @@
          "time_to_impact_hours": 8,
          "backup_exists": false
         }
+       },
+       {
+        "type": "BACKED_UP_BY",
+        "to": "RCM-20",
+        "props": {
+         "activation_condition": "גיבוי מוצהר בתוכנית: אוטובוסים במקום רכבים נגישים",
+         "time_to_activate_hours": 4,
+         "verified": false
+        }
        }
       ]
      }
@@ -2150,6 +2159,15 @@
          "activation_condition": "הסכם בתוקף",
          "time_to_impact_hours": 8,
          "backup_exists": false
+        }
+       },
+       {
+        "type": "BACKED_UP_BY",
+        "to": "RCM-20",
+        "props": {
+         "activation_condition": "גיבוי מוצהר בתוכנית: אוטובוסים במקום רכבים נגישים",
+         "time_to_activate_hours": 4,
+         "verified": false
         }
        }
       ]

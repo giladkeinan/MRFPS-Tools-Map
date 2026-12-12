@@ -613,6 +613,15 @@
          "time_to_impact_hours": 8,
          "backup_exists": false
         }
+       },
+       {
+        "type": "BACKED_UP_BY",
+        "to": "RCM-20",
+        "props": {
+         "activation_condition": "גיבוי מוצהר בתוכנית: אוטובוסים במקום רכבים נגישים",
+         "time_to_activate_hours": 4,
+         "verified": false
+        }
        }
       ]
      }
@@ -1097,7 +1106,7 @@
       "label": "Finding",
       "id": "FND-EX2-25",
       "fields": {
-       "finding_type": "AMBIGUITY",
+       "finding_type": "REQUIREMENT_CONFLICT",
        "severity": "HIGH",
        "gate_rule": "R3",
        "layer": 1,
@@ -3125,13 +3134,12 @@
         }
        },
        {
-        "type": "DEPENDS_ON",
+        "type": "BACKED_UP_BY",
         "to": "RCM-20",
         "props": {
-         "dependency_type": "ORGANIZATIONAL",
          "activation_condition": "גיבוי מוצהר בתוכנית: אוטובוסים במקום רכבים נגישים",
-         "time_to_impact_hours": 4,
-         "backup_exists": true
+         "time_to_activate_hours": 4,
+         "verified": false
         }
        }
       ]
@@ -3301,7 +3309,7 @@
   "processing": [
    "הקרנת גרף: 16 צמתים ו-21 קשתות (רכיבים, נכסים, הסכמים, מפעילים, ערוצים וחמ״לים). CALL gds.articulationPoints.stream('reg01-deps') החזיר 3 נקודות חיתוך: ORG-GDR, AGR-401 ו-HQ-802.",
    "Betweenness (gds.betweenness.stream, מנורמל): ORG-GDR 0.38, HQ-802 0.22, AGR-401 0.15. כל השאר מתחת ל-0.08.",
-   "גיבוי מדומה: בתוכנית RCM-01 מוצהר כבעל גיבוי (קשת DEPENDS_ON אל RCM-20 עם backup_exists=true, דרך TRN-201). אבל TRN-201 ו-TRN-202 הם שניהם OPERATED_BY ORG-GDR, ולכן הגיבוי חולק ספק עם המסלול הראשי ואינו גיבוי. בנוסף, accessible_seats של TRN-201 הוא 0, כך שהגיבוי לא מתאים ל-725 בעלי הצורך הנגיש. AGR-401 פג ב-2025-03-01.",
+   "גיבוי מדומה: בתוכנית RCM-01 מוצהר כבעל גיבוי (קשת BACKED_UP_BY אל RCM-20, דרך TRN-201). אבל TRN-201 ו-TRN-202 הם שניהם OPERATED_BY ORG-GDR, ולכן הגיבוי חולק ספק עם המסלול הראשי ואינו גיבוי. בנוסף, accessible_seats של TRN-201 הוא 0, כך שהגיבוי לא מתאים ל-725 בעלי הצורך הנגיש. AGR-401 פג ב-2025-03-01.",
    "חולשה משולבת על TSK-11: CHN-702 (מוקד ב-3 שפות) תלוי ב-HQ-802 בלי גיבוי. CHN-703 הוא בעברית בלבד ובלי הוראות מבצעיות. HQ-802 הוא איש קשר יחיד. נפילה של HQ-802 משאירה רק ערוץ בעברית, בלי ערבית.",
    "ריכוז ידע: ב-WFP-502 יש 62 מוכשרים מתוך 70, כלומר 89%, ולכן אין ריכוז. החשד נבדק ונדחה, ולא נפתח עליו ממצא.",
    "התוצאה מבנית: היא מצביעה על חולשה ולא קובעת שיהיה כשל."

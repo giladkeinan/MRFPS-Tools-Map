@@ -42,6 +42,31 @@ for label, t in schema["types"].items():
     types[label] = {"he": t["he"], "layer": t["layer"], "fields": fields}
 relations = {r["type"]: {"from": r["from"], "to": r["to"], "meaning": r.get("meaning", "")} for r in schema["relations"]}
 
+# כל קשר ברשומת לוגיקה: {"type", "dir": "out" | "in", "other": [סוגי הישות בצד השני, או "*"]}.
+# "out" = הקשר יוצא מהישות של הקלט או הפלט, "in" = נכנס אליה. בקלט או פלט בלי ישות (תת-גרף) רק "type".
+rel_defs = {}
+for r in schema["relations"]:
+    rel_defs.setdefault(r["type"], []).append(r)
+
+
+def check_rel(where, e, r):
+    if not isinstance(r, dict) or r.get("type") not in rel_defs:
+        return [f"{where}: קשר לא קיים {r}"]
+    t = r["type"]
+    if e is None:
+        return [f"{where}: {t} בלי ישות לא מקבל dir או other"] if ("dir" in r or "other" in r) else []
+    d, other = r.get("dir"), r.get("other") or []
+    if d not in ("out", "in") or not other:
+        return [f"{where}: {t} צריך dir (out / in) ו-other"]
+    near, far = ("from", "to") if d == "out" else ("to", "from")
+    for df in rel_defs[t]:
+        if (e in df[near] or "*" in df[near]) and ("*" in df[far] or all(o in df[far] for o in other)):
+            if d == "out" and "*" in df[near] and e in df[far] and e not in df[near]:
+                continue
+            return []
+    return [f"{where}: {t} {d} מ-{e} אל {other} לא מתאים לסכמה"]
+
+
 logic = {}
 for f in sorted(glob.glob(os.path.join(HERE, "logic", "*.json"))):
     part = json.load(open(f, encoding="utf-8"))
@@ -60,6 +85,8 @@ for iid, L in logic.items():
             if e is None:
                 if x.get("fields"):
                     errors.append(f"{iid}.{kind}[{i}]: שדות בלי ישות")
+                for r in x.get("rels", []):
+                    errors += check_rel(f"{iid}.{kind}[{i}]", None, r)
                 continue
             if e not in types:
                 errors.append(f"{iid}.{kind}[{i}]: ישות לא קיימת {e}")
@@ -68,8 +95,7 @@ for iid, L in logic.items():
                 if fl not in types[e]["fields"]:
                     errors.append(f"{iid}.{kind}[{i}]: לישות {e} אין שדה {fl}")
             for r in x.get("rels", []):
-                if r not in relations:
-                    errors.append(f"{iid}.{kind}[{i}]: קשר לא קיים {r}")
+                errors += check_rel(f"{iid}.{kind}[{i}]", e, r)
 if errors:
     print("\n".join(errors))
     sys.exit(f"{len(errors)} שגיאות")

@@ -133,7 +133,7 @@
       "label": "Finding",
       "id": "FND-EX8-80",
       "fields": {
-       "finding_type": "AMBIGUITY",
+       "finding_type": "DATA_QUALITY",
        "severity": "MEDIUM",
        "layer": 3,
        "detected_by": "C3",
@@ -146,7 +146,7 @@
       "label": "Finding",
       "id": "FND-EX8-81",
       "fields": {
-       "finding_type": "AMBIGUITY",
+       "finding_type": "DATA_QUALITY",
        "severity": "LOW",
        "layer": 2,
        "detected_by": "C2",
