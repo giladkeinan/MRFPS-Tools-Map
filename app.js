@@ -10,6 +10,20 @@
   const TOOLS = byId(D.tools), COMPS = byId(D.components), ENG = byId(D.engines), LAYERS = byId(D.layers);
   const CATS = byId(D.categories);
   const SRC = byId(D.meta.sources);
+  const LOGIC = window.MRFPS_LOGIC || {};
+  const ENT = window.MRFPS_ENTITIES || { types: {}, relations: {}, layers: {}, appUrl: "" };
+  const ONTO = ENT.appUrl || "https://giladkeinan.github.io/MRFPS-Ontology-App/";
+  // entity -> items that read it / write it (with fields)
+  const USES = {};
+  for (const [id, L] of Object.entries(LOGIC)) {
+    for (const dir of ["inputs", "outputs"]) for (const x of L[dir] || []) {
+      if (!x.entity) continue;
+      const u = (USES[x.entity] = USES[x.entity] || { reads: {}, writes: {} });
+      const bag = dir === "inputs" ? u.reads : u.writes;
+      const f = (bag[id] = bag[id] || new Set());
+      (x.fields || []).forEach((n) => f.add(n));
+    }
+  }
   const techLayers = D.layers.filter((l) => l.group === "tech");
   const funcLayers = D.layers.filter((l) => l.group === "func");
   const engines = D.engines.filter((e) => e.kind === "engine");
@@ -96,7 +110,7 @@
     const sec = (title, items, open) => `<details${open ? " open" : ""}><summary>${esc(title)}</summary><ul>${items.join("")}</ul></details>`;
     const catCount = (c) => D.tools.filter((t) => t.cat === c).length;
     document.getElementById("sidebar").innerHTML = `
-      <div class="top-links"><a href="#/">דף הבית</a><a href="#/tools">כל הכלים (${D.tools.length})</a><a href="#/matrix">מטריצת רכיבים × כלים</a><a href="#/about">אודות, מקורות ושיטה</a></div>
+      <div class="top-links"><a href="#/">דף הבית</a><a href="#/tools">כל הכלים (${D.tools.length})</a><a href="#/logic">לוגיקת פעולה: קלט, עיבוד ופלט</a><a href="#/entities">ישויות המידע במודל</a><a href="#/matrix">מטריצת רכיבים × כלים</a><a href="#/about">אודות, מקורות ושיטה</a></div>
       ${sec("רכיבים", coreComps.map((c) => li(c.id, c.name, c.num, c.tools.length)), true)}
       ${sec("תשתית והיבטי רוחב", infraComps.map((c) => li(c.id, c.name, null, c.tools.length)), false)}
       ${sec("שכבות טכנולוגיות", techLayers.map((l) => li(l.id, l.name, l.num, toolsOf("layer", l.id).length)), false)}
@@ -152,6 +166,7 @@
       <p>${badge("tool")}<a class="chip" href="#/tools/${t.cat}">${esc(CATS[t.cat].name)}</a></p>
       <h1>${esc(t.name)}</h1>
       <p class="lead">${esc(t.desc)}</p>
+      <p><a class="chip" href="${hrefOf(id)}/logic">לוגיקת פעולה, קלט ופלט ↓</a></p>
       <div class="panel"><dl class="facts">
         <dt>אתר רשמי</dt><dd>${t.url ? `<a class="ltr" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url)}</a>` : `<span class="muted">לא נוסף: לא נמצאה כתובת מאומתת</span>`}</dd>
         <dt>מקורות</dt><dd><div class="chips">${srcLinks(t.src)}</div></dd>
@@ -162,6 +177,7 @@
       ${sec("רכיבים", r.components)}
       ${sec("מנועים ומנגנונים", r.engines)}
       ${sec("סוכני AI", r.agents)}
+      ${logicSection(id)}
       ${footer()}`;
   }
 
@@ -172,10 +188,12 @@
       <p>${badge("component")}${(compFunc[id] || []).map((l) => chipLink(l)).join(" ")}</p>
       <h1>${esc(titleOf(id))} <span class="en">${esc(c.en)}</span></h1>
       <p class="lead">${esc(c.desc)}</p>
+      <p><a class="chip" href="${hrefOf(id)}/logic">לוגיקת פעולה, קלט ופלט ↓</a></p>
       <h2>כלים שמממשים את הרכיב (${c.tools.length})</h2>
       ${toolCards(c.tools)}
       ${inside.length ? `<h2>מנועים וסוכנים ברכיב (${inside.length})</h2>
         <div class="cards">${inside.map((e) => itemCard(e.id)).join("")}</div>` : ""}
+      ${logicSection(id)}
       ${footer()}`;
     markActive(id);
   }
@@ -187,6 +205,7 @@
       <h1>${esc(e.name)}</h1>
       <p class="lead"><b>${esc(e.he)}.</b> ${esc(e.desc)}</p>
       <div class="panel"><dl class="facts"><dt>מקורות</dt><dd><div class="chips">${srcLinks(e.src)}</div></dd></dl></div>
+      ${logicSection(id)}
       <h2>כלים (${e.tools.length})</h2>
       ${toolCards(e.tools)}${footer()}`;
     markActive(id);
@@ -238,6 +257,92 @@
       <p><b>טקסט:</b> התאמת מילים בשם, בתיאור ובשמות הקשורים, עם נרמול עברית: אותיות סופיות, ניקוד ותחיליות כמו ה-, ו-, ב-, ל-.</p>
       <p><b>סמנטי:</b> אינדקס embeddings מחושב מראש (embeddings.js) עם המודל multilingual-e5-small. בחיפוש הראשון הדפדפן מוריד גרסה מכווצת של אותו מודל (כ-118MB, נשמרת במטמון הדפדפן) דרך transformers.js, ומקודד את השאילתה. אין שרת ואין מפתח API.
       אם המודל לא נטען, למשל בלי חיבור לאינטרנט, החיפוש עובר לחלופה: הוא מוצא התאמות טקסט ומדרג את שאר הפריטים לפי דמיון וקטורי אליהן.</p>
+      ${footer()}`;
+  }
+
+  // ---------- logic of operation ----------
+  const SRC_LABEL = { kg: "גרף הידע", pg: "PostgreSQL", docs: "מסמכים", events: "זרם אירועים", systems: "מערכות מקור",
+    user: "משתמש", rules: "טבלאות כללים", model: "מודל", audit: "יומן ביקורת", ui: "ממשק", tasks: "מערכת משימות", other: "אחר" };
+  const entHref = (label) => "#/entity/" + encodeURIComponent(label);
+  const ontoHref = (label) => ONTO + "#/type/" + encodeURIComponent(label);
+  const entName = (label) => (ENT.types[label] ? ENT.types[label].he : label);
+  const fieldLabel = (label, f) => (ENT.types[label] && ENT.types[label].fields[f]) || "";
+  function ioRows(list, dir) {
+    if (!list || !list.length) return `<p class="muted">—</p>`;
+    return `<div class="scroll-x"><table class="io"><thead><tr><th>ישות מידע</th><th>${dir === "in" ? "מקור" : "יעד"}</th><th>שדות</th><th>קשרים</th><th>שימוש</th></tr></thead><tbody>${list.map((x) => {
+      const where = dir === "in" ? x.source : x.target, note = dir === "in" ? x.sourceNote : x.targetNote;
+      const ent = x.entity
+        ? `<a href="${entHref(x.entity)}"><b>${esc(entName(x.entity))}</b></a><div class="ltr code">${esc(x.entity)}</div><a class="ext" href="${ontoHref(x.entity)}" target="_blank" rel="noopener" title="ההגדרה באפליקציית האונטולוגיה">הגדרה במודל ↗</a>`
+        : `<span class="muted">לא ישות בגרף</span>`;
+      const fields = (x.fields || []).map((f) => `<span class="fld" title="${esc(fieldLabel(x.entity, f))}"><bdi>${esc(f)}</bdi>${fieldLabel(x.entity, f) ? `<small>${esc(fieldLabel(x.entity, f))}</small>` : ""}</span>`).join("");
+      const rels = (x.rels || []).map((r) => `<span class="rel ltr" title="${esc((ENT.relations[r] || {}).meaning || "")}">${esc(r)}</span>`).join(" ");
+      return `<tr><td>${ent}</td><td><span class="src-tag">${esc(SRC_LABEL[where] || where || "")}</span><div class="muted small">${esc(note || "")}</div></td><td class="flds">${fields || '<span class="muted">—</span>'}</td><td>${rels || '<span class="muted">—</span>'}</td><td>${esc(x.note || "")}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }
+  function logicSection(id) {
+    const L = LOGIC[id];
+    if (!L) return `<h2 id="logic">לוגיקת פעולה</h2><p class="muted">עוד לא נכתבה לוגיקת פעולה לפריט הזה.</p>`;
+    const ents = [...new Set([...(L.inputs || []), ...(L.outputs || [])].map((x) => x.entity).filter(Boolean))];
+    const srcChips = (L.src || []).map((s) => SRC[s] ? `<a class="chip" href="${esc(SRC[s].url)}" target="_blank" rel="noopener" title="${esc(SRC[s].title)}">${s}</a>` : `<span class="chip">${esc(s)}</span>`).join("");
+    return `<section class="logic" id="logic">
+      <h2>לוגיקת פעולה (Logic of Operation)</h2>
+      ${L.trigger ? `<p><b>מתי פועל:</b> ${esc(L.trigger)}</p>` : ""}
+      <ol class="steps">${(L.logic || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+      <h3>קלט</h3>${ioRows(L.inputs, "in")}
+      <h3>תהליך העיבוד</h3><ul class="proc">${(L.processing || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h3>פלט</h3>${ioRows(L.outputs, "out")}
+      ${L.human ? `<p class="notice"><b>עצירה לאישור אנושי:</b> ${esc(L.human)}</p>` : ""}
+      ${ents.length ? `<h3>ישויות המידע של הפריט (${ents.length})</h3><div class="chips">${ents.map((e) => `<a class="chip" href="${entHref(e)}">${esc(entName(e))} <small class="ltr">${esc(e)}</small></a>`).join("")}</div>` : ""}
+      ${(L.src || []).includes("הצעה") ? `<p class="notice warn small">חלק מהלוגיקה כאן הוא <b>הצעה</b> שמשלימה את המקורות, ולא מופיע בהם במפורש. כדאי שבעל התחום יאשר אותה.</p>` : ""}
+      ${srcChips ? `<p class="muted small">מקורות הלוגיקה: ${srcChips}</p>` : ""}
+    </section>`;
+  }
+  function viewEntity(label) {
+    const t = ENT.types[label], u = USES[label] || { reads: {}, writes: {} };
+    const block = (title, bag) => {
+      const ids = Object.keys(bag);
+      if (!ids.length) return `<h3>${title} (0)</h3><p class="muted">אין.</p>`;
+      return `<h3>${title} (${ids.length})</h3><div class="scroll-x"><table class="io"><thead><tr><th>פריט</th><th>שדות</th></tr></thead><tbody>${ids.sort((a, b) => kindOf(a).localeCompare(kindOf(b)) || titleOf(a).localeCompare(titleOf(b))).map((id) =>
+        `<tr><td>${badge(kindOf(id))}<a href="${hrefOf(id)}/logic">${esc(titleOf(id))}</a></td><td class="flds">${[...bag[id]].map((f) => `<span class="fld"><bdi>${esc(f)}</bdi>${fieldLabel(label, f) ? `<small>${esc(fieldLabel(label, f))}</small>` : ""}</span>`).join("") || '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+    };
+    $main.innerHTML = `
+      <p><span class="kind k-layer">ישות מידע</span>${t ? `<span class="chip">שכבה ${esc(t.layer)} · ${esc(ENT.layers[t.layer] || "")}</span>` : ""}</p>
+      <h1>${esc(entName(label))} <span class="en">${esc(label)}</span></h1>
+      <p class="lead">ישות במודל האונטולוגי של MRFPS. כאן מופיעים הרכיבים, המנועים, הסוכנים והכלים שקוראים אותה או כותבים אליה.</p>
+      <p><a class="btn-link" href="${ontoHref(label)}" target="_blank" rel="noopener">ההגדרה המלאה של הישות באפליקציית האונטולוגיה ↗</a></p>
+      ${t ? `<details class="panel"><summary>שדות הישות במודל (${Object.keys(t.fields).length})</summary><div class="flds">${Object.entries(t.fields).map(([f, l]) => `<span class="fld"><bdi>${esc(f)}</bdi><small>${esc(l)}</small></span>`).join("")}</div></details>` : ""}
+      ${block("קוראים את הישות (קלט)", u.reads)}
+      ${block("כותבים את הישות (פלט)", u.writes)}
+      ${footer()}`;
+  }
+  function viewEntities() {
+    const labels = Object.keys(ENT.types);
+    const byLayer = {};
+    labels.forEach((l) => (byLayer[ENT.types[l].layer] = byLayer[ENT.types[l].layer] || []).push(l));
+    const cnt = (l, k) => Object.keys((USES[l] || {})[k] || {}).length;
+    $main.innerHTML = `
+      <h1>ישויות המידע במודל</h1>
+      <p class="lead">${labels.length} סוגי הישויות של האונטולוגיה, לפי שכבה. לכל ישות: כמה פריטים קוראים אותה וכמה כותבים אליה. לחיצה מציגה את הפריטים ואת השדות, וקישור להגדרה באפליקציית האונטולוגיה.</p>
+      ${Object.keys(byLayer).sort((a, b) => a - b).map((ly) => `<h2>שכבה ${esc(ly)}: ${esc(ENT.layers[ly] || "")}</h2>
+        <div class="cards">${byLayer[ly].map((l) => `<div class="card link" data-href="${entHref(l)}"><h4><a href="${entHref(l)}">${esc(entName(l))}</a> <small class="ltr muted">${esc(l)}</small></h4>
+          <div class="meta">קוראים: ${cnt(l, "reads")} · כותבים: ${cnt(l, "writes")}</div></div>`).join("")}</div>`).join("")}
+      ${footer()}`;
+  }
+  function viewLogicIndex() {
+    const grp = (title, ids) => `<h2>${title} (${ids.length})</h2><div class="scroll-x"><table class="io"><thead><tr><th>פריט</th><th>מתי פועל</th><th>קלט</th><th>פלט</th></tr></thead><tbody>${ids.map((id) => {
+      const L = LOGIC[id];
+      const ents = (arr) => [...new Set((arr || []).map((x) => x.entity).filter(Boolean))].map((e) => `<a href="${entHref(e)}">${esc(entName(e))}</a>`).join(" · ") || '<span class="muted">—</span>';
+      return `<tr><td>${badge(kindOf(id))}<a href="${hrefOf(id)}/logic">${esc(titleOf(id))}</a></td><td class="small">${L ? esc(L.trigger || "") : '<span class="muted">לא נכתב</span>'}</td><td class="small">${L ? ents(L.inputs) : ""}</td><td class="small">${L ? ents(L.outputs) : ""}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+    $main.innerHTML = `
+      <h1>לוגיקת פעולה: קלט, עיבוד ופלט</h1>
+      <p class="lead">לכל רכיב, מנוע, סוכן וכלי: מתי הוא פועל, שלבי הפעולה, הקלט (ישויות, מקור ושדות), תהליך העיבוד והפלט. כל ישות מקושרת לדף שלה, ומשם להגדרה באפליקציית האונטולוגיה.
+      ${Object.keys(LOGIC).length} פריטים מתועדים.</p>
+      <p><a class="chip" href="#/entities">לפי ישויות המידע</a></p>
+      ${grp("רכיבים ותשתית", D.components.map((c) => c.id))}
+      ${grp("מנועים ומנגנונים", engines.map((e) => e.id))}
+      ${grp("סוכני AI", agents.map((e) => e.id))}
+      ${grp("כלים", D.tools.map((t) => t.id).sort(toolSort))}
       ${footer()}`;
   }
 
@@ -426,6 +531,9 @@
       else if (view === "engine" && ENG[a]) viewEngine(a);
       else if (view === "layer" && LAYERS[a]) viewLayer(a);
       else if (view === "matrix") viewMatrix();
+      else if (view === "logic") viewLogicIndex();
+      else if (view === "entities") viewEntities();
+      else if (view === "entity" && a) viewEntity(a);
       else if (view === "about") viewAbout();
       else if (view === "search" && rest.length) viewSearch(a === "sem" ? "sem" : "text", rest.join("/"));
       else $main.innerHTML = `<h1>הדף לא נמצא</h1><p><a href="#/">חזרה לדף הבית</a></p>`;
@@ -433,7 +541,9 @@
       console.error(e);
       $main.innerHTML = `<h1>שגיאה בהצגת הדף</h1><p>${esc(e.message)}</p>`;
     }
-    if (view !== "search") window.scrollTo(0, 0);
+    const anchor = rest[0] === "logic" && document.getElementById("logic");
+    if (anchor) anchor.scrollIntoView();
+    else if (view !== "search") window.scrollTo(0, 0);
     document.title = (view ? (document.querySelector("main h1")?.textContent || "") + " · " : "") + D.meta.title;
   }
 

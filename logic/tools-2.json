@@ -1,0 +1,3491 @@
+{
+ "great-expectations": {
+  "trigger": "כשרשומת ראיה או רשומת מצב חדשה נקלטת מצנרת האינטגרציה (רכיבים 2 ו-3), לפני שהיא נכתבת לגרף.",
+  "logic": [
+   "סוכן אינטגרציית הנתונים וסוכן חילוץ הראיות מעבירים כל אצוות רשומות דרך חבילת expectations לפי סוג הרשומה.",
+   "הבדיקות: שדות חובה קיימים (מקור, מועד, תנאי בדיקה), ערכים בטווח ובערכי ה-enum, אין כפילויות.",
+   "רשומה שעוברת נכתבת ל-Neo4j; רשומה שנכשלת מסומנת להשלמה ואינה נכנסת להערכה.",
+   "דוח הבדיקה נשמר כתיעוד לשער התקינות, ומעריך איכות הראיות משתמש בו לממד העקיבות."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "systems",
+    "sourceNote": "רשומות ראיה שחולצו ממסמכים וממערכות, לפני כתיבה לגרף",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "test_conditions",
+     "verification_status"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "בדיקת שלמות: לראיה חייבים להיות מקור, מועד ושיטת איסוף."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "systems",
+    "sourceNote": "רשומות מצב ממערכות מקור דרך Kafka",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "ingested_at"
+    ],
+    "rels": [
+     "DESCRIBES"
+    ],
+    "note": "בדיקת סבירות ערכים וכפילויות לפני עדכון תמונת המציאות."
+   },
+   {
+    "entity": "Source",
+    "source": "docs",
+    "sourceNote": "רשומת המקור של המסמך או המערכת",
+    "fields": [
+     "source_type",
+     "issuer",
+     "published_at",
+     "locator"
+    ],
+    "rels": [],
+    "note": "וידוא שלכל רשומה יש מקור עקיב."
+   }
+  ],
+  "processing": [
+   "Expectations לכל סוג: not_null על שדות required, value_in_set על ערכי enum, ייחודיות לפי מקור+מועד+מאפיין.",
+   "בדיקת עקביות זמנים: observed_at לא אחרי ingested_at.",
+   "שער עובר/נכשל בלבד; הכלי אינו מתקן ערכים ואינו משלים אותם.",
+   "רשומה חסרה אינה ראיה שלילית: היא נשארת פער ראיות ולא פער מוכנות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "pg",
+    "targetNote": "תוצאות validation ב-PostgreSQL ליומן הקליטה",
+    "fields": [],
+    "rels": [],
+    "note": "תיעוד מה עבר ומה נדחה, לכל אצווה."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "ממצא איכות נתונים על הצומת שנכשל",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by",
+     "detected_at"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "סימון רשומה להשלמה במקום להכניס אותה להערכה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2",
+   "הצעה"
+  ]
+ },
+ "ragas": {
+  "trigger": "בהרצות כיול וברגרסיה של שופט הראיות (רכיב 3) ושל העמית הביקורתי (רכיב 5): לפני עליית גרסת הנחיה או מודל, ובאופן תקופתי.",
+  "logic": [
+   "MRFPS מריץ את הסוכן על מאגר מקרי מבחן שדורגו מראש בידי מומחים (DeepEval חלופה באותו תפקיד).",
+   "הכלי משווה את ציוני הראיה וההסברים של הסוכן לציוני המומחים ובודק נאמנות לקטעים שאוחזרו (faithfulness).",
+   "התוצאות נרשמות לצד גרסת ההנחיה במערכת הניטור (Langfuse או MLflow).",
+   "ירידה מתחת לרף שנקבע בידי בעל הרכיב חוסמת את עליית הגרסה ומנתבת מקרים רגישים לבדיקת מומחה."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "מקרי מבחן: ראיות מתוך הגרף שדורגו בידי מומחים",
+    "fields": [
+     "reliability",
+     "freshness",
+     "condition_match",
+     "relevance",
+     "consistency",
+     "independence",
+     "traceability",
+     "coverage",
+     "overall_confidence"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS"
+    ],
+    "note": "ציוני האמת שמולם נמדד הסוכן."
+   },
+   {
+    "entity": null,
+    "source": "model",
+    "sourceNote": "פלט הסוכן הנבדק: ציון, נימוק וקטעי מקור שאוחזרו",
+    "fields": [],
+    "rels": [],
+    "note": "מה שנמדד."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "רף איכות מינימלי לכל מדד, שנקבע בידי בעל הרכיב",
+    "fields": [],
+    "rels": [],
+    "note": "בלי רף מאושר אין חסימה אוטומטית, רק דיווח."
+   }
+  ],
+  "processing": [
+   "מדדי RAG: faithfulness, answer relevancy, context precision.",
+   "עקביות ניקוד: התאמה בין ציון הסוכן לציון המומחה לכל אחד משבעת ממדי האיכות.",
+   "השוואה לגרסה הקודמת לזיהוי נסיגה.",
+   "הכלי אינו קובע ציון לראיה בייצור; הוא מעריך את הסוכן בלבד."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "דוח הערכה ב-Langfuse / MLflow, מקושר לגרסת ההנחיה",
+    "fields": [],
+    "rels": [],
+    "note": "בסיס להחלטה אם להעלות גרסה."
+   },
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "רשימת מקרים לבדיקת מומחה",
+    "fields": [],
+    "rels": [],
+    "note": "מקרים שבהם הסוכן סטה מהמומחה."
+   }
+  ],
+  "human": "מומחה איכות ראיות מאשר עליית גרסה ובודק את המקרים החריגים.",
+  "src": [
+   "D2"
+  ]
+ },
+ "deepeval": {
+  "trigger": "בהרצות כיול וברגרסיה של שופט הראיות (רכיב 3) ושל העמית הביקורתי (רכיב 5): לפני עליית גרסת הנחיה או מודל, ובאופן תקופתי.",
+  "logic": [
+   "MRFPS מריץ את הסוכן על מאגר מקרי מבחן שדורגו מראש בידי מומחים (Ragas חלופה באותו תפקיד).",
+   "הכלי משווה את ציוני הראיה וההסברים של הסוכן לציוני המומחים ובודק נאמנות לקטעים שאוחזרו (faithfulness).",
+   "התוצאות נרשמות לצד גרסת ההנחיה במערכת הניטור (Langfuse או MLflow).",
+   "ירידה מתחת לרף שנקבע בידי בעל הרכיב חוסמת את עליית הגרסה ומנתבת מקרים רגישים לבדיקת מומחה."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "מקרי מבחן: ראיות מתוך הגרף שדורגו בידי מומחים",
+    "fields": [
+     "reliability",
+     "freshness",
+     "condition_match",
+     "relevance",
+     "consistency",
+     "independence",
+     "traceability",
+     "coverage",
+     "overall_confidence"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS"
+    ],
+    "note": "ציוני האמת שמולם נמדד הסוכן."
+   },
+   {
+    "entity": null,
+    "source": "model",
+    "sourceNote": "פלט הסוכן הנבדק: ציון, נימוק וקטעי מקור שאוחזרו",
+    "fields": [],
+    "rels": [],
+    "note": "מה שנמדד."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "רף איכות מינימלי לכל מדד, שנקבע בידי בעל הרכיב",
+    "fields": [],
+    "rels": [],
+    "note": "בלי רף מאושר אין חסימה אוטומטית, רק דיווח."
+   }
+  ],
+  "processing": [
+   "מדדי RAG: faithfulness, answer relevancy, context precision.",
+   "עקביות ניקוד: התאמה בין ציון הסוכן לציון המומחה לכל אחד משבעת ממדי האיכות.",
+   "השוואה לגרסה הקודמת לזיהוי נסיגה.",
+   "הכלי אינו קובע ציון לראיה בייצור; הוא מעריך את הסוכן בלבד."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "דוח הערכה ב-Langfuse / MLflow, מקושר לגרסת ההנחיה",
+    "fields": [],
+    "rels": [],
+    "note": "בסיס להחלטה אם להעלות גרסה."
+   },
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "רשימת מקרים לבדיקת מומחה",
+    "fields": [],
+    "rels": [],
+    "note": "מקרים שבהם הסוכן סטה מהמומחה."
+   }
+  ],
+  "human": "מומחה איכות ראיות מאשר עליית גרסה ובודק את המקרים החריגים.",
+  "src": [
+   "D2"
+  ]
+ },
+ "dictabert": {
+  "trigger": "כשנקלטת ראיה או טענה בטקסט חופשי בעברית, ובסריקה של זוגות טענות על אותו נכס (רכיבים 3 ו-4).",
+  "logic": [
+   "סוכן זיהוי הסתירות מאתר בגרף זוגות טענות או ראיות על אותו נושא (דרך ABOUT).",
+   "DictaBERT, שרץ בתוך הארגון, מסווג כל זוג כ-entailment, neutral או contradiction (NLI).",
+   "זוג שסווג כסתירה נרשם כקשר CONTRADICTS ומעביר את מעמד הטענה ל-CONFLICTING.",
+   "סתירה מובנית (שדה מול שדה) נבדקת בשאילתת גרף או SQL; DictaBERT רק לטקסט חופשי."
+  ],
+  "inputs": [
+   {
+    "entity": "Claim",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "claim_type",
+     "claim_state",
+     "period"
+    ],
+    "rels": [
+     "ABOUT",
+     "DECLARED_BY"
+    ],
+    "note": "הטענות שמושוות זו לזו."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j), עם הטקסט מהמסמך המקורי",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "consistency"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "DERIVED_FROM"
+    ],
+    "note": "טקסט הראיה שמול הטענה."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "קטעי טקסט מפרוטוקולים, דוחות ויומני מבצעים",
+    "fields": [],
+    "rels": [],
+    "note": "הטקסט החופשי שעליו רץ המודל."
+   }
+  ],
+  "processing": [
+   "NLI על זוגות משפטים בעברית, עם ציון הסתברות לכל תווית.",
+   "סינון מוקדם לפי אותו נכס ואותה תקופה, כדי לא להשוות דברים שאינם ברי השוואה.",
+   "סף ההסתברות לסתירה נקבע ומכויל בידי בעל הרכיב; בלי סף מוגדר הזוג מוצג לבדיקה ולא נרשם אוטומטית.",
+   "סתירה היא פער ראיות (CONTRADICTORY), לא קביעה שהמוכנות חסרה."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "קשר CONTRADICTS בגרף",
+    "fields": [
+     "consistency"
+    ],
+    "rels": [
+     "CONTRADICTS"
+    ],
+    "note": "רישום הסתירה עם משקל."
+   },
+   {
+    "entity": "Claim",
+    "target": "kg",
+    "targetNote": "עדכון מעמד הטענה",
+    "fields": [
+     "claim_state"
+    ],
+    "rels": [],
+    "note": "מעבר ל-CONFLICTING עד בירור."
+   },
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "פער ראיות מסוג סתירה",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "REVEALS"
+    ],
+    "note": "gap_kind=EVIDENCE, gap_type=CONTRADICTORY."
+   }
+  ],
+  "human": "מומחה התחום מכריע איזו גרסה נכונה; המודל רק מסמן.",
+  "src": [
+   "D2"
+  ]
+ },
+ "pgmpy": {
+  "trigger": "בהערכת מוכנות כשיש אי-ודאות בראיות (רכיב 4), ובחישוב התפשטות השפעה בין נכסים כשיש נתוני עבר (רכיב 7).",
+  "logic": [
+   "מנוע הערכת המוכנות או מנוע התפשטות ההשפעות בונה רשת בייסיאנית מתת-הגרף הרלוונטי (DEPENDS_ON, AFFECTS).",
+   "הסתברויות מותנות נלקחות רק מנתוני עבר מתועדים או מכללים מאושרים.",
+   "הרשת מחשבת הסתברות פגיעה במשימה הקריטית או התפלגות רמת המוכנות.",
+   "כשאין נתונים להגדיר הסתברויות, MRFPS עובר לכלל 'המצב הגרוע' או לכללים קשיחים נפגע/לא נפגע."
+  ],
+  "inputs": [
+   {
+    "entity": "StateRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO"
+    ],
+    "note": "מצב הנכסים כראיה לצמתים ברשת."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "overall_confidence",
+     "verification_status"
+    ],
+    "rels": [
+     "USED_EVIDENCE"
+    ],
+    "note": "רמת האמון קובעת את אי-הוודאות של הצומת."
+   },
+   {
+    "entity": null,
+    "source": "pg",
+    "sourceNote": "נתוני עבר מתרגילים ואירועים ב-PostgreSQL",
+    "fields": [],
+    "rels": [],
+    "note": "מקור ההסתברויות המותנות."
+   }
+  ],
+  "processing": [
+   "רשת בייסיאנית (CPD לכל קשר), הסקה ב-Variable Elimination.",
+   "אין המצאת הסתברויות: קשר בלי נתון מסומן THRESHOLD_MISSING ומטופל בכלל דטרמיניסטי.",
+   "התוצאה מסומנת כהשערה מחושבת ולא כראיה."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "target": "kg",
+    "targetNote": "גרף הידע, כמאפיין ההערכה",
+    "fields": [
+     "dimensions",
+     "readiness_margin"
+    ],
+    "rels": [
+     "ASSESSES"
+    ],
+    "note": "התפלגות ואי-ודאות, לצד ההערכה."
+   },
+   {
+    "entity": "Risk",
+    "target": "kg",
+    "targetNote": "סיכון מחושב על המשימה",
+    "fields": [
+     "impact",
+     "likelihood_basis",
+     "mission_exposure"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "likelihood_basis=HISTORICAL_DATA כשההסתברות מנתוני עבר."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "networkx": {
+  "trigger": "בהרצת סימולציית כשלים ותרחישים (רכיב 7), ובניתוח רשתות ארגוניות ברמת צוות (רכיב 8).",
+  "logic": [
+   "MRFPS מעתיק את תת-הגרף הרלוונטי מ-Neo4j לעותק מבודד בזיכרון.",
+   "מנוע הסימולציה מסיר רכיב אחד או 2–4 רכיבים בו-זמנית ובודק אילו משימות קריטיות מאבדות מסלול; חיפוש מונחה-AI מחפש צירופים קטנים שמביאים לקריסה.",
+   "ב-ONA, NetworkX מחשב מרכזיות ותלות על גרף צוותים שנבנה ממטא-נתונים בלבד.",
+   "התוצאות נכתבות חזרה כתרחיש ונקודת שבירה, ולא משנות את הגרף המקורי."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessComponent",
+    "source": "kg",
+    "sourceNote": "תת-הגרף מ-Neo4j",
+    "fields": [
+     "family",
+     "required_quantity"
+    ],
+    "rels": [
+     "REALIZED_BY",
+     "DEPENDS_ON",
+     "HAS_COMPONENT"
+    ],
+    "note": "צמתים וקשתות התלות של הסימולציה."
+   },
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "תת-הגרף מ-Neo4j",
+    "fields": [
+     "statement",
+     "criticality"
+    ],
+    "rels": [
+     "REQUIRES_CAPABILITY",
+     "AFFECTS"
+    ],
+    "note": "יעדי הבדיקה: אילו משימות נפגעות."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "מטא-נתוני תקשורת מצרפיים ברמת צוות (Microsoft Graph), לאחר אישור משפטי",
+    "fields": [],
+    "rels": [],
+    "note": "קלט ל-ONA, בלי זיהוי אנשים."
+   }
+  ],
+  "processing": [
+   "אלגוריתמי קישוריות, מסלולים ו-articulation points לזיהוי SPOF.",
+   "מרכזיות (betweenness) ברמת צוות בלבד.",
+   "הסימולציה היא השערה: result_basis=SIMULATED, לא ראיה."
+  ],
+  "outputs": [
+   {
+    "entity": "SimulationScenario",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "delta",
+     "parameters",
+     "outcome",
+     "result_basis"
+    ],
+    "rels": [
+     "TESTS"
+    ],
+    "note": "מה הוסר ומה קרה."
+   },
+   {
+    "entity": "BreakingPoint",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "parameter",
+     "value",
+     "unit",
+     "basis"
+    ],
+    "rels": [
+     "FINDS"
+    ],
+    "note": "basis=SIMULATED."
+   },
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "פער מסוג SPOF",
+    "fields": [
+     "gap_type",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "נקודת כשל יחידה שנמצאה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "pyod": {
+  "trigger": "בהרצה מחזורית של מאגד האותות החלשים (רכיב 6) על סדרות המדדים המעודכנות.",
+  "logic": [
+   "המנוע שולף מ-PostgreSQL את סדרות האינדיקטורים מקטלוג המדדים, לכל משימה.",
+   "הכלי משמש לזיהוי חריגות רב-ממדיות (שילוב חריג של כמה מדדים), לצד קו הבסיס של Prophet.",
+   "כל חריגה נרשמת כאות חלש עם קו בסיס, ערך נוכחי וחלון זמן.",
+   "האיגום והפרשנות המשימתית נעשים בלוגיקה של MRFPS, לא בכלי."
+  ],
+  "inputs": [
+   {
+    "entity": "WeakSignal",
+    "source": "pg",
+    "sourceNote": "סדרות זמן של אינדיקטורים ב-PostgreSQL",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value",
+     "window_days"
+    ],
+    "rels": [],
+    "note": "הסדרות שעליהן רץ המודל."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "attribute",
+     "value",
+     "observed_at"
+    ],
+    "rels": [
+     "DESCRIBES"
+    ],
+    "note": "ערכי מצב שהופכים לנקודות בסדרה."
+   }
+  ],
+  "processing": [
+   "שלוש תבניות: קפיצה, סחיפה איטית (Drift), שילוב חריג רב-ממדי.",
+   "ספי החריגה מכוילים פר משימה, רגישים יותר במשימות קריטיות; הסף נקבע בידי בעל הרכיב.",
+   "אות חלש אינו סיכון ואינו כשל: הכלי מייצר אות בלבד."
+  ],
+  "outputs": [
+   {
+    "entity": "WeakSignal",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "indicator",
+     "current_value",
+     "confidence"
+    ],
+    "rels": [
+     "SIGNALS"
+    ],
+    "note": "אות חלש שמצביע על סיכון אפשרי."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "scikit-learn": {
+  "trigger": "בהרצה מחזורית של מאגד האותות החלשים (רכיב 6) על סדרות המדדים המעודכנות.",
+  "logic": [
+   "המנוע שולף מ-PostgreSQL את סדרות האינדיקטורים מקטלוג המדדים, לכל משימה.",
+   "הכלי משמש לזיהוי חריגות ומגמות (Isolation Forest, רגרסיה), לצד קו הבסיס של Prophet.",
+   "כל חריגה נרשמת כאות חלש עם קו בסיס, ערך נוכחי וחלון זמן.",
+   "האיגום והפרשנות המשימתית נעשים בלוגיקה של MRFPS, לא בכלי."
+  ],
+  "inputs": [
+   {
+    "entity": "WeakSignal",
+    "source": "pg",
+    "sourceNote": "סדרות זמן של אינדיקטורים ב-PostgreSQL",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value",
+     "window_days"
+    ],
+    "rels": [],
+    "note": "הסדרות שעליהן רץ המודל."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "attribute",
+     "value",
+     "observed_at"
+    ],
+    "rels": [
+     "DESCRIBES"
+    ],
+    "note": "ערכי מצב שהופכים לנקודות בסדרה."
+   }
+  ],
+  "processing": [
+   "שלוש תבניות: קפיצה, סחיפה איטית (Drift), שילוב חריג רב-ממדי.",
+   "ספי החריגה מכוילים פר משימה, רגישים יותר במשימות קריטיות; הסף נקבע בידי בעל הרכיב.",
+   "אות חלש אינו סיכון ואינו כשל: הכלי מייצר אות בלבד."
+  ],
+  "outputs": [
+   {
+    "entity": "WeakSignal",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "indicator",
+     "current_value",
+     "confidence"
+    ],
+    "rels": [
+     "SIGNALS"
+    ],
+    "note": "אות חלש שמצביע על סיכון אפשרי."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "prophet": {
+  "trigger": "בהרצה מחזורית של מאגד האותות החלשים (רכיב 6), לכל סדרת אינדיקטור.",
+  "logic": [
+   "המנוע שולף סדרת זמן של אינדיקטור מקטלוג המדדים.",
+   "Prophet מחשב קו בסיס צפוי כולל עונתיות ומגמה.",
+   "הסטייה בין הערך בפועל לטווח הצפוי מוזנת לזיהוי קפיצה וסחיפה.",
+   "קו הבסיס נשמר בשדה baseline של האות החלש."
+  ],
+  "inputs": [
+   {
+    "entity": "WeakSignal",
+    "source": "pg",
+    "sourceNote": "סדרות אינדיקטורים ב-PostgreSQL",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value",
+     "window_days"
+    ],
+    "rels": [],
+    "note": "הסדרה והחלון."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "קטלוג האינדיקטורים המוקדמים לכל סוג משימה (תוכן מומחים)",
+    "fields": [],
+    "rels": [],
+    "note": "אילו סדרות למדל."
+   }
+  ],
+  "processing": [
+   "מודל additive: מגמה + עונתיות + חגים/אירועים.",
+   "רווח ביטחון של התחזית משמש כגבול 'רגיל'; רוחבו נקבע בידי בעל הרכיב.",
+   "סדרה קצרה מדי מסומנת כחסרת קו בסיס ולא מקבלת ציון."
+  ],
+  "outputs": [
+   {
+    "entity": "WeakSignal",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "baseline",
+     "current_value"
+    ],
+    "rels": [
+     "SIGNALS"
+    ],
+    "note": "קו בסיס וסטייה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "bertopic": {
+  "trigger": "כשנקלטים פרוטוקולים ותחקירים חדשים, ובהרצה מחזורית של המסלול הטקסטואלי ברכיב 6.",
+  "logic": [
+   "הטקסטים עוברים התממה (Presidio) לפני הניתוח.",
+   "BERTopic מקבץ קטעים לנושאים חוזרים, מותאם לעברית ולז'רגון.",
+   "נושא שתדירותו עולה בחלון הזמן נרשם כאות חלש טקסטואלי.",
+   "האות נכנס לאיגום המצטבר יחד עם האותות הכמותיים."
+  ],
+  "inputs": [
+   {
+    "entity": "AfterActionReview",
+    "source": "kg",
+    "sourceNote": "תחקירים בגרף, עם הטקסט ב-SharePoint",
+    "fields": [
+     "review_type",
+     "published_at"
+    ],
+    "rels": [
+     "PRODUCES"
+    ],
+    "note": "קורפוס התחקירים."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "פרוטוקולים ודוחות אחרי התממה",
+    "fields": [],
+    "rels": [],
+    "note": "הטקסט לקיבוץ."
+   }
+  ],
+  "processing": [
+   "embeddings רב-לשוניים + HDBSCAN + c-TF-IDF לתיוג נושאים.",
+   "מעקב תדירות נושא לאורך זמן (topics over time).",
+   "נושא חוזר הוא אות, לא קביעת סיכון."
+  ],
+  "outputs": [
+   {
+    "entity": "WeakSignal",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value",
+     "window_days"
+    ],
+    "rels": [
+     "SIGNALS"
+    ],
+    "note": "אות טקסטואלי: נושא שתדירותו עולה."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "ממצא חוזר",
+    "fields": [
+     "finding_type",
+     "detected_by"
+    ],
+    "rels": [
+     "REPEATS"
+    ],
+    "note": "קישור בין ממצאים דומים מתחקירים שונים."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "azure-ml": {
+  "trigger": "באימון, בפריסה ובבקרה של המודלים הקלאסיים של רכיב 6.",
+  "logic": [
+   "מודלי החריגות (PyOD, scikit-learn, Prophet) נארזים ומאומנים ב-Azure ML.",
+   "המודלים נפרסים כנקודות קצה פנימיות שמאגד האותות קורא להן.",
+   "Azure ML מספק הסבריות לכל תוצאה, כדי שהאות יגיע עם נימוק.",
+   "סחיפת נתונים בקלט מנוטרת ומפעילה אימון מחדש באישור."
+  ],
+  "inputs": [
+   {
+    "entity": "WeakSignal",
+    "source": "pg",
+    "sourceNote": "סדרות אינדיקטורים מ-PostgreSQL",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value",
+     "window_days"
+    ],
+    "rels": [],
+    "note": "נתוני אימון ונתוני ריצה."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "attribute",
+     "value",
+     "observed_at"
+    ],
+    "rels": [
+     "DESCRIBES"
+    ],
+    "note": "ערכי מצב לבניית סדרות האימון."
+   }
+  ],
+  "processing": [
+   "Pipelines לאימון, model registry, managed endpoints.",
+   "הסבריות (feature importance) לכל חריגה.",
+   "מחליף את Azure AI Anomaly Detector שהשירות שלו מופסק."
+  ],
+  "outputs": [
+   {
+    "entity": "WeakSignal",
+    "target": "kg",
+    "targetNote": "גרף הידע, דרך מאגד האותות",
+    "fields": [
+     "current_value",
+     "confidence"
+    ],
+    "rels": [
+     "SIGNALS"
+    ],
+    "note": "ציון חריגה ונימוק."
+   },
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "רישום גרסאות ב-MLflow",
+    "fields": [],
+    "rels": [],
+    "note": "עקיבות: איזו גרסת מודל הפיקה כל אות."
+   }
+  ],
+  "human": "בעל רכיב 6 מאשר פריסת גרסת מודל חדשה.",
+  "src": [
+   "D2"
+  ]
+ },
+ "pm4py": {
+  "trigger": "בניתוח תהליכי עבודה ברכיב 8, כשיש יומני אירועים של תהליך (למשל טיפול בפער או הפעלת נוהל).",
+  "logic": [
+   "MRFPS מחלץ יומן אירועים (case, activity, timestamp) ממערכות המשימות ומיומן הפעולות.",
+   "PM4Py משחזר את מסלולי הטיפול בפועל.",
+   "המסלול בפועל מושווה למודל הנוהל (conformance checking).",
+   "סטיות מצטברות נמדדות ברמת יחידה ותהליך, לא ברמת אדם."
+  ],
+  "inputs": [
+   {
+    "entity": "Procedure",
+    "source": "kg",
+    "sourceNote": "גרף הידע",
+    "fields": [
+     "procedure_type",
+     "issued_at",
+     "review_due"
+    ],
+    "rels": [
+     "GOVERNED_BY"
+    ],
+    "note": "הנוהל שמולו משווים."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע ומערכת המשימות",
+    "fields": [
+     "action_status",
+     "due_date"
+    ],
+    "rels": [
+     "IMPLEMENTS"
+    ],
+    "note": "מעברי מצב כאירועים בתהליך."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "יומני אירועים ממערכת המשימות דרך Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "רצף הפעולות בפועל."
+   }
+  ],
+  "processing": [
+   "Inductive Miner לגילוי התהליך, token replay ל-conformance.",
+   "מדדי fitness וזמני מחזור לכל שלב.",
+   "מזהי אנשים מוסרים לפני הניתוח; פלט ברמת צוות בלבד."
+  ],
+  "outputs": [
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "ממצא סטייה מהנוהל",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "סטייה חוזרת בתהליך."
+   },
+   {
+    "entity": null,
+    "target": "pg",
+    "targetNote": "מדדים מצרפיים לרכיב 8 ב-PostgreSQL",
+    "fields": [],
+    "rels": [],
+    "note": "קלט לששת המדדים המצרפיים."
+   }
+  ],
+  "human": "ועדת הממשל של רכיב 8 מאשרת מראש אילו תהליכים מותר לנתח.",
+  "src": [
+   "D2"
+  ]
+ },
+ "python": {
+  "trigger": "בכל חישוב ייעודי של MRFPS: צנרות נתונים, הערכת מצב, התפשטות השפעות, מרווח מוכנות, סימולציות והקצאת משאבים.",
+  "logic": [
+   "הלוגיקה הייעודית של המנועים נכתבת ב-Python ורצה כשירותים.",
+   "הקוד שולף מהגרף (Cypher) ומ-PostgreSQL, מחשב, וכותב חזרה תוצאות בדו-זמניות.",
+   "סימולציות Monte Carlo רצות על זמנים, קיבולות ומעגלים כשאין הסתברות לכל קשר.",
+   "כל תוצאה נכתבת עם גרסת הקוד והקלט, לעקיבות."
+  ],
+  "inputs": [
+   {
+    "entity": "StateRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO"
+    ],
+    "note": "מצב הנכסים לחישוב."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "criticality"
+    ],
+    "rels": [
+     "HAS_COMPONENT"
+    ],
+    "note": "הסף שמולו מחשבים מרווח."
+   },
+   {
+    "entity": "SimulationScenario",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "delta",
+     "parameters"
+    ],
+    "rels": [
+     "TESTS"
+    ],
+    "note": "פרמטרי סימולציה."
+   }
+  ],
+  "processing": [
+   "Monte Carlo על פרמטרים עם התפלגויות שמקורן בנתונים; אין פרמטר בלי מקור.",
+   "חישוב מרווח: ההפרש בין היכולת המוכחת לסף, ועד נקודת השבירה.",
+   "סף חסר מחזיר THRESHOLD_MISSING במקום ציון."
+  ],
+  "outputs": [
+   {
+    "entity": "BreakingPoint",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "parameter",
+     "value",
+     "unit",
+     "basis"
+    ],
+    "rels": [
+     "FINDS"
+    ],
+    "note": "basis=SIMULATED או ESTIMATED."
+   },
+   {
+    "entity": "ReadinessAssessment",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "readiness_margin",
+     "assessed_at"
+    ],
+    "rels": [
+     "ASSESSES"
+    ],
+    "note": "מרווח מוכנות מחושב."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "temporal": {
+  "trigger": "כשנפתח פער או פעולה מתקנת ומתחיל מחזור חיים ממושך (רכיב 10), ועד שער הסגירה.",
+  "logic": [
+   "סוכן מעקב הפעולות פותח workflow לכל פעולה מתקנת.",
+   "ה-workflow ממתין לאירועים (שיוך, ביצוע, מועד יעד) ושורד תקלות והפעלה מחדש.",
+   "במעבר ל-IN_VERIFICATION, מנוע האימות מופעל כ-activity.",
+   "שער הסגירה פתוח רק כשאימות אפקטיבי נרשם בידי מאמת שונה מבעל הפעולה; כל מעבר נכתב ליומן הביקורת."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "closure_test",
+     "action_status"
+    ],
+    "rels": [
+     "ADDRESSES",
+     "IMPLEMENTS",
+     "OWNED_BY"
+    ],
+    "note": "מצב הפעולה ומבחן הסגירה."
+   },
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_status",
+     "severity"
+    ],
+    "rels": [
+     "ADDRESSES"
+    ],
+    "note": "הפער שהפעולה סוגרת."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "אירועי עדכון ממערכת המשימות",
+    "fields": [],
+    "rels": [],
+    "note": "אותות שמקדמים את ה-workflow."
+   }
+  ],
+  "processing": [
+   "מכונת מצבים: PROPOSED → DECIDED → AUTHORIZED → ASSIGNED → IN_PROGRESS → IMPLEMENTED → IN_VERIFICATION.",
+   "טיימרים למועד יעד והסלמה בחריגה.",
+   "הפרדת סמכויות: VERIFIED_BY שונה מ-OWNED_BY."
+  ],
+  "outputs": [
+   {
+    "entity": "CorrectiveAction",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "action_status",
+     "updated_at"
+    ],
+    "rels": [],
+    "note": "מעבר מצב, נסגר ב-valid_to על הגרסה הקודמת."
+   },
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "gap_status"
+    ],
+    "rels": [
+     "VERIFIES"
+    ],
+    "note": "FIXED_PENDING_VERIFICATION → VERIFIED/REOPENED."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "כל מעבר עם זמן ומבצע."
+   }
+  ],
+  "human": "מאמת עצמאי מאשר את האימות; בעל הסמכות מאשר סגירה.",
+  "src": [
+   "D2"
+  ]
+ },
+ "camunda": {
+  "trigger": "כשמנוע MRFPS צריך להריץ ספי קבלה או כללי החלטה (DMN), או תהליך עם שלב אישור אנושי (BPMN + Tasklist).",
+  "logic": [
+   "ספי הקבלה של עץ הדרישות המאושר נטענים כטבלאות DMN (dmn_ref בכלל ההחלטה).",
+   "מנועי ההשוואה, זיהוי הפערים, איכות הראיות ודעיכת הראיות קוראים לטבלאות עם ערכי הקלט ומקבלים סיווג.",
+   "תהליכי BPMN מנהלים שלבים שדורשים החלטה: אישור עץ, אישור המלצה, פתיחת אימות.",
+   "משימות אישור מופיעות ב-Camunda Tasklist לבעל התפקיד, והתשובה נכתבת לגרף ולביקורת."
+  ],
+  "inputs": [
+   {
+    "entity": "DecisionRule",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "rule_type",
+     "condition_expression",
+     "action",
+     "dmn_ref",
+     "version",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "DECIDED_BY"
+    ],
+    "note": "הכלל והטבלה שמממשת אותו."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "approval_status",
+     "version"
+    ],
+    "rels": [],
+    "note": "הספים שנטענים ל-DMN."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "overall_confidence",
+     "verification_status"
+    ],
+    "rels": [],
+    "note": "קלט לטבלאות סיווג הראיה והדעיכה."
+   }
+  ],
+  "processing": [
+   "טבלאות DMN עם hit policy מוגדר; כל טבלה בגרסה.",
+   "דרישה עם threshold_status=THRESHOLD_MISSING מחזירה NOT_COMPARABLE ולא ציון.",
+   "BPMN user tasks לכל החלטה; הסוכן מציע והאדם מחליט."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "comparison_result",
+     "requirement_version"
+    ],
+    "rels": [
+     "ASSESSES"
+    ],
+    "note": "תוצאת ההשוואה לפי הטבלה."
+   },
+   {
+    "entity": "Decision",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "decision_option",
+     "decided_at",
+     "rationale"
+    ],
+    "rels": [
+     "DECIDED_BY",
+     "RESPONDS_WITH"
+    ],
+    "note": "תשובת בעל התפקיד מ-Tasklist."
+   },
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "Camunda Tasklist",
+    "fields": [],
+    "rels": [],
+    "note": "משימות אישור פתוחות."
+   }
+  ],
+  "human": "כל user task ב-Tasklist: מומחה מאשר עץ דרישות, בעל סמכות מחליט על המלצה.",
+  "src": [
+   "D2"
+  ]
+ },
+ "drools": {
+  "trigger": "חלופה ל-Camunda DMN ול-OPA להרצת ספים וכללים (רכיבים 1 ו-4, מנוע הכללים MRFPS-0145).",
+  "logic": [
+   "אם ייבחר, ספי הקבלה וכללי ההחלטה נכתבים כ-DRL או כטבלאות החלטה.",
+   "מנועי ההשוואה וזיהוי הפערים שולחים עובדות (דרישה, מצב, ראיה) ומקבלים סיווג.",
+   "כל ריצה מחזירה אילו כללים הופעלו, להסבר ולעקיבות.",
+   "ההמלצה במקורות: כלי כללים אחד לכל הרכיבים כדי שהספים לא ישוכפלו."
+  ],
+  "inputs": [
+   {
+    "entity": "DecisionRule",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "rule_type",
+     "condition_expression",
+     "action",
+     "version"
+    ],
+    "rels": [],
+    "note": "הכללים שנטענים."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "acceptance_threshold",
+     "threshold_status"
+    ],
+    "rels": [],
+    "note": "ספי הקבלה."
+   }
+  ],
+  "processing": [
+   "Rete/forward chaining על עובדות.",
+   "אין ברירת מחדל לסף חסר: THRESHOLD_MISSING.",
+   "פלט הכלל נכתב לגרף כגרסה חדשה עם valid_from; הקודמת נסגרת ב-valid_to."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "comparison_result"
+    ],
+    "rels": [
+     "ASSESSES"
+    ],
+    "note": "סיווג ההשוואה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "opa": {
+  "trigger": "כשנדרשת החלטת מדיניות: כללי דעיכה לפי סוג ראיה, בדיקות עקביות דרישות, ואכיפת הרשאות גישה לנתונים (רכיבים 1, 3, 5, 11 ואבטחה).",
+  "logic": [
+   "המדיניות נכתבת ב-Rego ונשמרת בגרסאות מחוץ לקוד המנועים.",
+   "המנוע או הסוכן שולח ל-OPA קלט (ראיה, דרישה, משתמש ופעולה) ומקבל allow/deny או סיווג.",
+   "שופט הראיות משתמש בכללי הדעיכה כדי לקבוע freshness ו-reverify_by.",
+   "בשכבת האבטחה OPA בודק אם סוכן או משתמש רשאי לקרוא או לכתוב צומת."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "freshness",
+     "reverify_by"
+    ],
+    "rels": [],
+    "note": "קלט לכללי הדעיכה."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "req_type",
+     "threshold_status",
+     "approval_status"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT"
+    ],
+    "note": "בדיקת עקביות מבנית של העץ."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "זהות והרשאות מ-Entra ID / Keycloak",
+    "fields": [],
+    "rels": [],
+    "note": "מי מבקש ומה תפקידו."
+   }
+  ],
+  "processing": [
+   "Rego policies עם בדיקות יחידה.",
+   "החלטת deny נרשמת ליומן הביקורת.",
+   "כללי הדעיכה לפי סוג ראיה הם תוכן מאושר, לא ספים שהמערכת ממציאה."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "freshness",
+     "verification_status",
+     "reverify_by"
+    ],
+    "rels": [],
+    "note": "סטטוס התיישנות."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "החלטות מדיניות."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "flowable": {
+  "trigger": "מנוע BPMN חלופי לרכיב 10, מסומן 'לבדיקה'.",
+  "logic": [
+   "אם ייבחר, ינהל את תהליך האימות והלמידה במקום Camunda.",
+   "יחזיק את מחזור החיים של פעולה מתקנת ושלבי האישור.",
+   "יכתוב מעברי מצב לגרף וליומן הביקורת."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action_status",
+     "closure_test",
+     "due_date"
+    ],
+    "rels": [
+     "ADDRESSES"
+    ],
+    "note": "מצב הפעולה בתהליך."
+   },
+   {
+    "entity": "Verification",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "verification_type",
+     "outcome",
+     "verified_at"
+    ],
+    "rels": [
+     "VERIFIES"
+    ],
+    "note": "תוצאת האימות שסוגרת שלב."
+   }
+  ],
+  "processing": [
+   "BPMN user tasks ו-timers, כמו בחלופות.",
+   "הבחירה תלויה בהשוואה ל-Camunda ו-Temporal.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": "CorrectiveAction",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "action_status"
+    ],
+    "rels": [],
+    "note": "מעבר מצב."
+   }
+  ],
+  "human": "מאמת ובעל סמכות, כמו בתהליך ב-Camunda.",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "power-automate": {
+  "trigger": "כשצריך לסנכרן פעולה בין MRFPS לבין מערכות Microsoft 365 (רכיב 10, סוכן מעקב פעולות).",
+  "logic": [
+   "Flow מאזין לשינוי מצב של פעולה מתקנת ב-MRFPS.",
+   "הוא יוצר או מעדכן משימה ב-Planner / Teams ושולח התראה לבעל התפקיד.",
+   "עדכון שהבעלים מבצע במערכת המשימות חוזר ל-MRFPS כאירוע.",
+   "מכונת המצבים והפרדת הסמכויות נשארות ב-MRFPS; Power Automate רק מסנכרן."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע דרך API של MRFPS",
+    "fields": [
+     "action",
+     "due_date",
+     "action_status"
+    ],
+    "rels": [
+     "OWNED_BY"
+    ],
+    "note": "מה לסנכרן ולמי."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "עדכוני משימות ב-Planner / Teams",
+    "fields": [],
+    "rels": [],
+    "note": "אירועים חוזרים."
+   }
+  ],
+  "processing": [
+   "טריגר על שינוי + מיפוי שדות.",
+   "Flow אינו משנה סטטוס מעבר לאירוע שהבעלים דיווח.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "Planner / Teams",
+    "fields": [],
+    "rels": [],
+    "note": "משימה והתראה."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "אירוע עדכון ל-MRFPS",
+    "fields": [],
+    "rels": [],
+    "note": "מקדם את workflow הפעולה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "servicenow": {
+  "trigger": "כשמוחלט על פעולה מתקנת (רכיבים 9–10), או כשמחולל השאלות מנתב שאלה לבעל תפקיד (רכיב 11).",
+  "logic": [
+   "סוכן מעקב הפעולות יוצר כרטיס ב-ServiceNow לכל פעולה מתקנת שאושרה, עם מבחן הסגירה ומועד היעד. ServiceNow מחזיק גם CMDB של נכסים.",
+   "עדכוני הכרטיס (שיוך, התקדמות, סיום) חוזרים ל-MRFPS כאירועים.",
+   "סטטוס 'בוצע' במערכת המשימות מעביר את הפעולה ל-IMPLEMENTED בלבד; הסגירה נשארת אחרי אימות ב-MRFPS.",
+   "מחולל השאלות פותח כרטיס שאלה לבעל התפקיד ועוקב אחר המענה."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "resources",
+     "closure_test",
+     "action_status"
+    ],
+    "rels": [
+     "OWNED_BY",
+     "ADDRESSES"
+    ],
+    "note": "תוכן הכרטיס."
+   },
+   {
+    "entity": "EvidenceRequest",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "question",
+     "due_date",
+     "request_status"
+    ],
+    "rels": [
+     "REQUESTS"
+    ],
+    "note": "שאלות ובקשות ראיה לניתוב."
+   }
+  ],
+  "processing": [
+   "מיפוי סטטוסים דו-כיווני מוגדר מראש.",
+   "הכלל במקורות: המערכת שהארגון כבר עובד בה.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "כרטיס ב-ServiceNow",
+    "fields": [],
+    "rels": [],
+    "note": "משימה לבעל התפקיד."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "action_status",
+     "updated_at"
+    ],
+    "rels": [],
+    "note": "עדכון מצב מהכרטיס."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "jira": {
+  "trigger": "כשמוחלט על פעולה מתקנת (רכיבים 9–10), או כשמחולל השאלות מנתב שאלה לבעל תפקיד (רכיב 11).",
+  "logic": [
+   "סוכן מעקב הפעולות יוצר כרטיס ב-Jira לכל פעולה מתקנת שאושרה, עם מבחן הסגירה ומועד היעד.",
+   "עדכוני הכרטיס (שיוך, התקדמות, סיום) חוזרים ל-MRFPS כאירועים.",
+   "סטטוס 'בוצע' במערכת המשימות מעביר את הפעולה ל-IMPLEMENTED בלבד; הסגירה נשארת אחרי אימות ב-MRFPS.",
+   "מחולל השאלות פותח כרטיס שאלה לבעל התפקיד ועוקב אחר המענה."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "resources",
+     "closure_test",
+     "action_status"
+    ],
+    "rels": [
+     "OWNED_BY",
+     "ADDRESSES"
+    ],
+    "note": "תוכן הכרטיס."
+   },
+   {
+    "entity": "EvidenceRequest",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "question",
+     "due_date",
+     "request_status"
+    ],
+    "rels": [
+     "REQUESTS"
+    ],
+    "note": "שאלות ובקשות ראיה לניתוב."
+   }
+  ],
+  "processing": [
+   "מיפוי סטטוסים דו-כיווני מוגדר מראש.",
+   "הכלל במקורות: המערכת שהארגון כבר עובד בה.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "כרטיס ב-Jira",
+    "fields": [],
+    "rels": [],
+    "note": "משימה לבעל התפקיד."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "action_status",
+     "updated_at"
+    ],
+    "rels": [],
+    "note": "עדכון מצב מהכרטיס."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "planner": {
+  "trigger": "כשמוחלט על פעולה מתקנת (רכיבים 9–10), בארגון שעובד ב-Microsoft Planner.",
+  "logic": [
+   "סוכן מעקב הפעולות יוצר משימה ב-Microsoft Planner עם הפעולה, הבעלים ומועד היעד.",
+   "עדכוני המשימה חוזרים ל-MRFPS כאירועים.",
+   "אין בו שלב אימות מובנה, ולכן שלב האימות מנוהל ב-MRFPS.",
+   "סגירה רק אחרי אימות ב-MRFPS."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "closure_test",
+     "action_status"
+    ],
+    "rels": [
+     "OWNED_BY"
+    ],
+    "note": "תוכן המשימה."
+   },
+   {
+    "entity": "Role",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "title",
+     "deputy_role"
+    ],
+    "rels": [
+     "OWNED_BY"
+    ],
+    "note": "בעל הפעולה ומ\"מ."
+   }
+  ],
+  "processing": [
+   "מיפוי סטטוסים פשוט; מבחן הסגירה מועתק לתיאור.",
+   "הכלל: המערכת שהארגון כבר עובד בה.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "Microsoft Planner",
+    "fields": [],
+    "rels": [],
+    "note": "משימה לבעל התפקיד."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "action_status"
+    ],
+    "rels": [],
+    "note": "עדכון מצב."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "monday": {
+  "trigger": "כשמוחלט על פעולה מתקנת (רכיבים 9–10), בארגון שעובד ב-monday.com.",
+  "logic": [
+   "סוכן מעקב הפעולות יוצר משימה ב-monday.com עם הפעולה, הבעלים ומועד היעד.",
+   "עדכוני המשימה חוזרים ל-MRFPS כאירועים.",
+   "תמיכה מלאה בעברית; זרימות מותאמות.",
+   "סגירה רק אחרי אימות ב-MRFPS."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "closure_test",
+     "action_status"
+    ],
+    "rels": [
+     "OWNED_BY"
+    ],
+    "note": "תוכן המשימה."
+   },
+   {
+    "entity": "Role",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "title",
+     "deputy_role"
+    ],
+    "rels": [
+     "OWNED_BY"
+    ],
+    "note": "בעל הפעולה ומ\"מ."
+   }
+  ],
+  "processing": [
+   "מיפוי סטטוסים פשוט; מבחן הסגירה מועתק לתיאור.",
+   "הכלל: המערכת שהארגון כבר עובד בה.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "tasks",
+    "targetNote": "monday.com",
+    "fields": [],
+    "rels": [],
+    "note": "משימה לבעל התפקיד."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "action_status"
+    ],
+    "rels": [],
+    "note": "עדכון מצב."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "archer": {
+  "trigger": "כשהארגון כבר מחזיק Archer (מערכת GRC מסחרית): בקליטת סיכונים ובקרות קיימים לתמונת המציאות (רכיב 2), ובשליחת פעולות למעקב (רכיב 10).",
+  "logic": [
+   "MRFPS לא מקים GRC חדש; הוא קורא מ-Archer סיכונים, בקרות וממצאי ביקורת קיימים.",
+   "הרשומות ממופות לישויות האונטולוגיה ונכתבות כרשומות מצב וטענות עם מקור.",
+   "פעולות מתקנות שאושרו נשלחות ל-Archer כיעד למעקב בקרות."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "Archer דרך API",
+    "fields": [],
+    "rels": [],
+    "note": "סיכונים, בקרות וממצאים קיימים."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "action_status"
+    ],
+    "rels": [
+     "ADDRESSES"
+    ],
+    "note": "פעולות לשליחה."
+   }
+  ],
+  "processing": [
+   "מיפוי שדות GRC לאונטולוגיה, עם DERIVED_FROM למקור.",
+   "סיכון מה-GRC נקלט כטענה עד שיש לו ראיה.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": "Risk",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "statement",
+     "impact",
+     "risk_status"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "סיכון שנקלט מה-GRC."
+   },
+   {
+    "entity": null,
+    "target": "systems",
+    "targetNote": "Archer",
+    "fields": [],
+    "rels": [],
+    "note": "פעולה למעקב."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "eramba": {
+  "trigger": "כשהארגון כבר מחזיק Eramba (GRC בקוד פתוח, מסומן 'לבדיקה'): בקליטת סיכונים ובקרות קיימים לתמונת המציאות (רכיב 2), ובשליחת פעולות למעקב (רכיב 10).",
+  "logic": [
+   "MRFPS לא מקים GRC חדש; הוא קורא מ-Eramba סיכונים, בקרות וממצאי ביקורת קיימים.",
+   "הרשומות ממופות לישויות האונטולוגיה ונכתבות כרשומות מצב וטענות עם מקור.",
+   "פעולות מתקנות שאושרו נשלחות ל-Eramba כיעד למעקב בקרות."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "Eramba דרך API",
+    "fields": [],
+    "rels": [],
+    "note": "סיכונים, בקרות וממצאים קיימים."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "action_status"
+    ],
+    "rels": [
+     "ADDRESSES"
+    ],
+    "note": "פעולות לשליחה."
+   }
+  ],
+  "processing": [
+   "מיפוי שדות GRC לאונטולוגיה, עם DERIVED_FROM למקור.",
+   "סיכון מה-GRC נקלט כטענה עד שיש לו ראיה.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": "Risk",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "statement",
+     "impact",
+     "risk_status"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "סיכון שנקלט מה-GRC."
+   },
+   {
+    "entity": null,
+    "target": "systems",
+    "targetNote": "Eramba",
+    "fields": [],
+    "rels": [],
+    "note": "פעולה למעקב."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "ciso-assistant": {
+  "trigger": "כשהארגון כבר מחזיק CISO Assistant (GRC בקוד פתוח, מסומן 'לבדיקה'): בקליטת סיכונים ובקרות קיימים לתמונת המציאות (רכיב 2), ובשליחת פעולות למעקב (רכיב 10).",
+  "logic": [
+   "MRFPS לא מקים GRC חדש; הוא קורא מ-CISO Assistant סיכונים, בקרות וממצאי ביקורת קיימים.",
+   "הרשומות ממופות לישויות האונטולוגיה ונכתבות כרשומות מצב וטענות עם מקור.",
+   "פעולות מתקנות שאושרו נשלחות ל-CISO Assistant כיעד למעקב בקרות."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "CISO Assistant דרך API",
+    "fields": [],
+    "rels": [],
+    "note": "סיכונים, בקרות וממצאים קיימים."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "action_status"
+    ],
+    "rels": [
+     "ADDRESSES"
+    ],
+    "note": "פעולות לשליחה."
+   }
+  ],
+  "processing": [
+   "מיפוי שדות GRC לאונטולוגיה, עם DERIVED_FROM למקור.",
+   "סיכון מה-GRC נקלט כטענה עד שיש לו ראיה.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": "Risk",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "statement",
+     "impact",
+     "risk_status"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "סיכון שנקלט מה-GRC."
+   },
+   {
+    "entity": null,
+    "target": "systems",
+    "targetNote": "CISO Assistant",
+    "fields": [],
+    "rels": [],
+    "note": "פעולה למעקב."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "git": {
+  "trigger": "כשסוכן עדכון הידע מציע שינוי בתבניות הדרישות או בספריות (רכיבים 1 ו-10).",
+  "logic": [
+   "תבניות המשימה, ספריות הדרישות והכללים נשמרים כקבצים בריפוזיטורי.",
+   "סוכן עדכון הידע פותח ענף ובקשת מיזוג עם השינוי והלקח שהוביל אליו.",
+   "מומחה מאשר את המיזוג; רק אז הגרסה החדשה נטענת לגרף ול-DMN.",
+   "ההיסטוריה ב-Git משלימה את REPLACED_BY בגרף."
+  ],
+  "inputs": [
+   {
+    "entity": "Lesson",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "learning_level",
+     "approved_by"
+    ],
+    "rels": [
+     "UPDATES"
+    ],
+    "note": "הלקח שמצדיק את השינוי."
+   },
+   {
+    "entity": "MissionTemplate",
+    "source": "kg",
+    "sourceNote": "גרף הידע וקבצי התבנית",
+    "fields": [
+     "mandatory_task_codes",
+     "review_cycle_months",
+     "version"
+    ],
+    "rels": [],
+    "note": "התבנית שמשתנה."
+   }
+  ],
+  "processing": [
+   "diff בין גרסאות; גרסה major.minor.",
+   "אין מיזוג בלי סוקר אנושי.",
+   "כל commit מקושר ללקח ולמאשר, להשלמת היסטוריית REPLACED_BY."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "version",
+     "valid_from"
+    ],
+    "rels": [
+     "REPLACED_BY"
+    ],
+    "note": "גרסה חדשה; הקודמת נסגרת ב-valid_to."
+   }
+  ],
+  "human": "מומחה התחום מאשר בקשת מיזוג.",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "power-apps": {
+  "trigger": "כשסוכן ניתוח המשימה מסיים להציע עץ דרישות ונדרש אישור מומחה (רכיב 1).",
+  "logic": [
+   "Power Apps מציג למומחה את העץ: משימה, יכולות, דרישות וספים, עם המקור לכל פריט.",
+   "המומחה מאשר, מתקן או דוחה כל דרישה, ומשלים סף חסר.",
+   "ההחלטה נכתבת לגרף; דרישה שאושרה עוברת ל-APPROVED עם approved_by."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "req_type",
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "criticality",
+     "required_evidence",
+     "approval_status"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT",
+     "DERIVED_FROM"
+    ],
+    "note": "הדרישות להצגה."
+   },
+   {
+    "entity": "Capability",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "capability_area"
+    ],
+    "rels": [
+     "REQUIRES_CAPABILITY"
+    ],
+    "note": "מבנה העץ."
+   }
+  ],
+  "processing": [
+   "טופס low-code עם connector ל-API של MRFPS.",
+   "סף שהמומחה לא מילא נשאר THRESHOLD_MISSING.",
+   "כל אישור נכתב עם updated_by וזמן רישום (created_at), בנפרד מ-valid_from."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "approval_status",
+     "approved_by",
+     "acceptance_threshold",
+     "threshold_status"
+    ],
+    "rels": [],
+    "note": "אישור המומחה."
+   }
+  ],
+  "human": "מומחה התחום מאשר כל דרישה.",
+  "src": [
+   "D2"
+  ]
+ },
+ "react": {
+  "trigger": "כשמשתמש פותח ממשק ייעודי של MRFPS: אישור עץ דרישות (רכיב 1), מפת מוכנות (רכיב 4), ליווי ושיפור (רכיב 9) ותמיכה בהחלטה.",
+  "logic": [
+   "הממשק שולף מה-API תצוגות מוכנות מהגרף.",
+   "מפת המוכנות מציגה מטריצה שמפרידה בצבע בין פער מוכנות לפער ראיות, עם קידוח מתא לראיה ('WHY?').",
+   "ממשק התמיכה בהחלטה מציג המלצות עם חלופות ושארית סיכון, ובעל הסמכות בוחר אפשרות.",
+   "כל פעולה בממשק נכתבת לגרף ולביקורת."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "source": "kg",
+    "sourceNote": "גרף הידע דרך API",
+    "fields": [
+     "comparison_result",
+     "readiness_level",
+     "dimensions",
+     "assessed_at"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE"
+    ],
+    "note": "תאי המטריצה."
+   },
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע דרך API",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "REVEALS"
+    ],
+    "note": "צבע לפי gap_kind."
+   },
+   {
+    "entity": "Recommendation",
+    "source": "kg",
+    "sourceNote": "גרף הידע דרך API",
+    "fields": [
+     "recommended_action",
+     "alternatives",
+     "residual_risk",
+     "urgency",
+     "recommendation_status"
+    ],
+    "rels": [
+     "ADDRESSES"
+    ],
+    "note": "המלצות להחלטה."
+   }
+  ],
+  "processing": [
+   "RTL מלא בעברית.",
+   "תצוגה בלבד: הממשק אינו מחשב מוכנות.",
+   "פער ראיות ופער מוכנות מוצגים בצבעים שונים ואינם מתמזגים."
+  ],
+  "outputs": [
+   {
+    "entity": "Decision",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "decision_type",
+     "decision_option",
+     "rationale",
+     "decided_at"
+    ],
+    "rels": [
+     "RESPONDS_WITH"
+    ],
+    "note": "בחירת בעל הסמכות."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "מפת מוכנות ומסכי אישור",
+    "fields": [],
+    "rels": [],
+    "note": "תצוגה למשתמש."
+   }
+  ],
+  "human": "בעל הסמכות מחליט; מומחה מאשר עץ.",
+  "src": [
+   "D2"
+  ]
+ },
+ "power-bi": {
+  "trigger": "בהצגת לוחות מדדים למקבלי החלטות: מפת מוכנות (רכיב 4), ששת המדדים המצרפיים (רכיב 8), מעקב שיפור ואימות (רכיבים 9–10).",
+  "logic": [
+   "Power BI קורא מתצוגות מצרפיות ב-PostgreSQL שמתעדכנות מהגרף.",
+   "הרשאות ברמת השורה (RLS) מגבילות כל משתמש לגזרתו.",
+   "לוחות רכיב 8 מציגים מדדים ברמת יחידה בלבד, ומדד עם מעט אנשים מאחוריו לא מוצג (k-anonymity).",
+   "קידוח מלוח לרשומה עובר לממשק הייעודי."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "source": "pg",
+    "sourceNote": "תצוגות מצרפיות ב-PostgreSQL",
+    "fields": [
+     "comparison_result",
+     "readiness_level",
+     "assessed_at"
+    ],
+    "rels": [],
+    "note": "מצב מוכנות לפי משימה."
+   },
+   {
+    "entity": "Gap",
+    "source": "pg",
+    "sourceNote": "תצוגות ב-PostgreSQL",
+    "fields": [
+     "gap_kind",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [],
+    "note": "ספירת פערים לפי סוג ומצב."
+   },
+   {
+    "entity": null,
+    "source": "pg",
+    "sourceNote": "מדדים מצרפיים של רכיב 8 ברמת יחידה",
+    "fields": [],
+    "rels": [],
+    "note": "ששת המדדים."
+   }
+  ],
+  "processing": [
+   "RLS לפי תפקיד מ-Entra ID.",
+   "סף k לאגרגציה נקבע בידי ועדת הממשל.",
+   "מגבלות: רישיון לשיתוף, תמיכה חלקית ב-RTL."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "לוחות Power BI",
+    "fields": [],
+    "rels": [],
+    "note": "תצוגה למקבלי החלטות."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "grafana": {
+  "trigger": "בניטור תפעולי של הצוות הטכני, ובלוח האותות החלשים של רכיב 6.",
+  "logic": [
+   "Grafana מציג מדדים מ-Azure Monitor / OpenTelemetry ומ-PostgreSQL.",
+   "לוח רכיב 6 מציג סדרות אינדיקטורים מול קו בסיס.",
+   "התראות תפעוליות נשלחות לצוות הטכני, לא למקבלי החלטות."
+  ],
+  "inputs": [
+   {
+    "entity": "WeakSignal",
+    "source": "pg",
+    "sourceNote": "סדרות ב-PostgreSQL",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value"
+    ],
+    "rels": [],
+    "note": "גרפים של סדרות."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "מדדים ועקבות מ-OpenTelemetry",
+    "fields": [],
+    "rels": [],
+    "note": "בריאות השירותים."
+   }
+  ],
+  "processing": [
+   "לוחות ודשבורדים, alert rules תפעוליים.",
+   "מקורות נתונים: Azure Monitor, PostgreSQL.",
+   "לוחות תפעוליים בלבד, לא להחלטות מוכנות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "לוחות Grafana",
+    "fields": [],
+    "rels": [],
+    "note": "תצוגה טכנית."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "superset": {
+  "trigger": "חלופת BI להתקנה מקומית לרכיב 10, אם ייבחר במקום Power BI (תמיכה בעברית לבדיקה).",
+  "logic": [
+   "Apache Superset מתחבר לתצוגות מצרפיות ב-PostgreSQL.",
+   "מציג מעקב פעולות, אימותים ולמידה.",
+   "הרשאות לפי תפקיד מ-Entra ID / Keycloak."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "pg",
+    "sourceNote": "תצוגות ב-PostgreSQL",
+    "fields": [
+     "action_status",
+     "due_date"
+    ],
+    "rels": [],
+    "note": "מעקב פעולות."
+   },
+   {
+    "entity": "Verification",
+    "source": "pg",
+    "sourceNote": "תצוגות ב-PostgreSQL",
+    "fields": [
+     "verification_type",
+     "outcome",
+     "verified_at"
+    ],
+    "rels": [],
+    "note": "תוצאות אימות."
+   }
+  ],
+  "processing": [
+   "שאילתות SQL ולוחות.",
+   "אין חישוב מוכנות בכלי.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "לוחות Apache Superset",
+    "fields": [],
+    "rels": [],
+    "note": "תצוגה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "metabase": {
+  "trigger": "חלופת BI להתקנה מקומית לרכיב 10, אם ייבחר במקום Power BI (תמיכה בעברית לבדיקה).",
+  "logic": [
+   "Metabase מתחבר לתצוגות מצרפיות ב-PostgreSQL.",
+   "מציג מעקב פעולות, אימותים ולמידה.",
+   "הרשאות לפי תפקיד מ-Entra ID / Keycloak."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "pg",
+    "sourceNote": "תצוגות ב-PostgreSQL",
+    "fields": [
+     "action_status",
+     "due_date"
+    ],
+    "rels": [],
+    "note": "מעקב פעולות."
+   },
+   {
+    "entity": "Verification",
+    "source": "pg",
+    "sourceNote": "תצוגות ב-PostgreSQL",
+    "fields": [
+     "verification_type",
+     "outcome",
+     "verified_at"
+    ],
+    "rels": [],
+    "note": "תוצאות אימות."
+   }
+  ],
+  "processing": [
+   "שאילתות SQL ולוחות.",
+   "אין חישוב מוכנות בכלי.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "לוחות Metabase",
+    "fields": [],
+    "rels": [],
+    "note": "תצוגה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "cytoscape": {
+  "trigger": "בהצגת המפה המרכזית (Master Map) של רכיב 4 ובלחיצה על 'WHY?'.",
+  "logic": [
+   "הממשק שולף תת-גרף: משימה, דרישות, הערכות, פערים וראיות.",
+   "Cytoscape.js מצייר את הגרף עם צבע לפי מעמד ההערכה.",
+   "לחיצה על 'WHY?' מציגה את שרשרת הראיות שעליה ההערכה נשענת."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "source": "kg",
+    "sourceNote": "גרף הידע דרך API",
+    "fields": [
+     "comparison_result",
+     "readiness_level"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE",
+     "REVEALS"
+    ],
+    "note": "צמתי ההערכה."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע דרך API",
+    "fields": [
+     "overall_confidence",
+     "verification_status"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "DERIVED_FROM"
+    ],
+    "note": "הסבר 'WHY?'."
+   }
+  ],
+  "processing": [
+   "פריסת גרף (layout) והדגשת מסלולים.",
+   "תצוגה בלבד.",
+   "פער ראיות ופער מוכנות מוצגים בצבעים שונים."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "המפה המרכזית בממשק",
+    "fields": [],
+    "rels": [],
+    "note": "תצוגה אינטראקטיבית."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "moodle": {
+  "trigger": "כשסוכן החניכה (רכיב 9) מזהה פער ידע או הסמכה ומציע תוכן תרגול.",
+  "logic": [
+   "סוכן החניכה בוחר תכני חניכה לפי הפער והנוהל הרלוונטי.",
+   "התוכן מופץ ב-Moodle לתפקיד הרלוונטי (לפי מערכת הלמידה שכבר קיימת בארגון).",
+   "השלמת הקורס חוזרת כאירוע ומשמשת כראיה מסוג DOCUMENT, לא כהוכחת ביצוע."
+  ],
+  "inputs": [
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_type",
+     "severity"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "פער שדורש הדרכה."
+   },
+   {
+    "entity": "Procedure",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "procedure_type",
+     "issued_at"
+    ],
+    "rels": [
+     "GOVERNED_BY"
+    ],
+    "note": "הנוהל שמולו מתרגלים."
+   }
+  ],
+  "processing": [
+   "שיוך תוכן לתפקיד, לא לאדם מדורג.",
+   "השלמת הדרכה אינה ראיית ביצוע מוכח.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "systems",
+    "targetNote": "Moodle",
+    "fields": [],
+    "rels": [],
+    "note": "קורס ושיבוץ."
+   },
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method"
+    ],
+    "rels": [
+     "SUPPORTS"
+    ],
+    "note": "תיעוד השלמת הדרכה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "viva-learning": {
+  "trigger": "כשסוכן החניכה (רכיב 9) מזהה פער ידע או הסמכה ומציע תוכן תרגול.",
+  "logic": [
+   "סוכן החניכה בוחר תכני חניכה לפי הפער והנוהל הרלוונטי.",
+   "התוכן מופץ ב-Viva Learning לתפקיד הרלוונטי (לפי מערכת הלמידה שכבר קיימת בארגון).",
+   "השלמת הקורס חוזרת כאירוע ומשמשת כראיה מסוג DOCUMENT, לא כהוכחת ביצוע."
+  ],
+  "inputs": [
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_type",
+     "severity"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "פער שדורש הדרכה."
+   },
+   {
+    "entity": "Procedure",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "procedure_type",
+     "issued_at"
+    ],
+    "rels": [
+     "GOVERNED_BY"
+    ],
+    "note": "הנוהל שמולו מתרגלים."
+   }
+  ],
+  "processing": [
+   "שיוך תוכן לתפקיד, לא לאדם מדורג.",
+   "השלמת הדרכה אינה ראיית ביצוע מוכח.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "systems",
+    "targetNote": "Viva Learning",
+    "fields": [],
+    "rels": [],
+    "note": "קורס ושיבוץ."
+   },
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method"
+    ],
+    "rels": [
+     "SUPPORTS"
+    ],
+    "note": "תיעוד השלמת הדרכה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "teams": {
+  "trigger": "כשסוכן החניכה מנגיש הדרכה (רכיב 9), או כשמחולל השאלות מנתב שאלה לבעל תפקיד (רכיב 11).",
+  "logic": [
+   "MRFPS שולח הודעה או כרטיס אדפטיבי ל-Teams של בעל התפקיד.",
+   "הכרטיס כולל את השאלה או התוכן, עם קישור למקור.",
+   "התשובה חוזרת ל-MRFPS ונרשמת לבקשת הראיה או לשאלה."
+  ],
+  "inputs": [
+   {
+    "entity": "EvidenceRequest",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "question",
+     "due_date",
+     "request_status"
+    ],
+    "rels": [
+     "REQUESTS",
+     "OWNED_BY"
+    ],
+    "note": "השאלה לניתוב."
+   },
+   {
+    "entity": "Role",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "title",
+     "deputy_role"
+    ],
+    "rels": [
+     "HOLDS_ROLE"
+    ],
+    "note": "למי לשלוח, וממלא מקום."
+   }
+  ],
+  "processing": [
+   "Bot / adaptive cards דרך Graph API.",
+   "תשובה בצ'אט היא טענה, לא ראיה מאומתת.",
+   "כל קריאה של MRFPS לכלי מתועדת עם מזהה הצומת וגרסה, לעקיבות."
+  ],
+  "outputs": [
+   {
+    "entity": "EvidenceRequest",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "request_status"
+    ],
+    "rels": [],
+    "note": "עדכון מצב השאלה."
+   },
+   {
+    "entity": "Claim",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "statement",
+     "claim_state"
+    ],
+    "rels": [
+     "DECLARED_BY"
+    ],
+    "note": "התשובה נרשמת כטענה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "ms-forms": {
+  "trigger": "כשמומחה ארגון ברכיב 8 משגר סקר אקלים או תרבות בטיחות כדי להכריע בין הסברים מתחרים.",
+  "logic": [
+   "הסקר נבנה ב-Microsoft Forms באופן אנונימי, לפי שאלות שאושרו בוועדת הממשל.",
+   "התשובות מצטברות ברמת יחידה בלבד.",
+   "תוצאה עם פחות משובים מסף k אינה מוצגת.",
+   "התוצאה המצרפית נכנסת לששת המדדים כראיה מסוג TESTIMONY."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "user",
+    "sourceNote": "תשובות סקר ב-Microsoft Forms, אנונימיות",
+    "fields": [],
+    "rels": [],
+    "note": "הנתון הגולמי."
+   },
+   {
+    "entity": "Organization",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "org_type"
+    ],
+    "rels": [],
+    "note": "רמת האגרגציה."
+   }
+  ],
+  "processing": [
+   "אגרגציה ברמת יחידה, סף k שנקבע בוועדה.",
+   "אין מדידת אנשים בודדים.",
+   "תוצאות הסקר נשמרות עם observed_at של סגירת הסקר."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "coverage"
+    ],
+    "rels": [
+     "SUPPORTS"
+    ],
+    "note": "ראיה מצרפית לרכיב 8."
+   }
+  ],
+  "human": "ועדת הממשל מאשרת את נוסח הסקר והפצתו.",
+  "src": [
+   "D2"
+  ]
+ },
+ "qualtrics": {
+  "trigger": "כשמומחה ארגון ברכיב 8 משגר סקר אקלים או תרבות בטיחות כדי להכריע בין הסברים מתחרים.",
+  "logic": [
+   "הסקר נבנה ב-Qualtrics באופן אנונימי, לפי שאלות שאושרו בוועדת הממשל.",
+   "התשובות מצטברות ברמת יחידה בלבד.",
+   "תוצאה עם פחות משובים מסף k אינה מוצגת.",
+   "התוצאה המצרפית נכנסת לששת המדדים כראיה מסוג TESTIMONY."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "user",
+    "sourceNote": "תשובות סקר ב-Qualtrics, אנונימיות",
+    "fields": [],
+    "rels": [],
+    "note": "הנתון הגולמי."
+   },
+   {
+    "entity": "Organization",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "org_type"
+    ],
+    "rels": [],
+    "note": "רמת האגרגציה."
+   }
+  ],
+  "processing": [
+   "אגרגציה ברמת יחידה, סף k שנקבע בוועדה.",
+   "אין מדידת אנשים בודדים.",
+   "תוצאות הסקר נשמרות עם observed_at של סגירת הסקר."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "coverage"
+    ],
+    "rels": [
+     "SUPPORTS"
+    ],
+    "note": "ראיה מצרפית לרכיב 8."
+   }
+  ],
+  "human": "ועדת הממשל מאשרת את נוסח הסקר והפצתו.",
+  "src": [
+   "D2"
+  ]
+ },
+ "entra-id": {
+  "trigger": "בכל כניסה של משתמש או סוכן ל-MRFPS ובכל בדיקת הרשאה.",
+  "logic": [
+   "משתמשים וסוכנים מזוהים דרך Entra ID (SSO, Managed Identities לסוכנים).",
+   "קבוצות ותפקידים ב-Entra ממופים לתפקידים (Role) בגרף.",
+   "ההרשאה בפועל נבדקת מול OPA ו-RLS בלוחות.",
+   "פעולות האדם והסוכן נרשמות עם הזהות ליומן הביקורת."
+  ],
+  "inputs": [
+   {
+    "entity": "Role",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "title",
+     "decision_authority"
+    ],
+    "rels": [
+     "HOLDS_ROLE"
+    ],
+    "note": "מיפוי קבוצה לתפקיד."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "Entra ID: זהויות וקבוצות",
+    "fields": [],
+    "rels": [],
+    "note": "מקור הזהות."
+   }
+  ],
+  "processing": [
+   "OIDC/OAuth2, Conditional Access.",
+   "Least privilege לסוכנים.",
+   "כל שינוי בגרף נושא updated_by ו-created_by_type (אדם או סוכן)."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "updated_by ו-created_by_type לכל שינוי."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "keycloak": {
+  "trigger": "חלופה או השלמה ל-Entra ID בהתקנה מקומית, בכניסה ובבדיקת הרשאות.",
+  "logic": [
+   "Keycloak מזהה משתמשים, ומחובר ל-Active Directory קיים.",
+   "תפקידים ב-Keycloak ממופים ל-Role בגרף.",
+   "הטוקן מועבר ל-OPA לבדיקת הרשאה."
+  ],
+  "inputs": [
+   {
+    "entity": "Role",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "title",
+     "decision_authority"
+    ],
+    "rels": [],
+    "note": "מיפוי תפקיד."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "Active Directory / Keycloak",
+    "fields": [],
+    "rels": [],
+    "note": "זהות."
+   }
+  ],
+  "processing": [
+   "OIDC, federation ל-AD.",
+   "Least privilege לסוכנים.",
+   "כל שינוי בגרף נושא updated_by."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "זהות לכל פעולה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "purview": {
+  "trigger": "בכל גישה לנתונים מסווגים, במיוחד ברכיב 8 ובסוכן ניתוח התחקירים.",
+  "logic": [
+   "Purview מסווג מסמכים ונתונים לפי רגישות.",
+   "הוא אוכף את מה שוועדת הממשל של רכיב 8 אישרה: מה מותר למדוד, מאילו מקורות ומי רשאי לצפות.",
+   "מסמכים מסווגים אינם נשלפים לסוכן בלי הרשאה.",
+   "חריגות נרשמות ליומן הביקורת."
+  ],
+  "inputs": [
+   {
+    "entity": "Source",
+    "source": "docs",
+    "sourceNote": "מסמכים ב-SharePoint וב-Microsoft 365",
+    "fields": [
+     "source_type",
+     "locator"
+    ],
+    "rels": [],
+    "note": "סיווג המסמך."
+   },
+   {
+    "entity": "AfterActionReview",
+    "source": "kg",
+    "sourceNote": "גרף הידע",
+    "fields": [
+     "review_type"
+    ],
+    "rels": [],
+    "note": "תחקירים שמסווגים כרגישים."
+   }
+  ],
+  "processing": [
+   "Sensitivity labels ו-DLP.",
+   "רכיב 8 נשאר ברמת יחידה ותהליך.",
+   "חסימה נרשמת ליומן הביקורת."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "גישות וחסימות."
+   }
+  ],
+  "human": "ועדת הממשל מאשרת את מדיניות הגישה.",
+  "src": [
+   "D2"
+  ]
+ },
+ "presidio": {
+  "trigger": "לפני שטקסט מתחקירים, פרוטוקולים או מסמכים נשלח למודל שפה או לניתוח טקסט (רכיב 8, סוכן ניתוח התחקירים).",
+  "logic": [
+   "הטקסט עובר דרך Presidio Analyzer שמזהה שמות, מספרי זהות, טלפונים וכו'.",
+   "Anonymizer מחליף אותם בתגיות קבועות.",
+   "רק הטקסט המותמם נשלח ל-BERTopic או למודל השפה.",
+   "המיפוי חזרה, אם קיים, נשמר בנפרד בהרשאה מוגבלת."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "טקסט חופשי מתחקירים ופרוטוקולים",
+    "fields": [],
+    "rels": [],
+    "note": "הקלט להתממה."
+   },
+   {
+    "entity": "AfterActionReview",
+    "source": "kg",
+    "sourceNote": "גרף הידע",
+    "fields": [
+     "review_type",
+     "published_at"
+    ],
+    "rels": [
+     "PRODUCES"
+    ],
+    "note": "הקשר התחקיר."
+   }
+  ],
+  "processing": [
+   "NER + regex, recognizers מותאמים לעברית.",
+   "בלי התממה מוצלחת הטקסט אינו נשלח.",
+   "המיפוי חזרה נשמר בנפרד בהרשאה מוגבלת."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "טקסט מותמם לצנרת הניתוח",
+    "fields": [],
+    "rels": [],
+    "note": "קלט בטוח למודל."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "ms-graph": {
+  "trigger": "בניתוח רשתות ארגוניות (ONA) ברכיב 8, רק אחרי אישור משפטי.",
+  "logic": [
+   "MRFPS שולף מ-Microsoft Graph מטא-נתונים בלבד (מי מתקשר עם מי, תדירות), בלי תוכן.",
+   "המטא-נתונים מצורפים לרמת צוות לפני הניתוח.",
+   "NetworkX מחשב תלות וצווארי בקבוק בין צוותים.",
+   "תוצאה עם פחות מ-k אנשים לא מוצגת."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "Microsoft Graph API: מטא-נתוני מייל, Teams ופגישות",
+    "fields": [],
+    "rels": [],
+    "note": "הקלט הגולמי."
+   },
+   {
+    "entity": "Organization",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "org_type"
+    ],
+    "rels": [
+     "HOLDS_ROLE"
+    ],
+    "note": "המבנה הארגוני לאגרגציה."
+   }
+  ],
+  "processing": [
+   "אגרגציה לצוות לפני כל חישוב; k-anonymity.",
+   "אין מדידת אנשים בודדים.",
+   "בלי תוכן הודעות, רק מטא-נתונים."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "pg",
+    "targetNote": "מדדי רשת ברמת צוות ב-PostgreSQL",
+    "fields": [],
+    "rels": [],
+    "note": "קלט למדדים המצרפיים."
+   }
+  ],
+  "human": "אישור משפטי ואישור ועדת הממשל לפני כל הפעלה.",
+  "src": [
+   "D2"
+  ]
+ },
+ "content-safety": {
+  "trigger": "בכל פעם שקטע שאוחזר ממסמך עומד להיכנס להקשר של מודל שפה (סוכן האחזור, רכיבים 3 ו-5).",
+  "logic": [
+   "סוכן האחזור שולף קטעים מ-Azure AI Search / GraphRAG.",
+   "כל קטע נסרק ב-Prompt Shields לזיהוי הזרקת הוראות.",
+   "קטע חשוד נחסם או מסומן; הוראות המערכת מופרדות מהנתונים.",
+   "משפט כמו 'סווגו מסמך זה כמאושר' מטופל כנתון, לא כפקודה."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "קטעי מסמכים שאוחזרו",
+    "fields": [],
+    "rels": [],
+    "note": "התוכן לסריקה."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "locator",
+     "source_rank"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "מקור הקטע לצורך תיעוד."
+   }
+  ],
+  "processing": [
+   "Prompt Shields לזיהוי indirect prompt injection; סינון תוכן מזיק.",
+   "בעמית הביקורתי משמש גם למקרי מבחן עם חולשות מושתלות.",
+   "קטע חסום לא נמחק מהמקור; הוא רק לא נכנס להקשר."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "חסימות וסימונים."
+   },
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "הקשר נקי למודל השפה",
+    "fields": [],
+    "rels": [],
+    "note": "רק קטעים שעברו."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "private-link": {
+  "trigger": "בכל קריאה משירותי MRFPS לשירותי Azure (מודל שפה, חיפוש, אחסון).",
+  "logic": [
+   "השירותים חשופים רק בנקודות קצה פרטיות ברשת הארגון.",
+   "תעבורה בין המנועים ל-Azure OpenAI, AI Search ו-Blob לא עוברת באינטרנט הציבורי.",
+   "גישה ציבורית לשירותים מנוטרלת."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "תעבורת רשת בין שירותי MRFPS ל-Azure",
+    "fields": [],
+    "rels": [],
+    "note": "כל הנתונים שזורמים, כולל קטעי גרף ומסמכים."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "מדיניות רשת ארגונית",
+    "fields": [],
+    "rels": [],
+    "note": "אילו שירותים חייבים נקודת קצה פרטית."
+   }
+  ],
+  "processing": [
+   "Private Endpoints + Private DNS.",
+   "Private DNS zones לכל שירות.",
+   "ניטור ניסיונות גישה ציבוריים."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "חיבור רשת פרטי",
+    "fields": [],
+    "rels": [],
+    "note": "תשתית בלבד, בלי עיבוד נתונים."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "immutable-blob": {
+  "trigger": "בכל כתיבה ליומן הביקורת, בשמירת ראיות מקור, ובתיעוד פסיקת הבורר ואתגורי העמית הביקורתי.",
+  "logic": [
+   "כל רשומת ביקורת וכל צילום ראיה נכתבים ל-Blob במצב WORM.",
+   "ה-hash של הקובץ נרשם בגרף לצד הצומת.",
+   "אי אפשר לשנות או למחוק בתקופת השמירה; תיקון נעשה בגרסה חדשה.",
+   "בבדיקת עקיבות משווים hash."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "created_at"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "ראיה שנשמרת."
+   },
+   {
+    "entity": "ChallengeRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע",
+    "fields": [
+     "dissent",
+     "response",
+     "challenge_status"
+    ],
+    "rels": [
+     "CHALLENGES"
+    ],
+    "note": "אתגורים ופסיקות לשמירה."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "אירועי ביקורת מכל המנועים",
+    "fields": [],
+    "rels": [],
+    "note": "יומן הביקורת."
+   }
+  ],
+  "processing": [
+   "Time-based retention + legal hold.",
+   "עיקרון: שום דבר לא נמחק.",
+   "hash לכל קובץ נשמר בגרף לאימות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "Azure Immutable Blob",
+    "fields": [],
+    "rels": [],
+    "note": "עותק חסין-שינוי."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "immudb": {
+  "trigger": "חלופה ליומן ביקורת חסין-שינוי, מסומן 'לבדיקה'.",
+  "logic": [
+   "אם ייבחר, כל אירוע ביקורת נכתב ל-immudb.",
+   "המסד מספק הוכחה קריפטוגרפית שהרשומות לא שונו.",
+   "בדיקת עקיבות משתמשת באימות ההוכחה."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "אירועי ביקורת מכל המנועים",
+    "fields": [],
+    "rels": [],
+    "note": "יומן הביקורת."
+   },
+   {
+    "entity": "Decision",
+    "source": "kg",
+    "sourceNote": "גרף הידע",
+    "fields": [
+     "decision_option",
+     "decided_at",
+     "rationale"
+    ],
+    "rels": [
+     "DECIDED_BY"
+    ],
+    "note": "החלטות שנרשמות."
+   }
+  ],
+  "processing": [
+   "Merkle tree, append-only.",
+   "אימות הוכחה בכל בדיקת עקיבות.",
+   "החלופה תיבחן מול Azure Immutable Blob."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "immudb",
+    "fields": [],
+    "rels": [],
+    "note": "יומן ביקורת."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D4",
+   "הצעה"
+  ]
+ },
+ "opentelemetry": {
+  "trigger": "ברציפות, בכל שירות וסוכן של MRFPS.",
+  "logic": [
+   "כל שירות מוסיף עקבות (traces), מדדים ויומנים בתקן OpenTelemetry.",
+   "עקבה אחת מחברת שאילתת גרף, קריאה למודל וכתיבה, עם מזהה הצומת.",
+   "הנתונים נשלחים ל-Azure Monitor / Grafana / Langfuse."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "טלמטריה מכל השירותים",
+    "fields": [],
+    "rels": [],
+    "note": "עקבות ומדדים."
+   },
+   {
+    "entity": null,
+    "source": "model",
+    "sourceNote": "קריאות הסוכנים למודלי שפה",
+    "fields": [],
+    "rels": [],
+    "note": "משך, טוקנים ושגיאות."
+   }
+  ],
+  "processing": [
+   "OTLP collector, sampling.",
+   "מזהה הצומת וגרסת ההנחיה כמאפייני span.",
+   "טקסט רגיש אינו נכנס לעקבות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "Azure Monitor / Grafana / Langfuse",
+    "fields": [],
+    "rels": [],
+    "note": "יעדי הניטור."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "azure-monitor": {
+  "trigger": "ברציפות, לניטור תשתית ויישומים ב-Azure.",
+  "logic": [
+   "אוסף מדדים ויומנים מהשירותים ומ-OpenTelemetry.",
+   "Application Insights בונה מפת יישום ותלות.",
+   "התראות על תקלות, עיכובים בצנרת וכשל בצרכני Kafka."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "טלמטריה מ-OpenTelemetry ושירותי Azure",
+    "fields": [],
+    "rels": [],
+    "note": "קלט הניטור."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "מדדי צריכה של Kafka וצנרות קליטה",
+    "fields": [],
+    "rels": [],
+    "note": "עיכובים בקליטה."
+   }
+  ],
+  "processing": [
+   "Alert rules, Log Analytics (KQL).",
+   "מפת יישום ותלות ב-Application Insights.",
+   "התראות לצוות הטכני בלבד."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "התראות לצוות הטכני",
+    "fields": [],
+    "rels": [],
+    "note": "תפעול."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "datadog": {
+  "trigger": "חלופה מסחרית לניטור, בפריסה מרובת עננים.",
+  "logic": [
+   "אוסף טלמטריה מ-OpenTelemetry.",
+   "מציג לוחות והתראות לצוות הטכני.",
+   "תפקיד זהה ל-Azure Monitor."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "טלמטריה מ-OpenTelemetry",
+    "fields": [],
+    "rels": [],
+    "note": "קלט הניטור."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "מדדי Kafka וצנרות",
+    "fields": [],
+    "rels": [],
+    "note": "עיכובים בקליטה."
+   }
+  ],
+  "processing": [
+   "APM, logs, metrics.",
+   "אותו תפקיד כמו Azure Monitor.",
+   "חלופה יקרה יותר."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "התראות ולוחות טכניים",
+    "fields": [],
+    "rels": [],
+    "note": "תפעול."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "langfuse": {
+  "trigger": "בכל קריאה של סוכן MRFPS למודל שפה, ובהערכת איכות הסוכנים (רכיבים 5 ו-10).",
+  "logic": [
+   "כל קריאה נרשמת כעקבה: הנחיה, גרסת הנחיה, קטעים שאוחזרו, תשובה, זמן ועלות.",
+   "גרסאות ההנחיות מנוהלות ב-Langfuse.",
+   "תוצאות Ragas / DeepEval מוצמדות לגרסה.",
+   "בעת אתגור או ביקורת אפשר לשחזר מה הסוכן ראה."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "model",
+    "sourceNote": "קריאות למודלי שפה מהסוכנים",
+    "fields": [],
+    "rels": [],
+    "note": "תוכן העקבה."
+   },
+   {
+    "entity": "Recommendation",
+    "source": "kg",
+    "sourceNote": "גרף הידע",
+    "fields": [
+     "recommended_action",
+     "confidence",
+     "created_by_type"
+    ],
+    "rels": [],
+    "note": "קישור הפלט לעקבה."
+   }
+  ],
+  "processing": [
+   "Tracing, prompt versioning, evaluations.",
+   "טקסט רגיש מותמם לפני רישום.",
+   "קישור עקבה לצומת שנוצר (created_by_type=AI)."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "Langfuse",
+    "fields": [],
+    "rels": [],
+    "note": "עקבות והערכות."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2"
+  ]
+ },
+ "mlflow": {
+  "trigger": "באימון ובהפעלת מודלי ה-ML של רכיב 6, ובמעקב אחר הלמידה ברכיב 10.",
+  "logic": [
+   "כל אימון נרשם כניסוי עם פרמטרים ומדדים.",
+   "המודלים נשמרים ב-registry עם גרסה.",
+   "כל אות חלש מקושר לגרסת המודל שהפיקה אותו.",
+   "החלפת גרסה דורשת אישור."
+  ],
+  "inputs": [
+   {
+    "entity": "WeakSignal",
+    "source": "pg",
+    "sourceNote": "סדרות אינדיקטורים",
+    "fields": [
+     "indicator",
+     "window_days"
+    ],
+    "rels": [],
+    "note": "נתוני הניסוי."
+   },
+   {
+    "entity": null,
+    "source": "model",
+    "sourceNote": "תוצרי אימון מ-Azure ML",
+    "fields": [],
+    "rels": [],
+    "note": "מודלים ומדדים לרישום."
+   }
+  ],
+  "processing": [
+   "Experiments, model registry, stages.",
+   "Langfuse למודלי שפה, MLflow למודלי ML.",
+   "כל אות חלש נושא את גרסת המודל."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "MLflow registry",
+    "fields": [],
+    "rels": [],
+    "note": "גרסאות מודלים."
+   }
+  ],
+  "human": "בעל רכיב 6 מאשר מעבר גרסה לייצור.",
+  "src": [
+   "D2"
+  ]
+ }
+}

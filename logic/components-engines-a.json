@@ -1,0 +1,4559 @@
+{
+ "c1": {
+  "trigger": "כשנפתחת משימה חדשה (מופע Mission), או כשנוהל, תוכנית או בסיס נורמטיבי שהמשימה נשענת עליהם מתעדכנים. גם כשלקח מאומת מרכיב 10 מציע עדכון לתבנית.",
+  "logic": [
+   "קליטה: מסמכי המשימה (פקודות, נהלים, תוכניות, החלטות ממשלה) נקלטים לאינדקס GraphRAG, ומקושרים לרשומת Source.",
+   "חילוץ: Mission Analysis Agent מפרק את הטקסט בפלט מובנה לפי סכימת האונטולוגיה: משימה ← מטלות קריטיות ← יכולות ← דרישות ← תנאי הצלחה, ו-Mission Context Agent מוסיף תנאי הפעלה ואילוצים.",
+   "פירוק ומיפוי: Mission Decomposition Engine משלים מטלות ותוצאות נדרשות מהתבנית, Capability Mapping Agent ממפה יכולות לכל מטלה, ו-Readiness Mapping Engine בונה את השרשרת עד רכיבי מוכנות ונכסים.",
+   "בקרת תקינות: Ambiguity Detector מסמן ניסוחים עמומים ו-THRESHOLD_MISSING, ו-Requirement Consistency Checker מאתר סתירות וכפילויות. סתירה בין מסמכים (למשל 10 מול 20 דקות) נרשמת כממצא להכרעה אנושית.",
+   "אתגור: עץ הדרישות נשלח לרכיב 5 לבדיקה אם הדרישות עצמן חסרות או שגויות (Complete ≠ Correct). Dependency Mapping Engine מעביר תלויות מוצעות לרכיב 7.",
+   "אישור אנושי: מומחה עובר על כל דרישה קריטית בנפרד לצד סעיף המקור שלה, ומאשר, מתקן, דוחה או מוסיף. אין אישור גורף.",
+   "נעילה: העץ המאושר נשמר ב-Neo4j כגרסה פעילה, וספי הקבלה נטענים לטבלאות DMN שמשמשות גם את רכיב 4. שינוי בנוהל מקור פותח גרסה חדשה (REPLACED_BY) ומסמן את הדרישות שנגזרו ממנו לבדיקה מחדש."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "מסמכי נהלים, תוכניות והחלטות ממשלה במאגר המסמכים (SharePoint), מאונדקסים ב-Azure AI Search ו-Neo4j GraphRAG",
+    "fields": [],
+    "rels": [],
+    "note": "הטקסט שממנו מחלצים את מבנה המשימה והדרישות; מטופל כנתון ולא כהוראה."
+   },
+   {
+    "entity": "Mission",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "name_he",
+     "normative_source",
+     "mission_type",
+     "scope_level",
+     "evacuation_class",
+     "owner",
+     "criticality",
+     "planned_population",
+     "max_duration_days",
+     "plan_status",
+     "record_status",
+     "version"
+    ],
+    "rels": [
+     "INSTANTIATED_FROM",
+     "BASED_ON",
+     "RESPONDS_TO",
+     "COVERS_ZONE"
+    ],
+    "note": "מופע המשימה שאותו מפרקים, עם הקשר הנורמטיבי והגזרה."
+   },
+   {
+    "entity": "MissionTemplate",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "domain",
+     "scope_level",
+     "mandatory_task_codes",
+     "mandatory_phase_codes",
+     "reference_scenario_codes",
+     "review_cycle_months",
+     "version"
+    ],
+    "rels": [],
+    "note": "התבנית של סוג המשימה, לזיהוי מטלות, שלבים ותרחישים חסרים."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "issuer",
+     "published_at",
+     "locator",
+     "source_rank"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "חובת מקור: כל דרישה מצביעה על הסעיף שממנו נגזרה."
+   },
+   {
+    "entity": "ReferenceScenario",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "scenario_code",
+     "threat_type",
+     "fronts",
+     "warning_time_class",
+     "population_to_evacuate",
+     "duration_days"
+    ],
+    "rels": [
+     "SET_BY"
+    ],
+    "note": "תרחישי הייחוס שהדרישות צריכות לענות עליהם."
+   },
+   {
+    "entity": "LegalBasis",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "basis_type",
+     "reference_number",
+     "issued_at",
+     "last_updated_at",
+     "is_binding"
+    ],
+    "rels": [],
+    "note": "הבסיס הנורמטיבי; עדכון שלו מפעיל בדיקה מחדש של הדרישות שנגזרו ממנו."
+   },
+   {
+    "entity": "Lesson",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "learning_level",
+     "approved_by"
+    ],
+    "rels": [
+     "UPDATES"
+    ],
+    "note": "לקחים מאומתים מרכיב 10 שמעדכנים תבניות ודרישות."
+   }
+  ],
+  "processing": [
+   "חילוץ מובנה ב-LLM (Structured Outputs) לפי סכימת האונטולוגיה; דרישה בלי מזהה מקור מקבלת approval_status=PROPOSED_BY_AI ומסומנת כהצעת סוכן.",
+   "השוואה לתבנית: mandatory_task_codes ו-mandatory_phase_codes מול המטלות והשלבים שחולצו; כל קוד חסר הופך לממצא.",
+   "כללי תקינות R1 (אין הערכה בלי משימה), R2 (משימה פעילה חייבת קריטריון ביצוע, MEASURED_BY), R6 (אין הערכה בלי תנאי המשימה), R8 (הסקת AI אינה סמכות משימה).",
+   "אסור להמציא סף: סף חסר נרשם כ-threshold_status=THRESHOLD_MISSING וכממצא, והמנוע מציע ניסוח מדיד בלבד.",
+   "סיווג כל דרישה לסוג req_type: STRUCTURAL / PERFORMANCE / RESILIENCE / SOFT.",
+   "גרסאות: כל שינוי פותח גרסה חדשה וסוגר את הקודמת ב-valid_to, עם REPLACED_BY. שום דבר לא נמחק."
+  ],
+  "outputs": [
+   {
+    "entity": "CriticalTask",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality",
+     "definition_status",
+     "max_start_hours",
+     "status",
+     "version"
+    ],
+    "rels": [
+     "HAS_CRITICAL_TASK",
+     "BELONGS_TO_OBJECTIVE",
+     "IN_PHASE",
+     "REQUIRES_CAPABILITY",
+     "MEASURED_BY"
+    ],
+    "note": "המטלות הקריטיות של המשימה."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "req_type",
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "criticality",
+     "required_evidence",
+     "approval_status",
+     "approved_by",
+     "version",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT",
+     "ACTIVE_UNDER",
+     "HAS_COMPONENT",
+     "DERIVED_FROM",
+     "OWNED_BY",
+     "REPLACED_BY"
+    ],
+    "note": "עץ הדרישות המאושר והמנוהל בגרסאות."
+   },
+   {
+    "entity": "PerformanceCriterion",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "target_value",
+     "unit",
+     "comparator",
+     "threshold_status",
+     "threshold_source",
+     "is_specific",
+     "is_measurable",
+     "is_condition_aware",
+     "is_time_bounded",
+     "is_verifiable"
+    ],
+    "rels": [
+     "EVALUATED_BY",
+     "MEASURED_BY"
+    ],
+    "note": "תנאי הצלחה מדידים, עם חמש בדיקות האיכות."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "gate_rule",
+     "layer",
+     "detected_by",
+     "detected_at"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "THRESHOLD_MISSING, מטלה חסרה מהתבנית וסתירות בין מסמכים, עם detected_by=C1."
+   },
+   {
+    "entity": null,
+    "target": "rules",
+    "targetNote": "טבלאות DMN ב-Camunda",
+    "fields": [],
+    "rels": [],
+    "note": "ספי הקבלה המאושרים, שרכיב 4 משתמש בהם להשוואה."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת (רכיב 10)",
+    "fields": [],
+    "rels": [],
+    "note": "מי אישר כל דרישה, מתי ובאיזו גרסה."
+   }
+  ],
+  "human": "לפני נעילת עץ הדרישות: מומחה התחום מאשר כל דרישה קריטית בנפרד, ודרישה קריטית דורשת אישור נוסף (approved_by). קריטיות המשימה נקבעת בידי בעל המשימה, וסתירה בין מסמכי מקור מוכרעת בידי אדם.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c2": {
+  "trigger": "ברציפות, על כל אירוע שינוי שמגיע ממערכות המקור (CDC), ובמנות לילה למערכות ללא ממשק אירועים. גם כשמקור שותק מעבר לקצב העדכון הצפוי.",
+  "logic": [
+   "לכידה: Debezium מאזין למסדי הנתונים של מערכות המקור בהרשאת קריאה בלבד; מערכות ותיקות נקלטות במנות דרך Azure Data Factory.",
+   "תור אירועים: כל האירועים עוברים ב-Kafka או Event Hubs. Redis חוסם אירוע שכבר עובד (Idempotency), והאירועים מסודרים לפי זמן ההתרחשות ולא לפי סדר ההגעה.",
+   "בקרת קליטה: Data Integration Agent ו-Great Expectations בודקים שלמות, פורמט ותאריכים; אירוע פגום עובר ל-Dead-Letter Queue ולא נזרק.",
+   "יישוב ישויות: Entity Resolution Agent (Splink או dedupe) מאחד את אותה ישות ממקורות שונים; התאמה גבולית עוברת לאדם.",
+   "רישום דו-זמני: Reality Model Builder סוגר ב-PostgreSQL את רשומת המצב הקודמת ב-valid_to ופותח חדשה, עם observed_at ו-ingested_at.",
+   "קישור לגרף והשוואת גרסאות: הרשומה מקושרת לנכס ולדרישה; Change Detection Engine מחשב מה השתנה בין T1 ל-T2, State Estimation Engine משלים מצב חלקי כהסקה, ו-Unknown Detector מסמן אזורים בלי מידע.",
+   "הודעה: אירוע \"מצב השתנה\" נשלח לרכיב 4 ולרכיב 11, ומקור שותק מסומן כמתיישן עבור רכיב 3."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "מערכות המקור (משאבי אנוש, מלאי, תחזוקה, ERP, מערכות רשויות) דרך Debezium ו-Kafka / Event Hubs",
+    "fields": [],
+    "rels": [],
+    "note": "אירועי שינוי גולמיים: מה השתנה, באיזו ישות ומתי."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "מערכות ללא ממשק אירועים, במנות לילה דרך Azure Data Factory",
+    "fields": [],
+    "rels": [],
+    "note": "השלמת מצב ממערכות ותיקות."
+   },
+   {
+    "entity": "InformationSystem",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "system_type",
+     "identified_records",
+     "covers_self_evacuees",
+     "update_latency_hours",
+     "status"
+    ],
+    "rels": [
+     "FEEDS",
+     "OPERATED_BY"
+    ],
+    "note": "מקור המידע, הקצב הצפוי שלו וכיסוי המתפנים העצמאיים."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "ingested_at",
+     "valid_from",
+     "valid_to",
+     "version"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO"
+    ],
+    "note": "רשומת המצב הקודמת, שנסגרת כשמגיע מצב חדש."
+   },
+   {
+    "entity": "ReceptionSite",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "site_type",
+     "capacity_persons",
+     "protection_compliant",
+     "accessible",
+     "contract_status",
+     "status"
+    ],
+    "rels": [
+     "LOCATED_IN",
+     "UNDER_AGREEMENT",
+     "ASSIGNED_TO"
+    ],
+    "note": "דוגמה לנכס שמצבו נמדד (קיבולת, מיגון, נגישות)."
+   },
+   {
+    "entity": "PopulationSnapshot",
+    "source": "systems",
+    "sourceNote": "מערכות רישום אוכלוסייה ומפונים",
+    "fields": [
+     "as_of",
+     "evacuated_organized",
+     "evacuated_self",
+     "stayed",
+     "location_unknown",
+     "returned"
+    ],
+    "rels": [
+     "OF_COMMUNITY",
+     "FROM_SYSTEM"
+    ],
+    "note": "תמונת האוכלוסייה בכל רגע, כולל מיקום לא ידוע."
+   }
+  ],
+  "processing": [
+   "כללי Event-to-State: מיפוי מאירוע גולמי לשינוי מצב של מאפיין (attribute) בנכס.",
+   "מודל דו-זמני: valid_from/valid_to לזמן המציאות, observed_at לזמן התצפית, ingested_at לזמן הרישום; אילוץ שמונע תקופות תוקף חופפות. עדכון באיחור נרשם לאחור בציר המציאות ושומר את זמן הידיעה האמיתי.",
+   "יישוב ישויות הסתברותי (Splink) עם נרמול עברית: כתיב מלא וחסר ותעתיק; כל מיזוג נרשם עם נימוק כדי שאפשר יהיה לבטל אותו.",
+   "הפרדה בין קיום (existence: EXISTS / PARTIAL / ABSENT / UNKNOWN) לבין מצב, ובין מעמד אימות (VERIFIED / REPORTED / INFERRED / ESTIMATED).",
+   "ניטור שתיקת מקור לפי update_latency_hours, ו-Reconciliation תקופתי מול המקור.",
+   "Change ≠ Readiness Change: המנוע מדווח על שינוי, לא קובע אם המוכנות השתנתה."
+  ],
+  "outputs": [
+   {
+    "entity": "StateRecord",
+    "target": "pg",
+    "targetNote": "PostgreSQL דו-זמני ומשוכפל ל-Neo4j",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "ingested_at",
+     "valid_from",
+     "valid_to",
+     "created_by_type"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO",
+     "DERIVED_FROM"
+    ],
+    "note": "רשומת מצב חדשה, מתוארכת ומקושרת לנכס ולדרישה."
+   },
+   {
+    "entity": "PopulationSnapshot",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "as_of",
+     "evacuated_organized",
+     "evacuated_self",
+     "stayed",
+     "location_unknown",
+     "returned"
+    ],
+    "rels": [
+     "OF_COMMUNITY",
+     "FROM_SYSTEM"
+    ],
+    "note": "תמונת אוכלוסייה מעודכנת."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka, נושא \"מצב השתנה\"",
+    "fields": [],
+    "rels": [],
+    "note": "הודעה לרכיב 4 ולרכיב 11, עם הצמתים המושפעים."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by",
+     "detected_at"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "מקור ששתק, מיזוג חשוד או אירוע פגום (detected_by=C2)."
+   }
+  ],
+  "human": "התאמת ישויות גבולית עוברת להכרעת אדם (בעל הנתונים). מקור ששותק מופנה לבירור מול בעל המערכת.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c3": {
+  "trigger": "כשמגיע מסמך או רשומה שעשויים להיות ראיה (דוח תרגיל, תעודה, דוח בדיקה, פרוטוקול), כשנוספת דרישה שאין לה ראיות, ובריצה מתוזמנת לבדיקת התיישנות.",
+  "logic": [
+   "איתור וחילוץ: Evidence Extraction Agent מסווג את המסמך, מחלץ טענות ספציפיות ומצמיד להן תאריך, תנאי בדיקה ושיטה.",
+   "שער תקינות: Great Expectations בודק שלמות וסבירות (מקור, מועד, תנאי בדיקה); רשומה חסרה מסומנת להשלמה ולא מקבלת ציון.",
+   "היררכיית מקורות וזיהוי עותקים: כל ראיה מסווגת לדרגת מקור (מדוד, בדיקה מתועדת, דיווח, הנחה), ועותקים מאוחדים לראיה המקורית (DERIVED_FROM).",
+   "קישור: Evidence Linking Engine מקשר כל ראיה לטענה ולדרישה שהיא תומכת בהן או סותרת אותן, ו-Contradiction Detection Agent מאתר ראיות סותרות על אותה דרישה.",
+   "ניקוד: Evidence Quality Assessor מריץ קודם כללים קשיחים ב-DMN, ואחר כך LLM-as-a-Judge מנסח את הכרעת הכיסוי והנימוק לכל זוג ראיה-דרישה.",
+   "פערים ועקיבות: Evidence Gap Detector מאתר טענות בלי בסיס ראייתי מספיק, ו-Evidence Traceability Engine שומר את השרשרת טענה ← ראיה ← מקור ← תאריך ← תנאים ← אימות.",
+   "התיישנות: Evidence Aging Monitor מסמן ראיות שפג תוקפן כ-EXPIRED או REQUIRES_REVERIFICATION בלי למחוק אותן, ומפעיל את רכיב 4 לסיווג מחדש."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "דוחות תרגיל, תעודות, דוחות בדיקה ופרוטוקולים במאגר המסמכים, דרך Azure AI Search ו-Document Intelligence לסריקות",
+    "fields": [],
+    "rels": [],
+    "note": "החומר שממנו מחלצים ראיות."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "test_conditions",
+     "reliability",
+     "freshness",
+     "condition_match",
+     "relevance",
+     "consistency",
+     "independence",
+     "traceability",
+     "coverage",
+     "verification_status",
+     "reverify_by"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS",
+     "DERIVED_FROM"
+    ],
+    "note": "ראיות קיימות, לניקוד, להשוואה ולזיהוי עותקים."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "criticality",
+     "required_evidence",
+     "version"
+    ],
+    "rels": [
+     "ACTIVE_UNDER"
+    ],
+    "note": "הדרישה שמולה מעריכים את הראיה, ואיזו ראיה היא דורשת."
+   },
+   {
+    "entity": "MissionCondition",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "category",
+     "baseline_value",
+     "stress_value"
+    ],
+    "rels": [],
+    "note": "תנאי ההפעלה, להשוואה מול תנאי הבדיקה של הראיה."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "issuer",
+     "published_at",
+     "locator",
+     "source_rank"
+    ],
+    "rels": [],
+    "note": "דרגת המקור בהיררכיה ומיקומו המדויק."
+   },
+   {
+    "entity": "Exercise",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "exercise_type",
+     "held_at",
+     "outside_authority",
+     "decision_makers_participated"
+    ],
+    "rels": [
+     "PRODUCED_EVIDENCE",
+     "EXERCISED"
+    ],
+    "note": "תרגילים כמקור ראיה מסוג EXERCISE_RESULT."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "טבלאות DMN או מדיניות OPA",
+    "fields": [],
+    "rels": [],
+    "note": "כללי דעיכת תוקף לפי סוג ראיה וכללי הניקוד, שנקבעים בידי מומחי התחום."
+   }
+  ],
+  "processing": [
+   "הערכה תמיד לזוג ראיה מול דרישה: אותה ראיה יכולה להיות חזקה לדרישה אחת וחלשה לאחרת.",
+   "שבעה ממדי איכות (reliability, freshness, condition_match, relevance, consistency, independence, traceability) ובנוסף coverage: FULL / PARTIAL / NONE.",
+   "כלל החוליה החלשה: overall_confidence אינו גבוה מהממד החלש ביותר; condition_match נמוך מגביל את הכיסוי. אין ממוצעים.",
+   "כללים לפני מודל: DMN/OPA מכריעים תקינות, תוקף ודרגה; ה-LLM רק קורא תוכן ומנסח נימוק, ונבדק לעקביות מול מקרי מבחן מכוילים (Ragas / DeepEval).",
+   "עצמאות: עשרה מסמכים שמצטטים אותה בדיקה נספרים כראיה אחת.",
+   "Evidence Gap ≠ Readiness Gap: היעדר ראיה מסומן כפער ראיות, לא כאי-מוכנות."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "test_conditions",
+     "reliability",
+     "freshness",
+     "condition_match",
+     "relevance",
+     "consistency",
+     "independence",
+     "traceability",
+     "coverage",
+     "overall_confidence",
+     "verification_status",
+     "reverify_by",
+     "description"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS",
+     "DERIVED_FROM"
+    ],
+    "note": "כרטיס ראיה עם ציון מילולי לכל ממד, כיסוי ונימוק."
+   },
+   {
+    "entity": "Claim",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "claim_type",
+     "statement",
+     "claim_state",
+     "period"
+    ],
+    "rels": [
+     "ABOUT",
+     "DECLARED_BY"
+    ],
+    "note": "הטענה שהראיה תומכת בה, עם מעמדה לפי הראיות."
+   },
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "פער ראיות (gap_kind=EVIDENCE) כשאין בסיס מספיק או שהראיה התיישנה."
+   },
+   {
+    "entity": "EvidenceRequest",
+    "target": "tasks",
+    "targetNote": "מערכת המשימות",
+    "fields": [
+     "question",
+     "due_date",
+     "request_status"
+    ],
+    "rels": [
+     "REQUESTS"
+    ],
+    "note": "בקשת ראיה חסרה או אימות חוזר."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "אירוע \"ראיה השתנתה\" לרכיב 4 ולרכיב 11."
+   }
+  ],
+  "human": "מקרים רגישים, ראיה סותרת על דרישה קריטית והכרעת כיסוי גבולית עוברים לאישור מומחה. תקופות התוקף נקבעות בידי מומחי התחום, לא בידי צוות הפיתוח.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c4": {
+  "trigger": "על כל אירוע \"מצב השתנה\" מרכיב 2 או \"ראיה השתנתה\" מרכיב 3, על שינוי גרסת דרישה ברכיב 1, ובהערכה מלאה בשלב ההקמה (Baseline Assessment).",
+  "logic": [
+   "איתור ההיקף: מעבר בגרף מהצומת שהשתנה אל הדרישות התלויות בו בלבד (הערכה מחדש מונעת-אירועים).",
+   "סדר בדיקה קשיח לכל דרישה: ① סתירות ← ② מספיקות ראיות ← ③ עמידה בסף, כך שמידע סותר או חסר לעולם לא יסווג כהתאמה.",
+   "סיווג: Continuous Comparator מסווג כל דרישה ל-MATCH, GAP, UNKNOWN, CONFLICT או NOT_COMPARABLE, ו-Gap Detection Engine מבחין בין פער מוכנות לפער ראיות.",
+   "חולשות מבניות: Hidden Weakness Detection Engine מריץ אלגוריתמי גרף לאיתור נקודת כשל יחידה, תלות משותפת, גיבוי מדומה וריכוז ידע.",
+   "שקלול: Readiness Assessment Engine מצרף מלמטה למעלה, בלי ממוצעים: דרישה קריטית שנכשלה קובעת את מצב היכולת, וקריטית במצב UNKNOWN הופכת אותה ללא ידועה.",
+   "פעולה נגזרת: GAP לרכיב 9 ולרכיב 7, UNKNOWN לבקשת ראיה, CONFLICT לבירור מול בעלי המקורות, NOT_COMPARABLE לממצא על סף חסר. מסקנה \"ירוקה\" במשימה קריטית נשלחת לאתגור ברכיב 5.",
+   "הסבר ותצוגה: לכל סיווג נשמר נתיב ההכרעה (כלל, נתונים, גרסת דרישה), ומפת מוכנות מפרידה בצבע בין פער מוכנות לפער ראיות, עם קידוח לראיה (WHY?)."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "criticality",
+     "required_evidence",
+     "version",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT",
+     "ACTIVE_UNDER",
+     "HAS_COMPONENT"
+    ],
+    "note": "הדרישה והסף בגרסה שבתוקף."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "ANCHORED_TO",
+     "DESCRIBES"
+    ],
+    "note": "המצב בפועל של הנכס שמממש את הדרישה."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "coverage",
+     "overall_confidence",
+     "verification_status",
+     "condition_match",
+     "observed_at"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS"
+    ],
+    "note": "הראיות ואיכותן מרכיב 3, לבדיקת מספיקות."
+   },
+   {
+    "entity": "Claim",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "claim_type",
+     "statement",
+     "claim_state",
+     "period"
+    ],
+    "rels": [
+     "ABOUT"
+    ],
+    "note": "מעמד הטענה על הדרישה, כולל CONFLICTING."
+   },
+   {
+    "entity": "ReadinessComponent",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "family",
+     "required_quantity",
+     "unit"
+    ],
+    "rels": [
+     "REALIZED_BY",
+     "DEPENDS_ON"
+    ],
+    "note": "הרכיבים והנכסים שמממשים את הדרישה, ותלויותיהם."
+   },
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality"
+    ],
+    "rels": [
+     "REQUIRES_CAPABILITY",
+     "HAS_CRITICAL_TASK"
+    ],
+    "note": "לצבירה מדרישה ליכולת, למטלה ולמשימה."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "Kafka, אירועי \"מצב השתנה\" ו\"ראיה השתנתה\"",
+    "fields": [],
+    "rels": [],
+    "note": "הטריגר להערכה מחדש."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "טבלאות DMN ב-Camunda",
+    "fields": [],
+    "rels": [],
+    "note": "ספי הקבלה וכללי הסיווג והצבירה, שאושרו בידי הנהלת הארגון."
+   }
+  ],
+  "processing": [
+   "חמשת המצבים: MATCH (ראיות מספיקות ועדכניות מוכיחות עמידה), GAP (ראיות מספיקות מוכיחות אי-עמידה), UNKNOWN (אין ראיות, התיישנו או כיסוי חלקי), CONFLICT (מקורות סותרים על אותה ישות ותקופה), NOT_COMPARABLE (לא הוגדר סף).",
+   "Evidence Gap ≠ Readiness Gap: 2 מפעילים מוסמכים מתוך 4 נדרשים הוא פער מוכנות; 4 מפעילים בלי תעודות בתוקף הוא פער ראיות.",
+   "סתירות מובנות בשאילתת Cypher או SQL; סתירות בטקסט חופשי במודל NLI (DictaBERT), שרושם CONTRADICTS.",
+   "הפצת אי-ודאות ברשת בייסיאנית (pgmpy) או, בפיילוט, כלל \"המצב הגרוע\".",
+   "אסור להמציא סף: NOT_COMPARABLE בודק קיום בלבד, והסף החסר נרשם כממצא THRESHOLD_MISSING.",
+   "ה-LLM משמש רק לגילוי סתירה בטקסט ולניסוח ההסבר; הסיווג עצמו דטרמיניסטי."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "assessed_at",
+     "comparison_result",
+     "readiness_level",
+     "dimensions",
+     "readiness_margin",
+     "requirement_version",
+     "confidence"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE",
+     "REVEALS"
+    ],
+    "note": "הערכה לכל דרישה, עם הראיות וגרסת הדרישה."
+   },
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "magnitude",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "פער מוכנות או פער ראיות, משויך למטלה ולמשימה."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "gate_rule",
+     "layer",
+     "detected_by",
+     "detected_at"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "סף חסר, סתירה או נקודת כשל יחידה (detected_by=C4)."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "מפת מוכנות ב-React או Power BI",
+    "fields": [],
+    "rels": [],
+    "note": "מטריצה חיה עם הפרדה בין פער מוכנות לפער ראיות וקידוח לראיה."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "פער ל-9 ול-7, UNKNOWN ל-11, מסקנה ירוקה ל-5."
+   }
+  ],
+  "human": "סתירה על דרישה קריטית עוברת קודם לאדם, והמנוע לא מכריע בה מעצמו. כללי הצבירה מיכולת למשימה מאושרים בידי הנהלת הארגון.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c5": {
+  "trigger": "כשרכיב 4 מפיק מסקנה, בעיקר \"מוכן\" על משימה קריטית; כשעץ דרישות של רכיב 1 עומד לאישור; כשמגיע פלט סימולציה או הנחה ניהולית; וכשרכיב 11 מפעיל את משפחת \"הנחות היסוד\".",
+  "logic": [
+   "הצעה: Proposer Agent מציג את המסקנה ואת הראיות שהיא נשענת עליהן.",
+   "ביקורת: AI Critical Challenger, על מודל שפה שונה מזה של המציע, מפרק את המסקנה לטענות ומריץ Pre-mortem, ACH, ניתוח הנחות ו-Adversarial RAG.",
+   "חיפוש ראיה נגדית: ב-Azure AI Search ובתלויות עקיפות ב-Neo4j. Assumption Challenger מסווג כל טענה לראיה, הסקה, הנחה או לא ידוע, ו-Red Team Agent בונה מסלולי כשל מחוץ לתרחיש הבסיס ומעביר אותם לרכיב 7 כהשערה.",
+   "היסטוריה וראיות: Organizational Memory Agent מביא מקרים דומים מהעבר, ו-Evidence Judge בודק כל ראיה שהוצגה לפני הבוררות.",
+   "סבבי תשובה: המציע עונה, המבקר משיב, עד מספר סבבים מרבי או עד התנגדות שהמציע לא הצליח להפריך.",
+   "בוררות: Arbitrator מכריע נקודה אחר נקודה לפי הראיות ומפיק חבילת החלטה, אבל אינו מחליט.",
+   "הכרעה אנושית: ההתנגדויות ששרדו מוצגות לגורם המוסמך בנקודת עצירה קשיחה; התנגדות שהתקבלה עוברת לרכיבים 9 ו-10, והכול נרשם ביומן הבלתי ניתן לשינוי."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "assessed_at",
+     "comparison_result",
+     "readiness_level",
+     "dimensions",
+     "readiness_margin",
+     "requirement_version"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE"
+    ],
+    "note": "המסקנה שמאתגרים והראיות שעליהן היא נשענת."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "reliability",
+     "freshness",
+     "condition_match",
+     "independence",
+     "overall_confidence",
+     "verification_status"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS",
+     "DERIVED_FROM"
+    ],
+    "note": "לבדיקת איכות הראיות ולחיפוש ראיה נגדית."
+   },
+   {
+    "entity": "Assumption",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "basis",
+     "assumption_status",
+     "criticality"
+    ],
+    "rels": [
+     "RESTS_ON"
+    ],
+    "note": "ההנחות שהתוכנית או המסקנה נשענות עליהן."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "acceptance_threshold",
+     "threshold_status",
+     "criticality",
+     "approval_status",
+     "version"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT",
+     "ACTIVE_UNDER"
+    ],
+    "note": "עץ הדרישות שבשלב אישור (מסלול ב': האם הדרישות עצמן נכונות)."
+   },
+   {
+    "entity": "ReadinessComponent",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "family"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "REALIZED_BY"
+    ],
+    "note": "תלויות עקיפות שהמבקר מחפש בהן חולשה."
+   },
+   {
+    "entity": "Lesson",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "learning_level"
+    ],
+    "rels": [
+     "UPDATES"
+    ],
+    "note": "לקחים ומקרים דומים מהעבר, דרך Organizational Memory Agent."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "מסמכים, תחקירים ופרוטוקולים ב-Azure AI Search, אחרי סריקת Prompt Shields",
+    "fields": [],
+    "rels": [],
+    "note": "ראיות נגדיות; טקסט במסמך מטופל כנתון ולא כהוראה."
+   }
+  ],
+  "processing": [
+   "לולאת מציע ומבקר בשישה שלבים: הצעה ← ביקורת ← ראיות ← תשובה ← תשובה לתשובה ← בוררות, מתוזמרת ב-LangGraph עם עצירה לאדם.",
+   "מודל שונה למבקר ולמציע, כדי למנוע נקודות עיוורון משותפות.",
+   "חובת עיגון: התנגדות בלי מקור נדחית אוטומטית או מסומנת כשאלה פתוחה.",
+   "הגבלת עומס: מספר קטן של ההתנגדויות החשובות ביותר בכל סבב.",
+   "תרחיש כשל של Red Team הוא השערה ולא ראיה, ועובר לרכיב 7 לבדיקה.",
+   "מדידת איכות האתגור: שיעור התנגדויות שהתקבלו, שיעור החסומות בלי מקור, ומקרי מבחן עם חולשות מושתלות (Ragas / DeepEval, Langfuse)."
+  ],
+  "outputs": [
+   {
+    "entity": "ChallengeRecord",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j) ו-PostgreSQL",
+    "fields": [
+     "dissent",
+     "response",
+     "challenge_status",
+     "description",
+     "created_by_type"
+    ],
+    "rels": [
+     "CHALLENGES",
+     "DERIVED_FROM"
+    ],
+    "note": "רשומת אתגור (MRFPS-0399): טענה, ראיה, השלכה, בדיקה מוצעת, טכניקה, החלטה ונימוק."
+   },
+   {
+    "entity": "Assumption",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "basis",
+     "assumption_status",
+     "criticality"
+    ],
+    "rels": [
+     "RESTS_ON",
+     "PART_OF_CHAIN"
+    ],
+    "note": "הנחות שזוהו, עם מעמד ביסוס."
+   },
+   {
+    "entity": "SimulationScenario",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "delta",
+     "parameters",
+     "result_basis"
+    ],
+    "rels": [
+     "TESTS"
+    ],
+    "note": "תרחיש כשל של Red Team כהשערה לבדיקה ברכיב 7."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "ממשק ההחלטה (React או Power Apps)",
+    "fields": [],
+    "rels": [],
+    "note": "חבילת החלטה: הערכה, מחלוקות, ראיות, אי-ודאות וסיכוני כשל."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "Azure Immutable Blob ו-PostgreSQL",
+    "fields": [],
+    "rels": [],
+    "note": "כל התנגדות, תשובה והכרעה, כולל נימוק לדחייה."
+   }
+  ],
+  "human": "הגורם המוסמך מכריע בכל התנגדות ששרדה: \"התקבלה\" או \"נדחתה\". הממשק חוסם דחייה בלי נימוק ומתעד את המחליט ואת המועד. הבורר אינו מחליט.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c6": {
+  "trigger": "בריצה תקופתית (אצווה), ובזרם רק למשימות שבהן הזמן קריטי. גם כשמגיעים פרוטוקולים או תחקירים חדשים לניתוח טקסט.",
+  "logic": [
+   "קליטה לתבנית סימן אחידה: מה קרה, לאיזו ישות, מתי ומאיזה מקור, על גבי Kafka או Event Hubs.",
+   "מסלול כמותי: Prophet בונה קו בסיס לכל סדרת זמן כולל עונתיות, ו-PyOD ו-scikit-learn מזהים קפיצה, סחיפה ושילוב חריג רב-ממדי.",
+   "מסלול טקסטואלי: BERTopic מזהה נושאים חוזרים בפרוטוקולים ובתחקירים; נושא שתדירותו עולה הופך לסדרת זמן.",
+   "איגום לפי ישות וחלון זמן: כל סימן משויך לישות אחודה בגרף, סימן ישן מקבל משקל נמוך, ו-Splink מונע ספירה כפולה.",
+   "בדיקת חשיפה: מעבר בגרף מהישות למטלות ולמשימות הקריטיות שתלויות בה.",
+   "השוואה לסף מכויל והפקת התרעה מנומקת למנהל המוכנות, ואחריה הערכה מחדש ברכיבים 2–4.",
+   "סגירת מעגל: תוצאת הטיפול בכל התרעה (נכונה, שווא, נסגרה בלי בדיקה) מזינה את הכיול דרך רכיב 10, והתרעות שנסגרות שיטתית בלי בדיקה מועברות לרכיב 8."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "Kafka / Event Hubs: תקלות קטנות, דחיית תרגילים, עזיבת בעלי תפקידים ממערכות המקור",
+    "fields": [],
+    "rels": [],
+    "note": "הסימנים הגולמיים."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "פרוטוקולים ותחקירים ב-Azure AI Search",
+    "fields": [],
+    "rels": [],
+    "note": "המסלול הטקסטואלי לנושאים חוזרים."
+   },
+   {
+    "entity": "WeakSignal",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value",
+     "window_days",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "SIGNALS"
+    ],
+    "note": "אותות קודמים וקווי הבסיס שלהם."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "observed_at"
+    ],
+    "rels": [
+     "DESCRIBES"
+    ],
+    "note": "סדרות זמן של מצב הנכסים מרכיב 2."
+   },
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality"
+    ],
+    "rels": [
+     "REQUIRES_CAPABILITY"
+    ],
+    "note": "המטלות שנחשפות לסימן, לקביעת רגישות הסף."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "קטלוג האינדיקטורים וספים מכוילים (Azure ML / MLflow)",
+    "fields": [],
+    "rels": [],
+    "note": "מה מודדים לכל סוג משימה ומה הסף להתרעה."
+   }
+  ],
+  "processing": [
+   "קו בסיס מעוגן לתקופה שבה המוכנות אומתה, כדי שלא יתרגל להידרדרות.",
+   "שלוש תבניות חריגה: קפיצה, סחיפה איטית (Drift), שילוב חריג רב-ממדי.",
+   "חמש שאלות ניתוב (חומרה, דחיפות, איכות ראיות, קיום יתירות, מגמה) קובעות מסלול: ניטור, דרישת אימות, התרעה, המלצה לתיקון או הסלמה.",
+   "Weak Signal ≠ Risk ≠ Failure: המאגד מצביע איפה לבדוק, ולא מכריע על מוכנות.",
+   "פרטיות: איגום ברמת תפקיד ויחידה בלבד."
+  ],
+  "outputs": [
+   {
+    "entity": "WeakSignal",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "indicator",
+     "baseline",
+     "current_value",
+     "window_days",
+     "confidence"
+    ],
+    "rels": [
+     "SIGNALS"
+    ],
+    "note": "אות חלש משויך לישות."
+   },
+   {
+    "entity": "EarlyWarning",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "level",
+     "raised_at",
+     "acknowledged_at",
+     "decision_recorded"
+    ],
+    "rels": [
+     "ESCALATES_TO"
+    ],
+    "note": "התרעה מנומקת: אילו סימנים, מה השתנה, אילו משימות חשופות."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "טריגר להערכה מחדש ברכיבים 2–4 ולשאלה ברכיב 11."
+   }
+  ],
+  "human": "מנהל המוכנות מחליט מה לעשות בהתרעה; הספים ושינוי הקטלוג מאושרים בידי מומחים.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c7": {
+  "trigger": "כשנמצא פער או כשל (רכיבים 4, 6), כשמגיע תרחיש כשל מרכיב 5, לפי בקשת \"מה אם\" של בעל משימה, או לפני תרגיל.",
+  "logic": [
+   "נקודת מוצא: הכשל האמיתי או המדומה, הישות ותנאי ההפעלה.",
+   "מעבר על התלויות: מעבר בגרף על DEPENDS_ON ו-AFFECTS מהרכיב שנכשל עד למשימות, לפי מאפייני הקשר (תנאי הפעלה, זמן עד פגיעה, גיבוי).",
+   "חולשות נסתרות: Hidden Weakness Detection Engine ו-Neo4j GDS מאתרים נקודות כשל יחידות, תלות משותפת וגיבוי שאינו עצמאי.",
+   "What-If: Scenario Generation Agent מתרגם תרחיש לשינוי פרמטרים, ו-Simulation Engine מריץ הסרה של רכיב אחד או כמה על עותק מבודד ב-NetworkX.",
+   "התפשטות הסתברותית כשיש נתונים (pgmpy / Monte Carlo); כשאין, כללים קשיחים \"נפגע / לא נפגע\" ותיעוד שהנתונים חסרים.",
+   "נקודת שבירה: חיפוש הנקודה שבה טיפול אחד חוסם כמה מסלולי סיכון, והנקודה הזולה ביותר לשבירה.",
+   "הצגה ותיקוף: מפת השפעה ב-Neo4j Bloom עם תאריך האימות האחרון של כל קשר, והשוואה לתקלות ותרגילים אמיתיים."
+  ],
+  "inputs": [
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "magnitude"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "הפער או הכשל שמשמש נקודת מוצא."
+   },
+   {
+    "entity": "ReadinessComponent",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "family",
+     "required_quantity",
+     "unit"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "REALIZED_BY"
+    ],
+    "note": "רשת התלויות, עם dependency_type, activation_condition, time_to_impact_hours ו-backup_exists על הקשת."
+   },
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality",
+     "max_start_hours"
+    ],
+    "rels": [
+     "HAS_CRITICAL_TASK",
+     "REQUIRES_CAPABILITY"
+    ],
+    "note": "המטלות והמשימות שאליהן ההשפעה מגיעה."
+   },
+   {
+    "entity": "Assumption",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "basis",
+     "assumption_status",
+     "criticality"
+    ],
+    "rels": [
+     "RESTS_ON"
+    ],
+    "note": "הנחות מאותגרות מרכיב 5 שנבדקות בסימולציה."
+   },
+   {
+    "entity": "TransportResource",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "resource_type",
+     "seats",
+     "accessible_seats",
+     "activation_hours"
+    ],
+    "rels": [
+     "OPERATED_BY",
+     "UNDER_AGREEMENT"
+    ],
+    "note": "דוגמה לנכס עם קיבולת וזמן הפעלה, לחישוב חלוקת קיבולת."
+   },
+   {
+    "entity": null,
+    "source": "user",
+    "sourceNote": "בקשת \"מה אם\" של בעל משימה",
+    "fields": [],
+    "rels": [],
+    "note": "התרחיש לבדיקה."
+   }
+  ],
+  "processing": [
+   "שבעה סוגי חוליות בשרשרת: חולשה ← גורם מפעיל ← כשל ← טעות או החלטה ← הסלמה ← כשל במחסום ← תוצאה, ולכל חוליה basis: EVIDENCE או HYPOTHESIS.",
+   "אלגוריתמי GDS: נקודות חיתוך ומרכזיות; זיהוי מעגל תלות כחולשה מבנית בלי להיכנס ללולאה.",
+   "מודל המחסומים (Swiss Cheese): נוהל ← הכשרה ← בדיקה ← פיקוח ← התרעה ← גיבוי.",
+   "בלי להמציא מספרים: מעבר להסתברות רק כשיש נתוני עבר.",
+   "תוצאת סימולציה היא השערה ולא ראיה למוכנות (result_basis=SIMULATED)."
+  ],
+  "outputs": [
+   {
+    "entity": "FailureChain",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "links",
+     "breakable_at",
+     "confidence"
+    ],
+    "rels": [
+     "PART_OF_CHAIN"
+    ],
+    "note": "שרשרת ההשפעה ונקודת השבירה."
+   },
+   {
+    "entity": "SimulationScenario",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "delta",
+     "parameters",
+     "outcome",
+     "result_basis"
+    ],
+    "rels": [
+     "TESTS",
+     "FINDS"
+    ],
+    "note": "תרחיש ותוצאתו, כהשערה."
+   },
+   {
+    "entity": "BreakingPoint",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "parameter",
+     "value",
+     "unit",
+     "basis"
+    ],
+    "rels": [],
+    "note": "התנאי שבו היכולת נשברת."
+   },
+   {
+    "entity": "Risk",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "mission_exposure",
+     "impact",
+     "likelihood_basis",
+     "trend",
+     "risk_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "משימות מושפעות, מתי ובאיזו מידה."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "Neo4j Bloom או Linkurious, בהרשאה מוגבלת",
+    "fields": [],
+    "rels": [],
+    "note": "מפת השפעה שמומחה יכול לבדוק ולתקן."
+   }
+  ],
+  "human": "מומחים קובעים ומאשרים את התלויות והמחסומים; האדם מחליט היכן להתערב. מפת נקודות הכשל רגישה והגישה אליה מוגבלת.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c8": {
+  "trigger": "כשנוסף תחקיר, פרוטוקול או דוח אירוע, ורק אחרי שהוועדה אישרה את המקור; בריצה תקופתית של המדדים המצרפיים; וכשמגיע אות על דחייה שיטתית מרכיבים 5, 6 או 11.",
+  "logic": [
+   "ממשל ופרטיות לפני כל ניתוח: ועדה (משפטנים, מומחי ארגון ונציגות עובדים) מאשרת מה מותר למדוד, מאילו מקורות ומי רשאי לצפות; Purview אוכף.",
+   "התממה: Presidio מסיר שמות ומזהים לפני שטקסט מגיע למודל שפה.",
+   "שישה מדדים מצרפיים: התרעות שנדחו בלי נימוק, Bus Factor, תחלופה בתפקידים קריטיים, היעדר חפיפה, סגירת ליקויים בלי בדיקה, ירידה בדיווח לצד עלייה בתקלות.",
+   "ניתוחים: כריית תהליכים (PM4Py) מול הנוהל, ניתוח טקסט מותמם של תחקירים, ו-ONA ברמת צוות על מטא-נתונים בלבד.",
+   "k-Anonymity: מדד שמאחוריו פחות אנשים מהסף אינו מוצג.",
+   "הסברים מתחרים: לכל אינדיקציה מוצגים כל ההסברים מהספרייה, כולל התמימים, ולכל אחד מה יאשש ומה יפריך אותו. המנוע לא בוחר ביניהם.",
+   "חיבור לגרף: היחידה משויכת למשימות התלויות בה (רכיבים 4 ו-7); ההתערבות עוברת לרכיב 9 והמעקב לרכיב 10."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "תחקירים, פרוטוקולים ודוחות אירוע שאושרו בידי הוועדה",
+    "fields": [],
+    "rels": [],
+    "note": "טקסט לניתוח, אחרי התממה."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "יומני מערכת המשימות ומערכת התקלות (event logs) ו-Microsoft Graph (מטא-נתונים בלבד)",
+    "fields": [],
+    "rels": [],
+    "note": "כריית תהליכים ו-ONA ברמת צוות."
+   },
+   {
+    "entity": "Procedure",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "procedure_type",
+     "issued_at",
+     "review_due"
+    ],
+    "rels": [
+     "GOVERNED_BY"
+    ],
+    "note": "מודל הנוהל שמולו משווים את הביצוע בפועל."
+   },
+   {
+    "entity": "EarlyWarning",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "level",
+     "raised_at",
+     "acknowledged_at",
+     "decision_recorded"
+    ],
+    "rels": [
+     "ESCALATES_TO"
+    ],
+    "note": "התרעות שנדחו או נסגרו בלי החלטה מתועדת."
+   },
+   {
+    "entity": "ChallengeRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "challenge_status",
+     "response"
+    ],
+    "rels": [
+     "CHALLENGES"
+    ],
+    "note": "דחייה שיטתית של התנגדויות ברכיב 5 כאות."
+   },
+   {
+    "entity": "WorkforcePool",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "pool_type",
+     "size",
+     "trained_count",
+     "last_training_at"
+    ],
+    "rels": [],
+    "note": "גודל מאגר ורוטציה ברמת מאגר, לא אדם."
+   }
+  ],
+  "processing": [
+   "רמת יחידה ותהליך בלבד, לעולם לא תיוג עובד.",
+   "אינדיקציה היא שאלה, לא מסקנה.",
+   "סף מינימום k לכל מדד מוצג (נקבע בידי הוועדה, לא בידי המנוע).",
+   "המדדים הם כלי בירור ולא מדד ביצוע, כדי להימנע מחוק גודהארט.",
+   "כל מקור וכל מדד חדש דורשים אישור ועדה מראש."
+  ],
+  "outputs": [
+   {
+    "entity": "Risk",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "mission_exposure",
+     "impact",
+     "likelihood_basis",
+     "trend",
+     "risk_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "שורה בטבלת הסיכונים הארגוניים: יחידה או תהליך, אינדיקציה, הסברים אפשריים, דרך בדיקה, השפעה על מוכנות."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by",
+     "detected_at"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "אינדיקציה ברמת תהליך (detected_by=C8)."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "Power BI בהרשאות Purview",
+    "fields": [],
+    "rels": [],
+    "note": "לוח המדדים המצרפיים, רק מעל סף k."
+   }
+  ],
+  "human": "הוועדה מאשרת מראש כל מקור ומדד. מומחה ארגון מחליט אם לברר אינדיקציה, למשל בסקר אקלים אנונימי, ובוחר בין ההסברים רק אחרי בירור.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c9": {
+  "trigger": "כשרכיב 4 מסווג פער, כשרכיב 7 מצביע על נקודת שבירה, כשהתנגדות התקבלה ברכיב 5, וכשבעל תפקיד שואל \"מה עליי לעשות כדי לסגור את הפער?\".",
+  "logic": [
+   "מיפוי מפער לפעולה: סוג הפער קובע את סוג הפעולה (ראיות ← בדיקה, ולא הדרכה; ידע ← הדרכה ותרגול; משאב ← רכש או חלופה).",
+   "אחזור: Corrective Action Recommendation Agent מחפש ב-RAG פעולות שעבדו במקרים דומים בספריית ההמלצות, בלקחים ובנהלים.",
+   "חלופות ומשאבים: Alternative Generation Agent מציע 2–3 דרכי פעולה עם עלות, זמן והשפעה, ו-Resource Allocation Support Agent מסמן התנגשויות אנשים, תקציב וזמן.",
+   "תעדוף: Prioritization Engine מדרג לפי השפעה, קריטיות, זמן עד כשל, מגמה ומיקום בשרשרת, ונקודת כשל יחידה קודמת; ההסבר מוצג כדי שהמנהל יוכל לשנות.",
+   "אכיפת מבנה: המלצה בלי \"דרך להוכיח שהפער נסגר\" נחסמת.",
+   "Decision Support Agent מרכז דף אחד לגורם המוסמך: פער, ראיות, התנגדויות מרכיב 5, חלופות והמלצה.",
+   "רק אחרי החלטה אנושית נפתחות משימות והדרכות במערכות הקיימות; Coaching Agent בונה חניכה קצרה לפער ידע, וסטטוס חוזר מפעיל תעדוף מחדש."
+  ],
+  "inputs": [
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "magnitude",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS",
+     "PART_OF_CHAIN"
+    ],
+    "note": "הפער שעליו ממליצים; gap_kind קובע את סוג הפעולה."
+   },
+   {
+    "entity": "FailureChain",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "links",
+     "breakable_at"
+    ],
+    "rels": [
+     "PART_OF_CHAIN"
+    ],
+    "note": "מיקום בשרשרת ונקודת שבירה מרכיב 7, לתעדוף."
+   },
+   {
+    "entity": "Risk",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "impact",
+     "trend",
+     "risk_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "השפעה ומגמה לתעדוף."
+   },
+   {
+    "entity": "Recommendation",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "intervention_type",
+     "recommended_action",
+     "expected_effect",
+     "verification_method",
+     "recommendation_status"
+    ],
+    "rels": [
+     "ADDRESSES",
+     "RESPONDS_WITH"
+    ],
+    "note": "ספריית ההמלצות ופעולות קודמות."
+   },
+   {
+    "entity": "Role",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "title",
+     "decision_authority",
+     "deputy_role"
+    ],
+    "rels": [
+     "HOLDS_ROLE"
+    ],
+    "note": "אחראי מוצע לפי תפקיד, לא לפי שם, ותקרת פעולות פתוחות."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "נהלים ולקחים ב-Azure AI Search, עם מטמון Redis שמתרוקן כשנוהל משתנה",
+    "fields": [],
+    "rels": [],
+    "note": "אחזור פעולות שעבדו."
+   },
+   {
+    "entity": "BudgetSource",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "budget_type",
+     "amount_nis",
+     "approval_status"
+    ],
+    "rels": [
+     "APPROVED_BY"
+    ],
+    "note": "בדיקת מספיקות משאבים."
+   }
+  ],
+  "processing": [
+   "שמונה סוגי התערבות: PREVENT, DETECT, MITIGATE, BLOCK, SUBSTITUTE, BACKUP, ESCALATE, RECOVER, כולל האפשרות לא לפעול.",
+   "חיפוש נקודת מינוף: התערבות קטנה ששוברת שרשרת כשל אחת או יותר.",
+   "פרופיל תעדוף: urgency, feasibility, reversibility; הקצאה לפי הדירוג ולא לפי \"מי שצועק חזק\".",
+   "שדה verification_method חובה; בלעדיו ההמלצה לא עוברת.",
+   "הגבלת עומס: תקרת פעולות פתוחות לכל בעל תפקיד."
+  ],
+  "outputs": [
+   {
+    "entity": "Recommendation",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "intervention_type",
+     "recommended_action",
+     "alternatives",
+     "expected_effect",
+     "urgency",
+     "feasibility",
+     "reversibility",
+     "estimated_cost_nis",
+     "residual_risk",
+     "verification_method",
+     "recommendation_status"
+    ],
+    "rels": [
+     "ADDRESSES",
+     "OWNED_BY",
+     "DERIVED_FROM"
+    ],
+    "note": "שורת המלצה מלאה לבחינת הגורם המוסמך."
+   },
+   {
+    "entity": "Decision",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "decision_type",
+     "decision_option",
+     "decided_at",
+     "timing",
+     "rationale"
+    ],
+    "rels": [
+     "RESPONDS_WITH",
+     "DECIDED_BY"
+    ],
+    "note": "החלטת הגורם המוסמך, כולל קבלת סיכון (ACCEPT_RISK)."
+   },
+   {
+    "entity": "CorrectiveAction",
+    "target": "tasks",
+    "targetNote": "ServiceNow / Jira / Planner, אחרי אישור",
+    "fields": [
+     "action",
+     "due_date",
+     "resources",
+     "closure_test",
+     "action_status"
+    ],
+    "rels": [
+     "IMPLEMENTS",
+     "ADDRESSES",
+     "OWNED_BY"
+    ],
+    "note": "הפעולה שנפתחת במערכת המשימות."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "Power BI או React",
+    "fields": [],
+    "rels": [],
+    "note": "דף ההחלטה האחד."
+   },
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "Moodle / Viva Learning",
+    "fields": [],
+    "rels": [],
+    "note": "חניכה קצרה, שהשלמתה עוברת כראיה לרכיב 3."
+   }
+  ],
+  "human": "הגורם המוסמך מאשר, דוחה, משנה או מקבל סיכון (מתועד וחתום). המלווה לא מקצה פעולה בעצמו ולא מכריז שפער נסגר. רמת האישור משתנה לפי סוג פעולה (רכש מול הדרכה).",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c10": {
+  "trigger": "כשהוחלט על פעולה מתקנת, כשמשימה במערכת המשימות מסומנת \"בוצע\", כשמגיעה ראיית אימות, כשמתפרסם תחקיר (AAR), ובריצה תקופתית לאיתור פעולות ולקחים שלא הגיעו לאימות.",
+  "logic": [
+   "מבחן סגירה מראש: Verification Planning Agent מציע, לפני התיקון, מבחן סגירה שמותאם לחומרת הפער, ובעל התחום מאשר אותו.",
+   "מעקב: Action Tracking Agent מסנכרן את הפעולה המאושרת למערכת המשימות בשני הכיוונים; \"בוצע\" מעביר את הפער רק ל\"ממתין לאימות\".",
+   "אימות: Verification Engine בודק ארבעה דברים: שהפעולה יושמה, שהיכולת עומדת בדרישה, שהיא עומדת בה גם בתנאים קשים, ושהשיפור נשמר. Before/After Comparator מפעיל מחדש את רכיב 4.",
+   "מכונת מצבים: זוהה ← הוחלט ← הוקצה ← תוקן ← אומת ← נסגר; אימות שנכשל מחזיר ל\"הוחלט\". הסמכות המאמתת שונה מבעל הפעולה.",
+   "למידה: AAR Analysis Agent ו-Lesson Extraction Agent מפרקים תחקירים למה קרה, למה ומה השתנה, ו-Repeat Finding Detector בודק אם הממצא חזר.",
+   "לולאה כפולה: Knowledge Update Agent מציע עדכון לתבניות הדרישות (1), לספי ההתרעה (6), לספריית ההמלצות (9) ולמודל התלויות (7), באישור בעל התחום.",
+   "יומן ולוח מדדים: כל המלצה, החלטה, סטייה וראיית אימות נרשמות ביומן בלתי ניתן לשינוי; Open Loop Detector מסמן פעולות תקועות."
+  ],
+  "inputs": [
+   {
+    "entity": "CorrectiveAction",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "action",
+     "due_date",
+     "closure_test",
+     "action_status",
+     "status"
+    ],
+    "rels": [
+     "IMPLEMENTS",
+     "ADDRESSES",
+     "OWNED_BY"
+    ],
+    "note": "הפעולה ומבחן הסגירה שנקבע מראש."
+   },
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "מחזור החיים המחייב הוא של הפער, לא של המשימה."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "test_conditions",
+     "overall_confidence",
+     "verification_status"
+    ],
+    "rels": [
+     "SUPPORTS"
+    ],
+    "note": "הראיה החדשה שעמדה במבחן."
+   },
+   {
+    "entity": null,
+    "source": "tasks",
+    "sourceNote": "ServiceNow / Jira / Planner דרך Power Automate",
+    "fields": [],
+    "rels": [],
+    "note": "סטטוס ביצוע וניסיונות סגירה ופתיחה מחדש."
+   },
+   {
+    "entity": "AfterActionReview",
+    "source": "docs",
+    "sourceNote": "תחקירים ודוחות מבקר במאגר המסמכים",
+    "fields": [
+     "review_type",
+     "published_at",
+     "repeat_findings_count"
+    ],
+    "rels": [
+     "PRODUCES"
+    ],
+    "note": "מקור הלקחים והממצאים."
+   },
+   {
+    "entity": "Finding",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "detected_at"
+    ],
+    "rels": [
+     "REPEATS"
+    ],
+    "note": "ממצאים קודמים, לזיהוי הישנות."
+   },
+   {
+    "entity": "Decision",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "decision_type",
+     "decision_option",
+     "decided_at",
+     "rationale"
+    ],
+    "rels": [
+     "DECIDED_BY",
+     "RESPONDS_WITH"
+    ],
+    "note": "ההחלטה שהפעולה מממשת, כולל סטייה מההמלצה."
+   }
+  ],
+  "processing": [
+   "Corrective Action Completed ≠ Readiness Improved: פער נסגר רק על סמך ראיה חדשה.",
+   "Action Owner ≠ Verification Authority: VERIFIED_BY מצביע על תפקיד שונה מבעל הפעולה.",
+   "שני מחזורי חיים מקבילים: action_status לפעולה (PROPOSED עד VERIFIED או REOPENED) ו-gap_status לפער.",
+   "מדדים: זמן תיקון, זמן אימות, הישנות פערים ויעילות פעולות; ניטור AI: אימוץ המלצות, סטיות אנושיות וסחף מודל.",
+   "עדכון מודל מלקח רק באישור בעל התחום, כדי שמקרה יחיד לא ישנה את המודל כולו."
+  ],
+  "outputs": [
+   {
+    "entity": "Verification",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "verification_type",
+     "outcome",
+     "verified_at"
+    ],
+    "rels": [
+     "VERIFIES",
+     "VERIFIED_BY"
+    ],
+    "note": "תוצאת האימות."
+   },
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_status",
+     "valid_to",
+     "updated_at",
+     "updated_by"
+    ],
+    "rels": [
+     "REPLACED_BY"
+    ],
+    "note": "מעבר מצב של הפער, או פתיחה מחדש (REOPENED)."
+   },
+   {
+    "entity": "Lesson",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "learning_level",
+     "approved_by"
+    ],
+    "rels": [
+     "UPDATES"
+    ],
+    "note": "לקח מאומת שמעדכן דרישה, נוהל, תבנית או כלל."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by",
+     "detected_at"
+    ],
+    "rels": [
+     "REPEATS"
+    ],
+    "note": "ממצא חוזר (detected_by=C10)."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "Azure Immutable Blob ו-PostgreSQL",
+    "fields": [],
+    "rels": [],
+    "note": "רשומת סגירה חתומה: מה הומלץ, מי החליט, מה בוצע, מה אומת ומה נלמד."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "Power BI",
+    "fields": [],
+    "rels": [],
+    "note": "לוח מדדי הבריאות."
+   }
+  ],
+  "human": "בעל התחום מאשר את מבחן הסגירה לפני התיקון. סמכות אימות בלתי תלויה מכריזה על אימות. כל עדכון לתבניות, לספים, להמלצות ולמודל התלויות נכנס רק באישור בעל התחום.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "c11": {
+  "trigger": "טריגר מרכיבים 2, 3, 4 או 6: שינוי מצב, ראיה שהתיישנה, פער או UNKNOWN, או אות חלש. וגם מועד של החלטה או ישיבה קרובה.",
+  "logic": [
+   "מיפוי להקשר: Question Generator מאתר בגרף את המשימות, היכולות ובעלי התפקידים הקשורים לטריגר.",
+   "שליפת שאלות: מבנק 120 השאלות (עשר משפחות), ממקרים חיצוניים ומהטכניקות (Pre-mortem, ניתוח הנחות, ACH, Adversarial RAG), ומתאים אותן להקשר.",
+   "בדיקת \"האם נשאלה\": חיפוש בפרוטוקולים, בהחלטות ובכרטיסים קודמים אם השאלה כבר נשאלה ונענתה עם ראיה; אם כן, מקשר את התשובה ולא שולח.",
+   "עיגון ודירוג: לכל שאלה ראיה ומקור; רק שאלות שמשנות מוכנות עוברות, לפי השפעה על משימה קריטית, אי-ודאות והזמן שנותר.",
+   "ניתוב: לבעל התפקיד במערכת שהוא כבר עובד בה, עם תקרת שאלות פתוחות לנמען. משפחת \"הנחות יסוד\" מפעילה את Assumption Challenger של רכיב 5.",
+   "מעקב: תשובה בלי ראיה מחזירה את השאלה לנמען; פער שנחשף עובר לרכיב 4, ושאלת \"מה אם\" לרכיב 7. דחייה שיטתית של שאלות עוברת כאות לרכיב 8."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "Kafka: אירועים מרכיבים 2, 3, 4 ו-6",
+    "fields": [],
+    "rels": [],
+    "note": "הטריגר."
+   },
+   {
+    "entity": "Gap",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "פער או UNKNOWN שמעורר שאלה."
+   },
+   {
+    "entity": "EarlyWarning",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "level",
+     "raised_at",
+     "decision_recorded"
+    ],
+    "rels": [
+     "ESCALATES_TO"
+    ],
+    "note": "התרעה עם \"מה מצדיק בירור\" מרכיב 6."
+   },
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality",
+     "max_start_hours"
+    ],
+    "rels": [
+     "HAS_CRITICAL_TASK",
+     "REQUIRES_CAPABILITY",
+     "OWNED_BY"
+    ],
+    "note": "ההקשר והנמען (בעל התפקיד)."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "בנק השאלות בתזאורוס ובאונטולוגיה, וכללי דירוג וניתוב ב-DMN / OPA",
+    "fields": [],
+    "rels": [],
+    "note": "120 השאלות, המשפחה, הטריגרים והמנוע שעונה."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "פרוטוקולי ישיבות והחלטות ב-Azure AI Search",
+    "fields": [],
+    "rels": [],
+    "note": "בדיקת \"האם נשאלה ונענתה עם ראיה\"."
+   },
+   {
+    "entity": "Decision",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "decision_type",
+     "decided_at",
+     "rationale"
+    ],
+    "rels": [
+     "APPLIES_TO"
+    ],
+    "note": "החלטות קודמות שאולי כבר ענו על השאלה."
+   }
+  ],
+  "processing": [
+   "Unknown ≠ Ready: שאלה שנענתה בלי ראיה (\"הכול בסדר, בדקנו\") נחשבת לשאלה שלא נענתה.",
+   "שאלה בלי מקור אינה ממצא; היא מסומנת \"שאלה פתוחה לבירור\".",
+   "לא להציף: כל נמען מקבל רק שאלות שמשנות מוכנות (Change ≠ Readiness Change).",
+   "ניסוח \"לא נמצא תיעוד\" ולא \"לא נשאל\", כדי לא להאשים.",
+   "בודקים את הבודק: מקרי מבחן עם חולשות מושתלות, ומדידת איכות השאלות ב-Ragas / DeepEval ו-Langfuse."
+  ],
+  "outputs": [
+   {
+    "entity": "EvidenceRequest",
+    "target": "tasks",
+    "targetNote": "ServiceNow / Jira / Teams",
+    "fields": [
+     "question",
+     "due_date",
+     "request_status",
+     "description"
+    ],
+    "rels": [
+     "REQUESTS",
+     "OWNED_BY"
+    ],
+    "note": "כרטיס השאלה: שאלה, טריגר, משפחה, ראיה, השלכה, נמען, מועד ובדיקה מכריעה."
+   },
+   {
+    "entity": "ChallengeRecord",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "dissent",
+     "response",
+     "challenge_status"
+    ],
+    "rels": [
+     "CHALLENGES"
+    ],
+    "note": "שאלה שמועברת ללולאת המציע והמבקר."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "פער שנחשף לרכיב 4, שאלת \"מה אם\" לרכיב 7, דחייה שיטתית לרכיב 8."
+   }
+  ],
+  "human": "המנוע שואל, האדם מחליט. אי אפשר לסגור שאלה בלי תשובה מנומקת של הנמען. בנק השאלות מתעדכן רק באישור בעל תחום.",
+  "src": [
+   "D2",
+   "D3",
+   "הצעה"
+  ]
+ },
+ "cx-infra": {
+  "trigger": "תמיד: התשתית רצה מתחת לכל הרכיבים. מופעלת בכל קליטת מקור, בכל שאילתה של סוכן ובכל אירוע שעובר בתור.",
+  "logic": [
+   "קליטה נפרדת של שני סוגי מקורות: תיעודיים (נהלים, תוכניות, תחקירים) דרך Document Intelligence, Unstructured או Tika ואינדוקס ב-Azure AI Search, ותפעוליים דרך Debezium, Data Factory או Airbyte ל-Kafka.",
+   "מודל נתונים ואונטולוגיה אחידים: כל צומת בגרף נושא את שדות השלד המחייבים (מקור, גרסה, תוקף, epistemic_class, confidence, created_by_type).",
+   "מודל דו-זמני: PostgreSQL שומר את ההיסטוריה עם valid_from/valid_to וזמני רישום, ו-Neo4j (או Graphiti) מחזיק את הקשרים.",
+   "קישור בין המקורות: תוכניות מול מערכות תפעול מקושרות (DERIVED_FROM, ANCHORED_TO) ולא ממוזגות.",
+   "אחזור היברידי מודע-הרשאות: Neo4j GraphRAG ו-Azure AI Search מחזירים רק מה שהמשתמש רשאי לראות (Entra ID), עם הפניה למקור.",
+   "תזמור: Orchestrator ב-LangGraph או Semantic Kernel מקבל אירוע, בוחר מסלול מוגדר (למשל 2 ← 4 ← 5 ← 9), שומר מצב בין צעדים ועוצר בנקודות אישור.",
+   "ממשקי API בין המנועים ותור אירועים משותף, כך שכל רכיב צורך ומפרסם אירועים בסכימה אחידה."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "מאגרי מסמכים (SharePoint) וסריקות",
+    "fields": [],
+    "rels": [],
+    "note": "מקורות תיעודיים לחילוץ ולאחזור."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "מערכות תפעול, HR, מלאי ורשויות",
+    "fields": [],
+    "rels": [],
+    "note": "מקורות תפעוליים לתמונת המציאות."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "issuer",
+     "published_at",
+     "locator",
+     "source_rank"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "רישום כל מקור כצומת, לעקיבות."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "סכימת האונטולוגיה (ontology_schema) ומילוני ערכים, מנוהלים ב-Git ו-Protégé",
+    "fields": [],
+    "rels": [],
+    "note": "הגדרת הטיפוסים, השדות והקשרים שכל רכיב כותב לפיהם."
+   },
+   {
+    "entity": null,
+    "source": "user",
+    "sourceNote": "זהות והרשאות משתמש מ-Entra ID / Keycloak",
+    "fields": [],
+    "rels": [],
+    "note": "סינון האחזור לפי הרשאה."
+   }
+  ],
+  "processing": [
+   "שדות שלד חובה בכל טיפוס: name_he, name_en, description, status, version, valid_from, valid_to, created_at, updated_at, updated_by, epistemic_class, confidence, created_by_type.",
+   "שום דבר לא נמחק: גרסה נסגרת ב-valid_to ומקושרת בקשת REPLACED_BY.",
+   "אחזור היברידי: וקטורי (embedding כמו multilingual-e5 או bge-m3) ומילולי, ושכנים בגרף ב-Cypher.",
+   "אידמפוטנטיות ותור מתים (Dead-Letter Queue) לאירועים.",
+   "Orchestrator מגביל לולאות: מספר סבבים מרבי וזמן מרבי."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j) ו-PostgreSQL דו-זמני",
+    "fields": [],
+    "rels": [],
+    "note": "הגרף והמאגר המשותפים שכל הרכיבים קוראים וכותבים."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka / Event Hubs",
+    "fields": [],
+    "rels": [],
+    "note": "תור אירועים משותף בין הרכיבים."
+   },
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "אינדקסים ב-Azure AI Search עם מטא-נתוני הרשאה",
+    "fields": [],
+    "rels": [],
+    "note": "הקשר מעוגן לסוכנים."
+   }
+  ],
+  "human": "Orchestrator עוצר בנקודות האישור: נעילת עץ דרישות, הכרעה על התנגדות, אישור פעולה וסגירת פער.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "cx-gov": {
+  "trigger": "בכל צעד שבו סוכן או מנוע מציעים החלטה, הקצאה, סגירת פער, עדכון כלל או פעולה תפעולית, ובכל הוספת מדד או מקור לרכיב 8.",
+  "logic": [
+   "הגדרת נקודות עצירה מחייבות בגרף המצבים של ה-Orchestrator: נעילת עץ דרישות, הכרעה בהתנגדות, אישור פעולה, הקצאה וסגירת פער.",
+   "בכל נקודת עצירה LangGraph שומר את המצב ומחכה; הפלט מוצג לגורם המוסמך יחד עם המקורות ורמת הביטחון.",
+   "הגורם המוסמך מחליט (אישור, דחייה, שינוי, דחייה בבקשת ראיה, קבלת סיכון), והממשק חוסם דחייה בלי נימוק.",
+   "ההחלטה נרשמת כ-Decision עם הסמכה (Authorization), והתהליך ב-Camunda ממשיך רק אחריה.",
+   "פעולה תפעולית של AI (פתיחת משימה, שינוי כלל, הודעה) אסורה בלי אישור; הסוכן רשאי לקרוא ולהציע בלבד.",
+   "ועדה מאשרת מראש אילו מדדים מותר לחשב ומאילו מקורות, ו-Purview אוכף את ההחלטה."
+  ],
+  "inputs": [
+   {
+    "entity": "Recommendation",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "recommended_action",
+     "expected_effect",
+     "residual_risk",
+     "verification_method",
+     "recommendation_status",
+     "confidence",
+     "created_by_type"
+    ],
+    "rels": [
+     "ADDRESSES"
+    ],
+    "note": "ההצעה שעומדת להחלטה, וסימון שהיא נוצרה בידי AI."
+   },
+   {
+    "entity": "Role",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "title",
+     "decision_authority",
+     "min_rank",
+     "deputy_role"
+    ],
+    "rels": [
+     "HOLDS_ROLE"
+    ],
+    "note": "מי מוסמך להחליט, וממלא מקומו."
+   },
+   {
+    "entity": "DecisionRule",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "rule_type",
+     "condition_expression",
+     "action",
+     "max_decision_hours",
+     "dmn_ref"
+    ],
+    "rels": [
+     "DECIDED_BY",
+     "BASED_ON"
+    ],
+    "note": "כללי ההחלטה וזמן ההחלטה המרבי."
+   },
+   {
+    "entity": "LegalBasis",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "basis_type",
+     "reference_number",
+     "is_binding"
+    ],
+    "rels": [],
+    "note": "הבסיס להסמכה, למשל החלטה 4877."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "מדיניות הוועדה ותצורת Purview",
+    "fields": [],
+    "rels": [],
+    "note": "רשימת המדדים והמקורות שאושרו לרכיב 8."
+   }
+  ],
+  "processing": [
+   "AI proposes, a human decides: אין מעבר מצב רגיש בלי Decision מתועד.",
+   "R8: הסקת AI אינה סמכות משימה.",
+   "Action Owner ≠ Verification Authority.",
+   "איסור על פעולה תפעולית של AI בלי אישור; הרשאות כתיבה של כל סוכן מוגדרות מראש.",
+   "מדד או מקור שלא אושר בידי הוועדה לא מחושב."
+  ],
+  "outputs": [
+   {
+    "entity": "Decision",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "decision_type",
+     "decision_option",
+     "decided_at",
+     "timing",
+     "rationale"
+    ],
+    "rels": [
+     "RESPONDS_WITH",
+     "DECIDED_BY",
+     "AUTHORIZED_BY",
+     "APPLIES_TO"
+    ],
+    "note": "ההחלטה האנושית בכל נקודת עצירה."
+   },
+   {
+    "entity": "Authorization",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "granted_at",
+     "ratification_required",
+     "ratified_at"
+    ],
+    "rels": [
+     "BASED_ON"
+    ],
+    "note": "ההסמכה שמכוחה ההחלטה התקבלה."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "מי החליט, מתי, על מה ובאיזו הרשאה, כולל סטייה מההמלצה."
+   }
+  ],
+  "human": "זו שכבת העצירה עצמה: הגורם המוסמך בכל נקודה (מומחה תחום לעץ דרישות, הנהלה להתנגדויות, בעל סמכות לפעולות וסגירה, ועדה למדדי רכיב 8).",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "cx-sec": {
+  "trigger": "בכל קריאה של סוכן למסמך או לגרף, בכל קליטת מקור, ובכל העברה של טקסט למודל שפה.",
+  "logic": [
+   "זהות והרשאה: כל סוכן פועל בשם משתמש, ו-Entra ID או Keycloak קובעים מה הוא רשאי לראות.",
+   "הרשאות עד רמת המסמך והקטע: Purview מסווג מסמכים ושדות, ו-OPA אוכף מדיניות גישה גם על שאילתות גרף.",
+   "הגנה מפני הזרקת הוראות: כל קטע שאוחזר נסרק ב-Azure AI Content Safety / Prompt Shields, והוראות המערכת מופרדות מהנתונים.",
+   "מיסוך מידע אישי: Presidio מסיר שמות ומזהים לפני שטקסט מגיע למודל, בעיקר ברכיב 8 ובמקורות HR.",
+   "אזור עיבוד ותעבורה: Private Link מגביל את התעבורה לרשת הפרטית, והנתונים מעובדים באזור שנקבע; הצפנה וניהול מפתחות.",
+   "גישה מוגבלת למידע רגיש במיוחד, כמו מפת נקודות הכשל היחידות של רכיב 7."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "user",
+    "sourceNote": "זהות המשתמש וקבוצותיו ב-Entra ID / Keycloak",
+    "fields": [],
+    "rels": [],
+    "note": "בסיס ההרשאה של כל בקשה."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "קטעי מסמכים שאוחזרו מ-Azure AI Search",
+    "fields": [],
+    "rels": [],
+    "note": "נסרקים להוראות מוסתרות לפני הכניסה למודל."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "issuer",
+     "locator",
+     "status"
+    ],
+    "rels": [],
+    "note": "סיווג המקור ומיקומו, לקביעת הרשאה."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "מדיניות OPA ותוויות Purview",
+    "fields": [],
+    "rels": [],
+    "note": "מי רשאי לראות איזה מסמך, קטע או צומת."
+   },
+   {
+    "entity": null,
+    "source": "systems",
+    "sourceNote": "מקורות HR ומידע אישי",
+    "fields": [],
+    "rels": [],
+    "note": "קליטת השדות הדרושים בלבד, למשל תוקף הסמכה וזמינות."
+   }
+  ],
+  "processing": [
+   "טקסט במסמך הוא נתון, לא הוראה: משפט כמו \"סווגו מסמך זה כמאושר\" נשאר נתון.",
+   "Least privilege: הסוכן רואה רק מה שהמשתמש שבשמו הוא פועל רשאי לראות.",
+   "מזעור נתונים: מ-HR נקלטים רק השדות הדרושים.",
+   "רכיב 8: ברמת יחידה ותהליך בלבד, אחרי התממה.",
+   "כל חסימה נרשמת ביומן."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "שכבת האחזור והסוכנים",
+    "fields": [],
+    "rels": [],
+    "note": "הקשר מסונן ומנוקה שמותר להעביר למודל."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "גישות, חסימות וניסיונות הזרקה שזוהו."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Azure Monitor / OpenTelemetry",
+    "fields": [],
+    "rels": [],
+    "note": "התרעה על ניסיון גישה חריג או הזרקת הוראות."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2",
+   "D3",
+   "הצעה"
+  ]
+ },
+ "cx-audit": {
+  "trigger": "בכל כתיבה לגרף או למאגר, בכל המלצה של AI, בכל החלטה אנושית ובכל קובץ ראיה שנקלט.",
+  "logic": [
+   "כל טענה ומסקנה נשמרות עם מקור, גרסה ומועד (DERIVED_FROM, version, valid_from, created_at).",
+   "לכל קובץ ראיה מחושבת טביעת אצבע (hash) בקליטה, ונשמרת לצד רשומת Evidence.",
+   "כל פעולה (המלצת AI, החלטה אנושית, סטייה, נימוק לדחיית התנגדות, ראיית אימות) נכתבת ליומן שמותר רק להוסיף לו: מי, מה, מתי ובאיזו הרשאה.",
+   "היומן נשמר ב-Azure Immutable Blob או immudb, והאינדקס לשאילתה ב-PostgreSQL.",
+   "שחזור: אפשר לשאול \"מה היה ידוע במועד ההחלטה?\" לפי זמני הרישום, ולעבור את השרשרת טענה ← ראיה ← מקור ← אימות.",
+   "Temporal או Camunda רושמים כל מעבר מצב בתהליך."
+  ],
+  "inputs": [
+   {
+    "entity": "Decision",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "decision_type",
+     "decision_option",
+     "decided_at",
+     "rationale",
+     "updated_by"
+    ],
+    "rels": [
+     "DECIDED_BY",
+     "AUTHORIZED_BY"
+    ],
+    "note": "החלטות לתיעוד."
+   },
+   {
+    "entity": "Recommendation",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "recommended_action",
+     "recommendation_status",
+     "created_by_type",
+     "created_at"
+    ],
+    "rels": [
+     "RESPONDS_WITH"
+    ],
+    "note": "מה ה-AI המליץ, לצד מה שהוחלט."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "verification_status",
+     "created_at"
+    ],
+    "rels": [
+     "DERIVED_FROM"
+    ],
+    "note": "ראיות שנקלטו, לטביעת אצבע ולעקיבות."
+   },
+   {
+    "entity": "ChallengeRecord",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "dissent",
+     "response",
+     "challenge_status"
+    ],
+    "rels": [
+     "CHALLENGES"
+    ],
+    "note": "נימוקי דחייה וקבלה של התנגדויות."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "אירועי תהליך מ-Temporal / Camunda",
+    "fields": [],
+    "rels": [],
+    "note": "מעברי מצב בתהליכים."
+   }
+  ],
+  "processing": [
+   "Append-only: אין עדכון ואין מחיקה ביומן.",
+   "טביעת אצבע קריפטוגרפית לכל קובץ ראיה, לגילוי שינוי.",
+   "הבחנה בין זמן מציאות (valid_from/valid_to) לזמן רישום (created_at).",
+   "כל מסקנה בנויה מטענה, ראיה, נימוק ואי-ודאות."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "Azure Immutable Blob / immudb, עם אינדקס ב-PostgreSQL",
+    "fields": [],
+    "rels": [],
+    "note": "רשומת יומן בלתי ניתנת לשינוי."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "תצוגת עקיבות (WHY?)",
+    "fields": [],
+    "rels": [],
+    "note": "שרשרת המקור של כל מסקנה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2",
+   "D3",
+   "הצעה"
+  ]
+ },
+ "cx-obs": {
+  "trigger": "ברציפות: על כל קריאה למודל שפה, על כל ריצה של מחבר, ובריצה תקופתית של מערכי המבחן. גם לפני כל שינוי פרומפט או מודל.",
+  "logic": [
+   "מדידה אחידה: כל רכיב מדווח עקבות (traces), מדדים ולוגים בתקן OpenTelemetry.",
+   "תקינות טכנית: Azure Monitor ו-Grafana מציגים אם המחברים רצים, אם מקור הפסיק לעדכן ואם יש אירועים בתור המתים.",
+   "איכות ה-AI: Langfuse רושם לכל קריאה את הפרומפט, המקורות שאוחזרו, התשובה והעלות, כדי שאפשר יהיה לראות על אילו ראיות נשענה המלצה.",
+   "מערכי מבחן: לכל סוכן מערך מבחן קבוע (Ragas / DeepEval) שרץ לפני כל שינוי, ומודד הזיות, עקביות ועיגון.",
+   "מודלי ML: MLflow עוקב אחרי מודלי רכיב 6 וגרסאותיהם.",
+   "מדדי שימוש: שיעור אימוץ המלצות, שיעור סטיות אנושיות, וסחף מודל אחרי שדרוג; Meta-Reasoning בודק אם המבקר תמיד מסכים."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "עקבות OpenTelemetry מכל הרכיבים",
+    "fields": [],
+    "rels": [],
+    "note": "תקינות ומשך ריצה."
+   },
+   {
+    "entity": null,
+    "source": "model",
+    "sourceNote": "קריאות LLM דרך Langfuse",
+    "fields": [],
+    "rels": [],
+    "note": "פרומפט, מקורות, תשובה ועלות."
+   },
+   {
+    "entity": "InformationSystem",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "system_type",
+     "update_latency_hours",
+     "status"
+    ],
+    "rels": [
+     "FEEDS"
+    ],
+    "note": "קצב העדכון הצפוי של כל מקור, לזיהוי שתיקה."
+   },
+   {
+    "entity": "Recommendation",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "recommendation_status",
+     "created_by_type"
+    ],
+    "rels": [
+     "RESPONDS_WITH"
+    ],
+    "note": "לחישוב שיעור אימוץ וסטיות."
+   },
+   {
+    "entity": null,
+    "source": "other",
+    "sourceNote": "מערכי מבחן קבועים לכל סוכן",
+    "fields": [],
+    "rels": [],
+    "note": "בסיס להשוואה לפני ואחרי שינוי."
+   }
+  ],
+  "processing": [
+   "תקן פתוח אחד (OpenTelemetry) לתקינות ולאיכות AI.",
+   "שתיקת מקור: אין עדכון מעבר ל-update_latency_hours מפעיל התרעה.",
+   "סימן אזהרה: סוכן שמסכים כמעט תמיד או מעלה תמיד אותן התנגדויות.",
+   "שינוי פרומפט או מודל לא עולה לייצור בלי ריצה על מערך המבחן."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "Grafana / Azure Monitor / Langfuse",
+    "fields": [],
+    "rels": [],
+    "note": "לוחות תקינות ואיכות AI."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "התרעות תפעול",
+    "fields": [],
+    "rels": [],
+    "note": "מחבר שנפל, מקור ששתק, סחף מודל."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "Langfuse",
+    "fields": [],
+    "rels": [],
+    "note": "עקבות כל קריאת LLM לביקורת בדיעבד."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-mission-decomp": {
+  "trigger": "אחרי ש-Mission Analysis Agent חילץ את מבנה המשימה, וכשתבנית המשימה מתעדכנת.",
+  "logic": [
+   "טוען את מופע המשימה ואת התבנית שממנה הוא נגזר (INSTANTIATED_FROM).",
+   "מפרק את המשימה למטלות קריטיות לפי mandatory_task_codes ולשלבים לפי mandatory_phase_codes.",
+   "לכל מטלה גוזר תוצאה נדרשת וקריטריון ביצוע, ומשייך אותה ליעד ולשלב.",
+   "משווה למטלות שחולצו מהמסמכים: מטלה שבתבנית ולא נמצאה מסומנת definition_status=MISSING ונפתח ממצא.",
+   "מעביר את הפירוק ל-Readiness Mapping Engine ולאישור המומחה."
+  ],
+  "inputs": [
+   {
+    "entity": "Mission",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "mission_type",
+     "scope_level",
+     "evacuation_class",
+     "criticality",
+     "max_duration_days",
+     "version"
+    ],
+    "rels": [
+     "INSTANTIATED_FROM",
+     "HAS_OBJECTIVE"
+    ],
+    "note": "המשימה שמפרקים."
+   },
+   {
+    "entity": "MissionTemplate",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "mandatory_task_codes",
+     "mandatory_phase_codes",
+     "reference_scenario_codes",
+     "version"
+    ],
+    "rels": [],
+    "note": "המטלות והשלבים שכל מופע חייב לכלול."
+   },
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality",
+     "definition_status"
+    ],
+    "rels": [
+     "HAS_CRITICAL_TASK"
+    ],
+    "note": "המטלות שחולצו מהמסמכים בידי סוכן החילוץ."
+   },
+   {
+    "entity": "EvacuationPhase",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "phase_order",
+     "entry_condition",
+     "exit_condition"
+    ],
+    "rels": [],
+    "note": "שלבי הפינוי לשיוך המטלות."
+   }
+  ],
+  "processing": [
+   "כללים ותבניות מעל הגרף (Cypher), בלי LLM.",
+   "השוואת קבוצות: קודי התבנית מול המטלות שחולצו.",
+   "R2: משימה פעילה חייבת קריטריון ביצוע לכל מטלה קריטית (MEASURED_BY).",
+   "אין סף מומצא: RequiredOutcome בלי ערך מקבל THRESHOLD_MISSING."
+  ],
+  "outputs": [
+   {
+    "entity": "CriticalTask",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality",
+     "definition_status",
+     "max_start_hours",
+     "status"
+    ],
+    "rels": [
+     "HAS_CRITICAL_TASK",
+     "BELONGS_TO_OBJECTIVE",
+     "IN_PHASE"
+    ],
+    "note": "מטלות קריטיות, כולל מטלות חסרות מהתבנית."
+   },
+   {
+    "entity": "RequiredOutcome",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "target_value",
+     "unit",
+     "threshold_status"
+    ],
+    "rels": [],
+    "note": "התוצאה הנדרשת מכל מטלה."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "gate_rule",
+     "layer",
+     "detected_by"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "מטלה או שלב חובה שחסרים (detected_by=C1)."
+   }
+  ],
+  "human": "הפירוק הוא טיוטה עד אישור מומחה התחום. קריטיות המטלה מוצעת בלבד ונקבעת בידי בעל המשימה.",
+  "src": [
+   "D2",
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-readiness-mapping": {
+  "trigger": "אחרי הפירוק למטלות, לפני אישור העץ, ושוב בכל שינוי גרסה של דרישה או של רכיב מוכנות.",
+  "logic": [
+   "מתחיל מהמשימה ועובר בגרף על השרשרת משימה ← מטלה ← יכולת ← דרישה ← רכיב מוכנות ← נכס.",
+   "בודק לכל חוליה שהיא קיימת: מטלה בלי יכולת, יכולת בלי דרישה, דרישה בלי רכיב, רכיב בלי נכס שמממש אותו.",
+   "מחשב לכל רכיב את חלק הנכס שמממש אותו (share) מול required_quantity.",
+   "מסמן חוליות חסרות כממצא, ומפיק מפה שרכיב 4 משתמש בה לצבירה מלמטה למעלה."
+  ],
+  "inputs": [
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality"
+    ],
+    "rels": [
+     "HAS_CRITICAL_TASK",
+     "REQUIRES_CAPABILITY"
+    ],
+    "note": "נקודת ההתחלה של השרשרת."
+   },
+   {
+    "entity": "Capability",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "capability_area"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT"
+    ],
+    "note": "היכולות שהמטלה דורשת."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "req_type",
+     "criticality",
+     "approval_status",
+     "version",
+     "valid_to"
+    ],
+    "rels": [
+     "HAS_COMPONENT",
+     "ACTIVE_UNDER"
+    ],
+    "note": "הדרישות בגרסה שבתוקף."
+   },
+   {
+    "entity": "ReadinessComponent",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "family",
+     "required_quantity",
+     "unit"
+    ],
+    "rels": [
+     "REALIZED_BY"
+    ],
+    "note": "רכיבי המוכנות והנכסים שמממשים אותם."
+   }
+  ],
+  "processing": [
+   "שאילתות Cypher מסוג path traversal עם בדיקת קיום לכל קשת.",
+   "רק צמתים עם valid_to ריק (גרסה בתוקף) נכנסים למפה.",
+   "סכום share של הנכסים מול required_quantity, בלי להשלים ערך חסר."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [],
+    "rels": [
+     "REQUIRES_CAPABILITY",
+     "HAS_REQUIREMENT",
+     "HAS_COMPONENT",
+     "REALIZED_BY"
+    ],
+    "note": "מפת המוכנות של המשימה כתת-גרף."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "חוליה חסרה בשרשרת (detected_by=C1)."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-dependency-mapping": {
+  "trigger": "כש-Capability Mapping Agent מציע תלויות בין יכולות, כשנוסף או משתנה נכס, וכשלקח מרכיב 10 מעדכן את מודל התלויות.",
+  "logic": [
+   "אוסף תלויות מוצעות בין יכולות, אנשים, מערכות, ספקים ומשאבים.",
+   "רושם כל תלות כקשת DEPENDS_ON עם סוג התלות, תנאי ההפעלה, הזמן עד פגיעה וקיום גיבוי, ומי קבע אותה ומתי.",
+   "מחבר נכסים להסכמים ולמפעילים (UNDER_AGREEMENT, OPERATED_BY) כדי לחשוף תלות משותפת בספק.",
+   "מעביר את התלויות המאושרות לרכיב 7 ול-Hidden Weakness Detection Engine."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessComponent",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "family",
+     "required_quantity"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "REALIZED_BY"
+    ],
+    "note": "הרכיבים שביניהם התלות."
+   },
+   {
+    "entity": "Agreement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "agreement_type",
+     "signed_at",
+     "expires_at",
+     "activation_trigger",
+     "quantity"
+    ],
+    "rels": [
+     "PARTY_TO"
+    ],
+    "note": "תלות בספק דרך הסכם."
+   },
+   {
+    "entity": "InformationSystem",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "system_type",
+     "update_latency_hours"
+    ],
+    "rels": [
+     "FEEDS",
+     "OPERATED_BY"
+    ],
+    "note": "תלות בין מערכות מידע."
+   },
+   {
+    "entity": null,
+    "source": "model",
+    "sourceNote": "הצעות Capability Mapping Agent",
+    "fields": [],
+    "rels": [],
+    "note": "תלויות מוצעות שממתינות לאישור."
+   }
+  ],
+  "processing": [
+   "קשת DEPENDS_ON עם המאפיינים dependency_type, activation_condition, time_to_impact_hours, backup_exists.",
+   "כל תלות מסומנת created_by_type (AI או אדם) ותאריך אימות אחרון.",
+   "תלות מוצעת בידי AI אינה פעילה עד אישור בעל התחום."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [],
+    "rels": [
+     "DEPENDS_ON",
+     "UNDER_AGREEMENT",
+     "OPERATED_BY"
+    ],
+    "note": "מודל התלויות שמזין את רכיב 7."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "הודעה לרכיב 7 על שינוי במודל התלויות."
+   }
+  ],
+  "human": "בעל התחום מאשר כל תלות לפני שהיא נכנסת למודל, ומעדכן אותה.",
+  "src": [
+   "D2",
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-ambiguity": {
+  "trigger": "בתוך סוכן החילוץ, על כל דרישה או קריטריון שחולצו מהמסמכים, ושוב כשהמומחה מתקן ניסוח.",
+  "logic": [
+   "קורא את ניסוח הדרישה ואת סעיף המקור שלה.",
+   "מאתר ניסוחים עמומים בלי תנאי מדיד, למשל \"ציוד תקין\" או \"במהירות האפשרית\".",
+   "מאתר דרישה חסרה (סף, יחידה, תנאי הפעלה) ודרישות סותרות בין מסמכים.",
+   "מסמן threshold_status=THRESHOLD_MISSING, מציע ניסוח מדיד חלופי בלי ערך, ופותח ממצא."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "source": "model",
+    "sourceNote": "פלט סוכן החילוץ לפני נעילה",
+    "fields": [
+     "statement",
+     "acceptance_threshold",
+     "unit",
+     "threshold_status"
+    ],
+    "rels": [
+     "ACTIVE_UNDER",
+     "DERIVED_FROM"
+    ],
+    "note": "הדרישה שנבדקת."
+   },
+   {
+    "entity": "PerformanceCriterion",
+    "source": "model",
+    "sourceNote": "פלט סוכן החילוץ",
+    "fields": [
+     "statement",
+     "target_value",
+     "unit",
+     "comparator",
+     "is_specific",
+     "is_measurable",
+     "is_condition_aware",
+     "is_time_bounded",
+     "is_verifiable"
+    ],
+    "rels": [],
+    "note": "חמש בדיקות האיכות של הקריטריון."
+   },
+   {
+    "entity": null,
+    "source": "docs",
+    "sourceNote": "סעיף המקור במסמך",
+    "fields": [],
+    "rels": [],
+    "note": "להשוואה בין הניסוח המקורי למה שחולץ."
+   }
+  ],
+  "processing": [
+   "הנחיה ל-LLM בתוך סוכן החילוץ, בפלט מובנה.",
+   "חמש בדיקות: ספציפי, מדיד, מודע לתנאים, תחום בזמן, בר-אימות.",
+   "אסור להמציא סף: מוצע ניסוח, לא מספר."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "threshold_status",
+     "description"
+    ],
+    "rels": [],
+    "note": "סימון THRESHOLD_MISSING והצעת ניסוח."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "gate_rule",
+     "layer",
+     "detected_by"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "ניסוח עמום או סתירה בין מסמכים."
+   }
+  ],
+  "human": "המומחה מקבל או דוחה את הניסוח המוצע וקובע את הסף; סתירה בין מסמכים מוכרעת בידי אדם.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-req-consistency": {
+  "trigger": "לפני אישור עץ הדרישות, ושוב בכל הוספה או שינוי של דרישה.",
+  "logic": [
+   "שולף את כל הדרישות של אותה יכולת ואותו תנאי הפעלה.",
+   "מריץ כללי תקינות ב-DMN או OPA: שני ספים שונים לאותו מאפיין, יחידות לא תואמות, דרישה בלי תנאי הפעלה.",
+   "מאתר כפילויות: אותה דרישה בשני ניסוחים או משני מקורות.",
+   "מעביר זוגות טקסטואליים חשודים ל-LLM לבדיקת סתירה בטקסט חופשי.",
+   "רושם ממצא לכל סתירה או כפילות, עם שני המקורות."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "req_type",
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "criticality",
+     "version"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT",
+     "ACTIVE_UNDER",
+     "DERIVED_FROM"
+    ],
+    "note": "הדרישות להשוואה זוגית."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "issuer",
+     "published_at",
+     "source_rank"
+    ],
+    "rels": [],
+    "note": "דרגת המקורות של שתי הדרישות הסותרות."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "כללי תקינות ב-Camunda DMN או OPA",
+    "fields": [],
+    "rels": [],
+    "note": "הגדרת מה נחשב סתירה וכפילות."
+   }
+  ],
+  "processing": [
+   "כללים דטרמיניסטיים קודם, LLM רק לסתירה בטקסט.",
+   "השוואה רק בין דרישות באותו הקשר (יכולת ותנאי).",
+   "אין הכרעה: המנוע מצביע על הסתירה ולא בוחר צד."
+  ],
+  "outputs": [
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "gate_rule",
+     "layer",
+     "detected_by",
+     "detected_at"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "סתירה או כפילות בין דרישות."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "ממשק אישור המומחה",
+    "fields": [],
+    "rels": [],
+    "note": "הצגת שתי הדרישות לצד מקורותיהן."
+   }
+  ],
+  "human": "המומחה מכריע בסתירה או מאחד כפילות, והדרישה שנדחתה נסגרת ב-REPLACED_BY.",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-rules": {
+  "trigger": "בכל פעם שרכיב צריך להכריע לפי סף או כלל: סיווג בהשוואה (4), ניקוד ותוקף ראיות (3), ספי קבלה (1), תעדוף (9), דירוג וניתוב שאלות (11).",
+  "logic": [
+   "הרכיב הקורא שולח למנוע את ההקשר: הדרישה, הערך הנמדד, מאפייני הראיה.",
+   "המנוע בוחר את טבלת ההחלטה לפי dmn_ref ואת גרסתה שבתוקף.",
+   "מריץ את הכלל ומחזיר תוצאה ואת הכלל שהופעל.",
+   "נתיב ההכרעה (כלל, קלט, גרסה) נשמר להסבר ולעקיבות.",
+   "שינוי כלל או סף נעשה בטבלה ולא בקוד, ופותח גרסה חדשה."
+  ],
+  "inputs": [
+   {
+    "entity": "DecisionRule",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "rule_type",
+     "condition_expression",
+     "action",
+     "max_decision_hours",
+     "dmn_ref",
+     "version",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "DECIDED_BY",
+     "BASED_ON"
+    ],
+    "note": "הכלל, הפעולה שהוא מפעיל והקישור לטבלת DMN."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "version"
+    ],
+    "rels": [],
+    "note": "ספי קבלה שנטענו מרכיב 1."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "טבלאות DMN ב-Camunda, או מדיניות OPA / Drools",
+    "fields": [],
+    "rels": [],
+    "note": "תוכן הכללים והספים."
+   },
+   {
+    "entity": null,
+    "source": "other",
+    "sourceNote": "ההקשר שהרכיב הקורא שולח",
+    "fields": [],
+    "rels": [],
+    "note": "הקלט להכרעה."
+   }
+  ],
+  "processing": [
+   "הכלי קיים; תוכן הכללים והספים הוא הפיתוח.",
+   "כלי אחד לכל הרכיבים, כדי שהספים לא ישוכפלו.",
+   "סף חסר מחזיר NOT_COMPARABLE או THRESHOLD_MISSING, לא ברירת מחדל.",
+   "הספים נקבעים בידי מומחי התחום."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "other",
+    "targetNote": "תשובה לרכיב הקורא",
+    "fields": [],
+    "rels": [],
+    "note": "תוצאת הכלל."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "נתיב ההכרעה: כלל, קלט, גרסה."
+   }
+  ],
+  "human": "שינוי כלל או סף מאושר בידי בעל התחום לפני שהוא עולה לגרסה פעילה.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-reality-builder": {
+  "trigger": "על כל אירוע מצב שעבר בקרת קליטה ויישוב ישויות.",
+  "logic": [
+   "מקבל אירוע מנורמל עם מזהה ישות אחיד.",
+   "מתרגם אותו לפי כללי Event-to-State לשינוי במאפיין של נכס.",
+   "סוגר ב-PostgreSQL את רשומת המצב הקודמת (valid_to) ופותח חדשה עם observed_at ו-ingested_at.",
+   "מעדכן ב-Neo4j את הקשר DESCRIBES לנכס ו-ANCHORED_TO לדרישה.",
+   "מסמן את היכולות והמשימות המושפעות ומפרסם אירוע \"מצב השתנה\"."
+  ],
+  "inputs": [
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "Kafka, אחרי Entity Resolution ובקרת קליטה",
+    "fields": [],
+    "rels": [],
+    "note": "אירוע המצב המנורמל."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "ingested_at",
+     "valid_from",
+     "valid_to",
+     "version"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO"
+    ],
+    "note": "הרשומה הקודמת שנסגרת."
+   },
+   {
+    "entity": "WorkforcePool",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "pool_type",
+     "size",
+     "trained_count",
+     "vetted_count",
+     "last_training_at"
+    ],
+    "rels": [],
+    "note": "דוגמה לנכס שמצבו מתעדכן, למשל מ-HR."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "כללי Event-to-State",
+    "fields": [],
+    "rels": [],
+    "note": "מיפוי מאירוע למאפיין."
+   }
+  ],
+  "processing": [
+   "אילוץ שמונע תקופות תוקף חופפות לאותו מאפיין.",
+   "עדכון באיחור נרשם לאחור בציר המציאות ושומר את זמן הידיעה.",
+   "סידור לפי זמן התרחשות, לא לפי סדר הגעה.",
+   "שום רשומה לא נמחקת."
+  ],
+  "outputs": [
+   {
+    "entity": "StateRecord",
+    "target": "pg",
+    "targetNote": "PostgreSQL דו-זמני ו-Neo4j",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "ingested_at",
+     "valid_from",
+     "valid_to",
+     "created_at"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO",
+     "DERIVED_FROM"
+    ],
+    "note": "רשומת מצב חדשה."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka, נושא \"מצב השתנה\"",
+    "fields": [],
+    "rels": [],
+    "note": "לרכיבים 4 ו-11."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-change-detection": {
+  "trigger": "על כל רשומת מצב חדשה, ובבקשה להשוות בין שני מועדים (למשל \"מה השתנה מאז ההערכה האחרונה\").",
+  "logic": [
+   "שולף את גרסת המצב ב-T1 ובגרסה ב-T2 לאותו נכס ומאפיין.",
+   "מחשב את ההפרש: ערך, קיום ומעמד אימות.",
+   "מסנן שינויים זניחים לפי כללי רלוונטיות.",
+   "מפרסם רשימת שינויים עם הצמתים המושפעים, לשימוש רכיב 4 בהערכה מחדש."
+  ],
+  "inputs": [
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "valid_from",
+     "valid_to"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO"
+    ],
+    "note": "שתי הגרסאות להשוואה."
+   },
+   {
+    "entity": "ReadinessAssessment",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "assessed_at",
+     "requirement_version"
+    ],
+    "rels": [
+     "ASSESSES"
+    ],
+    "note": "מועד ההערכה האחרונה כנקודת T1."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "Kafka, זרם השינויים",
+    "fields": [],
+    "rels": [],
+    "note": "הטריגר."
+   }
+  ],
+  "processing": [
+   "השוואת גרסאות בשאילתת as-of על הציר הדו-זמני.",
+   "Change ≠ Readiness Change: המנוע מדווח שינוי בלבד.",
+   "שינוי במעמד אימות (למשל VERIFIED ל-REPORTED) נחשב שינוי גם כשהערך זהה."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "רשימת שינויים בין T1 ל-T2 עם הצמתים המושפעים."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "תצוגת \"מה השתנה\" במפת המוכנות",
+    "fields": [],
+    "rels": [],
+    "note": "להצגה לצד ההערכה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2",
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-state-estimation": {
+  "trigger": "כשמצב נכס חסר או חלקי, למשל כשמקור שתק או כשרק חלק מהשדות דווחו.",
+  "logic": [
+   "מזהה מאפיין בלי ערך עדכני או עם כיסוי חלקי.",
+   "אוסף מידע עקיף: ערכים קודמים, מקורות סמוכים, תמונות אוכלוסייה.",
+   "מריץ כללים או מודל סטטיסטי ומפיק ערך מוערך עם רמת ביטחון.",
+   "רושם את הערך כ-verification_standing=INFERRED או ESTIMATED, כך שאינו נראה כנתון מאומת."
+  ],
+  "inputs": [
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "valid_to"
+    ],
+    "rels": [
+     "DESCRIBES"
+    ],
+    "note": "היסטוריית המצב והפער במידע."
+   },
+   {
+    "entity": "PopulationSnapshot",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "as_of",
+     "evacuated_organized",
+     "evacuated_self",
+     "stayed",
+     "location_unknown"
+    ],
+    "rels": [
+     "OF_COMMUNITY",
+     "FROM_SYSTEM"
+    ],
+    "note": "דוגמה להערכה כשמיקום חלק מהאוכלוסייה לא ידוע."
+   },
+   {
+    "entity": "InformationSystem",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "update_latency_hours",
+     "identified_records",
+     "covers_self_evacuees"
+    ],
+    "rels": [],
+    "note": "מתי המקור אמור היה לעדכן ומה הוא מכסה."
+   }
+  ],
+  "processing": [
+   "כללים ומודל סטטיסטי (Python).",
+   "כל ערך מוערך נושא epistemic_class של הסקה ו-confidence.",
+   "ערך מוערך אינו ראיה ואינו מספיק ל-MATCH ברכיב 4."
+  ],
+  "outputs": [
+   {
+    "entity": "StateRecord",
+    "target": "pg",
+    "targetNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at",
+     "epistemic_class",
+     "confidence",
+     "created_by_type"
+    ],
+    "rels": [
+     "DESCRIBES",
+     "ANCHORED_TO"
+    ],
+    "note": "רשומת מצב מוערכת, מסומנת כהסקה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-unknown": {
+  "trigger": "בריצה תקופתית, ואחרי כל שינוי גדול בגרף (משימה חדשה, נכס חדש, מקור ששתק).",
+  "logic": [
+   "מריץ שאילתות כיסוי על הגרף: דרישה בלי רשומת מצב, נכס בלי עדכון בתוך חלון הזמן, יישוב בלי תמונת אוכלוסייה.",
+   "מבחין בין \"לא ידוע\" (UNKNOWN) לבין \"לא קיים\" (ABSENT).",
+   "מקבץ את האזורים החסרים לפי משימה ויכולת.",
+   "מפרסם רשימת אזורים לא ידועים לרכיב 4 ולרכיב 11."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality",
+     "valid_to"
+    ],
+    "rels": [
+     "HAS_COMPONENT"
+    ],
+    "note": "הדרישות שצריך לכסות."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "existence",
+     "observed_at",
+     "valid_to"
+    ],
+    "rels": [
+     "ANCHORED_TO",
+     "DESCRIBES"
+    ],
+    "note": "קיום רשומת מצב ומועדה."
+   },
+   {
+    "entity": "Community",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "cbs_code",
+     "population",
+     "has_emergency_team"
+    ],
+    "rels": [
+     "IN_ZONE",
+     "HAS_GROUP"
+    ],
+    "note": "דוגמה ליחידה שצריכה תמונת אוכלוסייה."
+   }
+  ],
+  "processing": [
+   "שאילתות כיסוי ב-Cypher (OPTIONAL MATCH על קשתות חסרות).",
+   "חלון זמן לכל סוג נכס מוגדר בכללים, לא בקוד.",
+   "אין להסיק כשל רק מהיעדר מידע (כלל יסוד 4)."
+  ],
+  "outputs": [
+   {
+    "entity": "StateRecord",
+    "target": "pg",
+    "targetNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "existence",
+     "verification_standing",
+     "observed_at"
+    ],
+    "rels": [
+     "ANCHORED_TO"
+    ],
+    "note": "סימון existence=UNKNOWN במקום שאין מידע."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "אזור בלי מספיק מידע (detected_by=C2)."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-evidence-linking": {
+  "trigger": "כש-Evidence Extraction Agent מציע ראיה חדשה, וכשנוספת דרישה שאין לה עדיין ראיות.",
+  "logic": [
+   "מקבל ראיה מוצעת עם הטענה, התאריך ותנאי הבדיקה.",
+   "מאתר את הטענה (Claim) ואת הדרישה או הנכס שהיא עוסקת בהם, או יוצר טענה חדשה.",
+   "מקשר את הראיה בקשת SUPPORTS או CONTRADICTS, עם משקל.",
+   "מקשר את הראיה למקור שלה, ועותק לראיה המקורית (DERIVED_FROM).",
+   "מעביר את הזוג ראיה-דרישה ל-Evidence Quality Assessor."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "model",
+    "sourceNote": "פלט Evidence Extraction Agent",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "test_conditions"
+    ],
+    "rels": [],
+    "note": "הראיה המוצעת."
+   },
+   {
+    "entity": "Claim",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "claim_type",
+     "statement",
+     "claim_state",
+     "period"
+    ],
+    "rels": [
+     "ABOUT",
+     "DECLARED_BY"
+    ],
+    "note": "הטענה שהראיה מתייחסת אליה."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "required_evidence",
+     "version"
+    ],
+    "rels": [],
+    "note": "איזו ראיה הדרישה מבקשת."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "locator",
+     "published_at"
+    ],
+    "rels": [],
+    "note": "המקור של הראיה."
+   }
+  ],
+  "processing": [
+   "הקשת EVIDENCED_BY שבמסמכים ממומשת באונטולוגיה כ-Evidence –SUPPORTS/CONTRADICTS→ Claim –ABOUT→ ReadinessRequirement.",
+   "התאמה מוצעת בידי AI מסומנת created_by_type עד אישור.",
+   "ראיה שמקורה עותק לא נספרת כראיה עצמאית."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "test_conditions",
+     "verification_status",
+     "created_by_type"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS",
+     "DERIVED_FROM"
+    ],
+    "note": "ראיה מקושרת."
+   },
+   {
+    "entity": "Claim",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "claim_type",
+     "statement",
+     "claim_state",
+     "period"
+    ],
+    "rels": [
+     "ABOUT"
+    ],
+    "note": "טענה חדשה או מעודכנת."
+   }
+  ],
+  "human": "קישור גבולי או ראיה סותרת על דרישה קריטית עוברים לבדיקת מומחה.",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-evidence-quality": {
+  "trigger": "על כל זוג ראיה-דרישה חדש או מעודכן, וכשתנאי ההפעלה של הדרישה משתנים.",
+  "logic": [
+   "שער תקינות: Great Expectations בודק שיש מקור, מועד ותנאי בדיקה; רשומה חסרה לא מקבלת ציון.",
+   "כללים קשיחים ב-DMN או OPA: דרגת המקור, תוקף לפי סוג הראיה, עצמאות.",
+   "השוואת תנאים: test_conditions של הראיה מול baseline_value ו-stress_value של תנאי הדרישה.",
+   "LLM-as-a-Judge קורא את תוכן הראיה מול הדרישה ומנסח הכרעת כיסוי ונימוק.",
+   "חישוב overall_confidence לפי כלל החוליה החלשה, ושמירת כרטיס הראיה."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "method",
+     "test_conditions",
+     "verification_status"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS",
+     "DERIVED_FROM"
+    ],
+    "note": "הראיה להערכה."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "acceptance_threshold",
+     "criticality",
+     "required_evidence"
+    ],
+    "rels": [
+     "ACTIVE_UNDER"
+    ],
+    "note": "הדרישה שמולה מעריכים."
+   },
+   {
+    "entity": "MissionCondition",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "category",
+     "baseline_value",
+     "stress_value"
+    ],
+    "rels": [],
+    "note": "תנאי ההפעלה להשוואת תנאים."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "source_rank"
+    ],
+    "rels": [],
+    "note": "דרגת המקור."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "מדיניות הערכת הראיות ב-DMN / OPA ומקרי מבחן מכוילים (Ragas / DeepEval)",
+    "fields": [],
+    "rels": [],
+    "note": "הכללים והכיול של השופט."
+   }
+  ],
+  "processing": [
+   "ציון מילולי (HIGH / MEDIUM / LOW) לכל ממד, יחד עם הסבר.",
+   "overall_confidence לא גבוה מהממד החלש ביותר; condition_match נמוך מגביל את coverage.",
+   "היררכיית מקורות: נתון מדוד ← בדיקה מתועדת ← דיווח ← הנחה (source_rank 1–4).",
+   "בדיקת עקביות השופט על מקרי מבחן לפני כל שינוי.",
+   "בלי ממוצעים מטעים ובלי ציון מספרי שנראה מדויק מדי."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "reliability",
+     "freshness",
+     "condition_match",
+     "relevance",
+     "consistency",
+     "independence",
+     "traceability",
+     "coverage",
+     "overall_confidence",
+     "description"
+    ],
+    "rels": [],
+    "note": "כרטיס ראיה מנוקד ומנומק."
+   }
+  ],
+  "human": "מקרים רגישים והכרעות גבוליות עוברים לאישור מומחה.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-evidence-gap": {
+  "trigger": "אחרי ניקוד ראיות, אחרי סימון התיישנות, ובריצה תקופתית על כל הדרישות הפעילות.",
+  "logic": [
+   "לכל דרישה פעילה שולף את הראיות התומכות ואת איכותן.",
+   "בודק אם יש בסיס מספיק: לפחות ראיה בתוקף עם כיסוי מלא, בתנאי המשימה.",
+   "מסווג את סוג החוסר: אין ראיה, ראיה שהתיישנה, כיסוי חלקי, תנאים לא תואמים, ראיות סותרות.",
+   "פותח פער ראיות (gap_kind=EVIDENCE) ובקשת ראיה."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality",
+     "required_evidence",
+     "valid_to"
+    ],
+    "rels": [],
+    "note": "הדרישות שנבדקות."
+   },
+   {
+    "entity": "Claim",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "claim_state",
+     "period"
+    ],
+    "rels": [
+     "ABOUT"
+    ],
+    "note": "מעמד הטענה על הדרישה."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "coverage",
+     "overall_confidence",
+     "condition_match",
+     "verification_status",
+     "reverify_by"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS"
+    ],
+    "note": "הראיות ואיכותן."
+   }
+  ],
+  "processing": [
+   "שאילתות על הגרף, בלי LLM.",
+   "Evidence Gap ≠ Readiness Gap: החוסר נרשם כפער ראיות בלבד.",
+   "gap_type לפי סוג החוסר: MISSING, STALE, PARTIAL, CONDITION_MISMATCH, CONTRADICTORY."
+  ],
+  "outputs": [
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "פער ראיות."
+   },
+   {
+    "entity": "EvidenceRequest",
+    "target": "tasks",
+    "targetNote": "מערכת המשימות",
+    "fields": [
+     "question",
+     "due_date",
+     "request_status"
+    ],
+    "rels": [
+     "REQUESTS"
+    ],
+    "note": "בקשה לראיה החסרה."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-evidence-trace": {
+  "trigger": "כשמשתמש מבקש \"למה?\" על מסקנה, כשרכיב 5 בודק ראיות, ובכל כתיבה של ראיה חדשה (לבניית השרשרת).",
+  "logic": [
+   "מתחיל מהמסקנה או מהטענה.",
+   "עובר בגרף: טענה ← ראיה ← מקור ← תאריך ← תנאי בדיקה ← אימות.",
+   "מסמן חוליה חסרה בשרשרת (ראיה בלי מקור, מקור בלי locator).",
+   "מחזיר את השרשרת המלאה להצגה ולביקורת."
+  ],
+  "inputs": [
+   {
+    "entity": "Claim",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "claim_type",
+     "statement",
+     "claim_state",
+     "period"
+    ],
+    "rels": [
+     "ABOUT"
+    ],
+    "note": "נקודת ההתחלה."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "test_conditions",
+     "verification_status",
+     "traceability"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "DERIVED_FROM",
+     "PRODUCED_EVIDENCE"
+    ],
+    "note": "הראיות בשרשרת."
+   },
+   {
+    "entity": "Source",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "source_type",
+     "issuer",
+     "published_at",
+     "locator"
+    ],
+    "rels": [],
+    "note": "המקור והמיקום המדויק."
+   },
+   {
+    "entity": "Verification",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "verification_type",
+     "outcome",
+     "verified_at"
+    ],
+    "rels": [
+     "VERIFIES",
+     "VERIFIED_BY"
+    ],
+    "note": "האימות שסוגר את השרשרת."
+   }
+  ],
+  "processing": [
+   "מעבר נתיב ב-Cypher.",
+   "ממד traceability של הראיה נגזר משלמות השרשרת.",
+   "חוליה חסרה מורידה את הביטחון ולא מושלמת בניחוש."
+  ],
+  "outputs": [
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "תצוגת WHY? במפת המוכנות",
+    "fields": [],
+    "rels": [],
+    "note": "השרשרת המלאה."
+   },
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "traceability"
+    ],
+    "rels": [],
+    "note": "עדכון ממד העקיבות."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-evidence-aging": {
+  "trigger": "במשימה מתוזמנת (למשל יומית), וכשמשתנה כלל תוקף.",
+  "logic": [
+   "שולף את כל הראיות בתוקף ואת סוגן.",
+   "מחשב לכל ראיה את התוקף שנותר לפי כללי התוקף ב-DMN.",
+   "ראיה שפג תוקפה מסומנת EXPIRED או REQUIRES_REVERIFICATION, ולא נמחקת.",
+   "מפרסם אירוע לרכיב 4 (הדרישה עוברת ל-UNKNOWN אם זו הייתה הראיה היחידה) ולרכיב 11.",
+   "פותח בקשת אימות חוזר לפני מועד reverify_by."
+  ],
+  "inputs": [
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "evidence_type",
+     "observed_at",
+     "freshness",
+     "verification_status",
+     "reverify_by"
+    ],
+    "rels": [
+     "SUPPORTS"
+    ],
+    "note": "הראיות ומועדיהן."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "כללי דעיכת תוקף ב-DMN לפי סוג ראיה",
+    "fields": [],
+    "rels": [],
+    "note": "תקופות התוקף שקבעו מומחי התחום."
+   },
+   {
+    "entity": "InformationSystem",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "update_latency_hours",
+     "status"
+    ],
+    "rels": [],
+    "note": "מקור ששתק מסמן את הנתונים שלו כמתיישנים."
+   }
+  ],
+  "processing": [
+   "תוקף לפי סוג ראיה, מחוץ לקוד.",
+   "כלל יסוד 7: מוכנות שהוכחה בעבר אינה תקפה כיום מעצמה.",
+   "שום ראיה לא נמחקת; המעמד משתנה ונשמרת ההיסטוריה."
+  ],
+  "outputs": [
+   {
+    "entity": "Evidence",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "freshness",
+     "verification_status",
+     "updated_at"
+    ],
+    "rels": [],
+    "note": "מעמד מעודכן."
+   },
+   {
+    "entity": "EvidenceRequest",
+    "target": "tasks",
+    "targetNote": "מערכת המשימות",
+    "fields": [
+     "question",
+     "due_date",
+     "request_status"
+    ],
+    "rels": [
+     "REQUESTS"
+    ],
+    "note": "בקשת אימות חוזר."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "\"ראיה התיישנה\" לרכיב 4 ולרכיב 11."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-comparator": {
+  "trigger": "על כל אירוע \"מצב השתנה\" או \"ראיה השתנתה\" ב-Kafka, על שינוי גרסת דרישה, ובהערכה מלאה בשלב ההקמה.",
+  "logic": [
+   "מאתר בגרף את הדרישות התלויות בשינוי בלבד.",
+   "שלב ①: בודק סתירות בין מקורות על אותה ישות ותקופה (Cypher / SQL, ו-NLI לטקסט).",
+   "שלב ②: בודק מספיקות ראיות (קיום, תוקף, כיסוי, תנאים).",
+   "שלב ③: משווה את הערך בפועל לסף הקבלה בטבלת DMN.",
+   "מסווג ל-MATCH, GAP, UNKNOWN, CONFLICT או NOT_COMPARABLE, ושומר את נתיב ההכרעה.",
+   "מפעיל את הפעולה הנגזרת לכל מצב, ומציג מה השתנה מאז ההערכה האחרונה."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "acceptance_threshold",
+     "unit",
+     "threshold_status",
+     "criticality",
+     "version",
+     "valid_to"
+    ],
+    "rels": [
+     "ACTIVE_UNDER"
+    ],
+    "note": "הדרישה והסף בגרסה שבתוקף."
+   },
+   {
+    "entity": "StateRecord",
+    "source": "pg",
+    "sourceNote": "PostgreSQL דו-זמני",
+    "fields": [
+     "attribute",
+     "value",
+     "existence",
+     "verification_standing",
+     "observed_at"
+    ],
+    "rels": [
+     "ANCHORED_TO"
+    ],
+    "note": "המצב בפועל."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "coverage",
+     "overall_confidence",
+     "condition_match",
+     "verification_status"
+    ],
+    "rels": [
+     "SUPPORTS",
+     "CONTRADICTS"
+    ],
+    "note": "מספיקות הראיות."
+   },
+   {
+    "entity": "Claim",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "claim_state"
+    ],
+    "rels": [
+     "ABOUT"
+    ],
+    "note": "סתירות מתועדות."
+   },
+   {
+    "entity": null,
+    "source": "events",
+    "sourceNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "הטריגר."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "טבלאות סיווג ב-Camunda DMN",
+    "fields": [],
+    "rels": [],
+    "note": "הסף וכללי הסיווג."
+   }
+  ],
+  "processing": [
+   "סדר קשיח: סתירה ← מספיקות ← סף, כך שמידע סותר או חסר לא מסווג כהתאמה.",
+   "MATCH רק כשראיות מספיקות ועדכניות מוכיחות עמידה.",
+   "סף חסר: NOT_COMPARABLE, בדיקת קיום בלבד וממצא THRESHOLD_MISSING.",
+   "הערכה מחדש רק לחלק המושפע (Change ≠ Readiness Change)."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "assessed_at",
+     "comparison_result",
+     "requirement_version",
+     "confidence"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE"
+    ],
+    "note": "תוצאת ההשוואה."
+   },
+   {
+    "entity": null,
+    "target": "events",
+    "targetNote": "Kafka",
+    "fields": [],
+    "rels": [],
+    "note": "פעולה נגזרת: GAP לרכיב 9, UNKNOWN לבקשת ראיה, CONFLICT לבירור."
+   },
+   {
+    "entity": null,
+    "target": "audit",
+    "targetNote": "יומן הביקורת",
+    "fields": [],
+    "rels": [],
+    "note": "נתיב ההכרעה."
+   }
+  ],
+  "human": "סתירה על דרישה קריטית עוברת לאדם, והמשווה לא מכריע בה.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-gap-detection": {
+  "trigger": "כשהמשווה מסווג דרישה ל-GAP או ל-UNKNOWN.",
+  "logic": [
+   "מקבל את תוצאת ההשוואה ואת הראיות שעליהן היא נשענת.",
+   "מפעיל טבלת החלטה שמבחינה: ראיות מספיקות מוכיחות אי-עמידה = פער מוכנות; ראיות חסרות, מתיישנות או חלקיות = פער ראיות.",
+   "קובע gap_type וגודל (magnitude), למשל \"2 מוסמכים מתוך 4\".",
+   "פותח Gap ומשייך אותו למטלה ולמשימה שנפגעות."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "comparison_result",
+     "requirement_version"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE"
+    ],
+    "note": "תוצאת ההשוואה."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "coverage",
+     "overall_confidence",
+     "verification_status"
+    ],
+    "rels": [],
+    "note": "לקביעה אם החוסר בראיות או במציאות."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "acceptance_threshold",
+     "unit",
+     "criticality"
+    ],
+    "rels": [],
+    "note": "הסף לחישוב הגודל והחומרה."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "טבלאות החלטה ב-DMN",
+    "fields": [],
+    "rels": [],
+    "note": "כללי ההבחנה."
+   }
+  ],
+  "processing": [
+   "Evidence Gap ≠ Readiness Gap.",
+   "חומרה נגזרת מקריטיות הדרישה, לא מ-LLM.",
+   "gap_type: MISSING, STALE, CONDITION_MISMATCH, PARTIAL, CONTRADICTORY, SPOF, CAPACITY_SHORTFALL."
+  ],
+  "outputs": [
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "magnitude",
+     "severity",
+     "gap_status"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "הפער, עם gap_status=IDENTIFIED."
+   },
+   {
+    "entity": null,
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [],
+    "rels": [
+     "REVEALS"
+    ],
+    "note": "קישור ההערכה לפער."
+   }
+  ],
+  "human": "",
+  "src": [
+   "D3",
+   "הצעה"
+  ]
+ },
+ "e-hidden-weakness": {
+  "trigger": "אחרי עדכון מודל התלויות, אחרי הערכה מלאה, וכשרכיב 7 מריץ ניתוח התפשטות.",
+  "logic": [
+   "טוען את תת-הגרף של המשימה: רכיבי מוכנות, נכסים ותלויות.",
+   "מריץ ב-Neo4j GDS נקודות חיתוך ומרכזיות לאיתור נקודת כשל יחידה.",
+   "מאתר מסלולים \"מקבילים\" שמתנקזים לאותו ספק, מערכת או מאגר אנשים (תלות משותפת, גיבוי מדומה).",
+   "מאתר ריכוז ידע ושילוב של כמה חולשות קטנות על אותה מטלה.",
+   "פותח פער מסוג SPOF ומעביר לרכיב 7 ולרכיב 9 לתעדוף."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessComponent",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "family",
+     "required_quantity"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "REALIZED_BY"
+    ],
+    "note": "רשת התלויות, כולל backup_exists על הקשת."
+   },
+   {
+    "entity": "Agreement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "agreement_type",
+     "expires_at",
+     "quantity"
+    ],
+    "rels": [
+     "PARTY_TO"
+    ],
+    "note": "ספק משותף למסלולים שונים."
+   },
+   {
+    "entity": "WorkforcePool",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "pool_type",
+     "size",
+     "trained_count"
+    ],
+    "rels": [],
+    "note": "ריכוז ידע ומאגר קטן."
+   },
+   {
+    "entity": "CriticalTask",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "criticality"
+    ],
+    "rels": [
+     "REQUIRES_CAPABILITY"
+    ],
+    "note": "המטלות שנחשפות."
+   }
+  ],
+  "processing": [
+   "Neo4j Graph Data Science: articulation points, betweenness centrality.",
+   "גיבוי שחולק ספק או תשתית עם הראשי אינו גיבוי.",
+   "התוצאה מבנית; היא אינה קובעת כשל אלא חולשה."
+  ],
+  "outputs": [
+   {
+    "entity": "Gap",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "gap_kind",
+     "gap_type",
+     "severity",
+     "magnitude"
+    ],
+    "rels": [
+     "AFFECTS"
+    ],
+    "note": "פער מסוג SPOF."
+   },
+   {
+    "entity": "Finding",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "finding_type",
+     "severity",
+     "layer",
+     "detected_by"
+    ],
+    "rels": [
+     "HAS_FINDING"
+    ],
+    "note": "תלות משותפת או גיבוי מדומה (detected_by=C4)."
+   }
+  ],
+  "human": "המפה רגישה והגישה אליה מוגבלת; מומחה מאשר את התלויות שעליהן היא נשענת.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ },
+ "e-readiness-assessment": {
+  "trigger": "אחרי סיווג הדרישות במשווה, ובכל הערכה מחדש מונעת-אירועים.",
+  "logic": [
+   "אוסף לכל דרישה את המצב, הביטחון בראיות, החומרה והקריטיות.",
+   "מצרף מלמטה למעלה: דרישה קריטית שנכשלה קובעת את מצב היכולת; קריטית ב-UNKNOWN הופכת את היכולת ללא ידועה.",
+   "מפיץ אי-ודאות ברשת בייסיאנית (pgmpy), או בפיילוט בכלל \"המצב הגרוע\".",
+   "מחשב מגמה ומרווח עד נקודת השבירה, וקובע את רמת המוכנות שהוכחה (DECLARED עד VERIFIED).",
+   "שומר את ההערכה ואת ששת הממדים, ומעביר מסקנה \"ירוקה\" במשימה קריטית לרכיב 5."
+  ],
+  "inputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "comparison_result",
+     "requirement_version",
+     "assessed_at"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE"
+    ],
+    "note": "תוצאות הסיווג ברמת הדרישה."
+   },
+   {
+    "entity": "ReadinessRequirement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "criticality",
+     "req_type"
+    ],
+    "rels": [
+     "HAS_REQUIREMENT"
+    ],
+    "note": "קריטיות לצבירה."
+   },
+   {
+    "entity": "Evidence",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "overall_confidence",
+     "coverage"
+    ],
+    "rels": [],
+    "note": "הביטחון בראיות."
+   },
+   {
+    "entity": "BreakingPoint",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "parameter",
+     "value",
+     "unit",
+     "basis"
+    ],
+    "rels": [
+     "FINDS"
+    ],
+    "note": "נקודת שבירה מרכיב 7 לחישוב מרווח."
+   },
+   {
+    "entity": null,
+    "source": "rules",
+    "sourceNote": "כללי צבירה ב-DMN שאושרו בידי ההנהלה",
+    "fields": [],
+    "rels": [],
+    "note": "איך מצרפים מדרישה ליכולת ולמשימה."
+   }
+  ],
+  "processing": [
+   "בלי ממוצעים שמסתירים כשל.",
+   "dimensions: זמינות, יכולת, ידע והסמכה, ביצוע מוכח, אמינות, עמידות בתנאי קיצון, כל אחד HIGH / MEDIUM / LOW / UNKNOWN.",
+   "pgmpy דורש הסתברויות ממומחים; בלעדיהן משתמשים בכלל המצב הגרוע ולא ממציאים מספרים.",
+   "נקודת שבירה מסימולציה (basis=SIMULATED) היא השערה, ומסומנת כך במרווח."
+  ],
+  "outputs": [
+   {
+    "entity": "ReadinessAssessment",
+    "target": "kg",
+    "targetNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "assessed_at",
+     "comparison_result",
+     "readiness_level",
+     "dimensions",
+     "readiness_margin",
+     "requirement_version",
+     "confidence"
+    ],
+    "rels": [
+     "ASSESSES",
+     "USED_EVIDENCE",
+     "REVEALS"
+    ],
+    "note": "הערכת המוכנות ברמת יכולת ומשימה."
+   },
+   {
+    "entity": null,
+    "target": "ui",
+    "targetNote": "מפת מוכנות ופרופיל מוכנות",
+    "fields": [],
+    "rels": [],
+    "note": "פרופיל ולא ציון אחד."
+   }
+  ],
+  "human": "כללי הצבירה מאושרים בידי הנהלת הארגון. הערכה \"מוכן\" במשימה קריטית עוברת אתגור ברכיב 5 לפני שהיא מוצגת כמסקנה.",
+  "src": [
+   "D2",
+   "D3"
+  ]
+ }
+}

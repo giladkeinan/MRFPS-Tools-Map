@@ -1,0 +1,1173 @@
+{
+  "azure-openai": {
+    "trigger": "כשסוכן של MRFPS צריך הבנה סמנטית של טקסט: חילוץ דרישות (רכיב 1), שיפוט כיסוי ראיה (רכיב 3), סתירה בטקסט (NLI), אתגור (רכיב 5), ניסוח המלצה (רכיב 9) או שאלה (רכיב 11).",
+    "logic": [
+      "המתזמר (LangGraph או Semantic Kernel) בונה קריאה: הוראות הסוכן, סכימת הפלט לפי האונטולוגיה, והקטעים שאוחזרו מהגרף ומהחיפוש, מסומנים כנתונים ולא כהוראות.",
+      "המודל מחזיר פלט מובנה (Structured Outputs) לפי הסכימה: דרישות, טענות, הכרעת כיסוי או רשומת התנגדות.",
+      "הפלט נבדק מול הסכימה והכללים (חובת מקור, אין סף בלי מקור) לפני שהוא נכתב, ומסומן כהצעת AI.",
+      "הטיוטה עוצרת לאישור אנושי; רק אחרי אישור היא ננעלת בגרף."
+    ],
+    "inputs": [
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j), עץ הדרישות של המשימה", "fields": ["statement", "req_type", "acceptance_threshold", "threshold_status", "required_evidence", "version"], "rels": ["HAS_REQUIREMENT", "ACTIVE_UNDER"], "note": "ההקשר שמולו המודל מחלץ, שופט ראיה או מאתגר."},
+      {"entity": "Source", "source": "docs", "sourceNote": "קטעי נהלים ותוכניות שאוחזרו דרך Azure AI Search ו-GraphRAG", "fields": ["source_type", "locator", "published_at", "source_rank"], "rels": ["DERIVED_FROM"], "note": "הטקסט שהמודל קורא, עם מזהה מקור שחובה לצטט."},
+      {"entity": null, "source": "rules", "sourceNote": "הפרומפטים וסכימות הפלט של כל סוכן (פיתוח ייעודי)", "fields": [], "rels": [], "note": "מגדירים מה מותר למודל להפיק ובאיזה מבנה."}
+    ],
+    "processing": [
+      "Structured Outputs לפי סכימת האונטולוגיה; פלט שאינו עומד בסכימה נדחה.",
+      "כל פריט מסווג כראיה, הסקה, הנחה או לא ידוע (epistemic_class) ומצביע על מקור.",
+      "אסור להמציא סף: סף שלא נמצא במקור נרשם THRESHOLD_MISSING.",
+      "כללים קודם, מודל שפה רק במקום שנדרשת הבנה סמנטית; למבקר מומלץ מודל שונה מזה של המציע."
+    ],
+    "outputs": [
+      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטה בגרף, ממתינה לאישור מומחה", "fields": ["statement", "acceptance_threshold", "threshold_status", "approval_status", "created_by_type", "epistemic_class", "confidence"], "rels": ["DERIVED_FROM"], "note": "דרישה מוצעת (PROPOSED_BY_AI) עם הפניה לסעיף המקור."},
+      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומת אתגור של רכיב 5", "fields": ["dissent", "challenge_status", "created_by_type"], "rels": ["CHALLENGES", "DERIVED_FROM"], "note": "התנגדות מעוגנת במקור שמוגשת להכרעת ההנהלה."}
+    ],
+    "human": "מומחה מאשר כל דרישה קריטית לפני נעילה; הגורם המוסמך מכריע בהתנגדויות ובהמלצות.",
+    "src": ["D2", "D3"]
+  },
+  "claude": {
+    "trigger": "באותן נקודות שבהן MRFPS קורא למודל שפה, כחלופה ל-Azure OpenAI, ובמיוחד כמודל שונה לסוכן המבקר ברכיב 5.",
+    "logic": [
+      "הסוכן שולח הוראות, סכימת פלט וקטעים מאוחזרים (מסומנים כנתונים) דרך ספריית התזמור.",
+      "המודל מחזיר פלט מובנה: דרישה מוצעת, הכרעת כיסוי, בדיקת סתירה או התנגדות.",
+      "בלולאת המציע מול המבקר, מודל אחד משמש את המציע ומודל אחר את המבקר, כדי למנוע נקודות עיוורון משותפות.",
+      "הפלט נבדק מול הסכימה והכללים ונעצר לאישור אנושי."
+    ],
+    "inputs": [
+      {"entity": "Claim", "source": "kg", "sourceNote": "גרף הידע (Neo4j), מסקנת המוכנות שמאותגרת", "fields": ["claim_type", "statement", "claim_state", "period"], "rels": ["ABOUT", "SUPPORTS", "CONTRADICTS"], "note": "הטענה שהמבקר מפרק ומחפש בה פרצות."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות מקושרות בגרף וקטעי מסמכים מ-Azure AI Search", "fields": ["evidence_type", "observed_at", "method", "test_conditions", "coverage", "verification_status"], "rels": ["SUPPORTS"], "note": "הראיות שעליהן המציע נשען, ושהשופט קורא מול הדרישה."},
+      {"entity": null, "source": "rules", "sourceNote": "מתודולוגיית האתגור: הנחיות, טכניקות (Pre-mortem, ACH) ותנאי עצירה", "fields": [], "rels": [], "note": "מגדירה איך המודל מאתגר ומתי הוא נעצר."}
+    ],
+    "processing": [
+      "Structured Outputs לפי סכימת רשומת ההתנגדות או כרטיס הראיה.",
+      "חובת עיגון: התנגדות בלי מקור נדחית או מסומנת כשאלה פתוחה.",
+      "LLM-as-a-Judge ברכיב 3 רק אחרי הכללים הקשיחים; כיסוי מוכרע FULL / PARTIAL / NONE עם נימוק.",
+      "תרחיש כשל שהמודל בונה הוא השערה ולא ראיה."
+    ],
+    "outputs": [
+      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומת אתגור MRFPS-0399", "fields": ["dissent", "challenge_status", "created_by_type", "confidence"], "rels": ["CHALLENGES", "DERIVED_FROM"], "note": "התנגדות מעוגנת שעוברת להכרעה אנושית."},
+      {"entity": "Evidence", "target": "kg", "targetNote": "כרטיס הראיה של רכיב 3", "fields": ["coverage", "condition_match", "relevance"], "rels": [], "note": "הכרעת הכיסוי והנימוק של השופט, מוגבלת בכלל החוליה החלשה."}
+    ],
+    "human": "הגורם המוסמך מכריע בכל התנגדות (התקבלה או נדחתה עם נימוק); מקרים רגישים בשיפוט ראיות עוברים למומחה.",
+    "src": ["D2", "D3"]
+  },
+  "langgraph": {
+    "trigger": "בכל תהליך רב-שלבי של סוכנים: חילוץ דרישות (רכיב 1), לולאת הוויכוח (רכיב 5), חניכה (רכיב 9), מחולל השאלות (רכיב 11) והמתזמר הרוחבי.",
+    "logic": [
+      "המתזמר מקבל אירוע מתור האירועים ובוחר גרף מצבים מוגדר מראש, למשל רכיב 2 ← 4 ← 5 ← 9.",
+      "כל צומת בגרף המצבים מפעיל סוכן או כלי (גרף, חיפוש, מנוע כללים) ושומר את המצב בין הצעדים.",
+      "בנקודות האישור התהליך נעצר (Human-in-the-loop) וממשיך רק אחרי החלטה אנושית.",
+      "מגבלות לולאה: מספר סבבים מרבי בוויכוח וזמן מרבי, ואז מעבר לאדם."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "תור האירועים (Kafka או Event Hubs)", "fields": [], "rels": [], "note": "שינוי מצב, ראיה חדשה, פער, אות או בקשת משתמש שמפעילים מסלול."},
+      {"entity": "Mission", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["record_status", "criticality", "version"], "rels": [], "note": "קובע אם נדרשת לולאת אתגור מלאה ובאיזה שלב הרשומה נמצאת."},
+      {"entity": "ChallengeRecord", "source": "kg", "sourceNote": "רשומות האתגור של הוויכוח הנוכחי", "fields": ["dissent", "response", "challenge_status"], "rels": ["CHALLENGES"], "note": "מצב הוויכוח: התנגדויות פתוחות ששרדו את תשובת המציע."}
+    ],
+    "processing": [
+      "גרף מצבים (state graph) עם checkpoint לכל צעד, כדי שאפשר לעצור ולהמשיך.",
+      "עצירה קשיחה לפני: נעילת עץ דרישות, הכרעה בהתנגדות, אישור פעולה וסגירת פער.",
+      "תנאי עצירה לוויכוח: מספר סבבים מרבי או התנגדות שהמציע לא הפריך."
+    ],
+    "outputs": [
+      {"entity": "Mission", "target": "kg", "targetNote": "עדכון מצב הרשומה בגרף", "fields": ["record_status", "updated_at", "updated_by"], "rels": [], "note": "מעבר ל-HUMAN_REVIEW_REQUIRED כשהתהליך מגיע לנקודת אישור."},
+      {"entity": null, "target": "tasks", "targetNote": "תור האישורים בממשק (Power Apps או React)", "fields": [], "rels": [], "note": "משימת אישור לבעל התפקיד המוסמך עם כל החומר."}
+    ],
+    "human": "בכל נקודת עצירה: מומחה בעץ הדרישות, הגורם המוסמך בהתנגדויות, בפעולות ובסגירת פער.",
+    "src": ["D2", "D3"]
+  },
+  "semantic-kernel": {
+    "trigger": "כחלופה ל-LangGraph לתזמור סוכן החילוץ של רכיב 1, סוכני רכיב 5 והמתזמר, בעיקר בסביבת Microsoft.",
+    "logic": [
+      "כל יכולת של MRFPS נחשפת כ-Plugin: שאילתת גרף, חיפוש במסמכים, הרצת טבלת DMN, פתיחת משימה.",
+      "הסוכן מתכנן צעדים וקורא לפונקציות לפי הצורך (Function Calling).",
+      "התוצאה נאספת לפלט מובנה ונעצרת לאישור לפני כתיבה מחייבת.",
+      "המלצת המקורות: לבחור ספרייה אחת לכל הרכיבים."
+    ],
+    "inputs": [
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j) דרך Plugin של שאילתות", "fields": ["statement", "threshold_status", "approval_status", "version"], "rels": ["HAS_REQUIREMENT"], "note": "ההקשר שהסוכן מעבד."},
+      {"entity": null, "source": "user", "sourceNote": "בקשת משתמש או אירוע מהמתזמר", "fields": [], "rels": [], "note": "המטרה שהסוכן מפרק לצעדים."}
+    ],
+    "processing": [
+      "תכנון בשיטת ReAct או Plan-and-Solve מעל ה-Plugins.",
+      "הרשאות ה-Plugin מגדירות מה הסוכן רשאי לקרוא ומה לכתוב."
+    ],
+    "outputs": [
+      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטה בגרף", "fields": ["approval_status", "created_by_type"], "rels": ["DERIVED_FROM"], "note": "הצעת סוכן שממתינה לאישור."}
+    ],
+    "human": "אותן נקודות עצירה כמו ב-LangGraph: אישור מומחה לפני נעילה.",
+    "src": ["D2", "D3"]
+  },
+  "agent-framework": {
+    "trigger": "אם הארגון בוחר במחסנית Microsoft, כמסגרת לבניית הסוכנים והתהליכים במקום Semantic Kernel.",
+    "logic": [
+      "ממלא את תפקיד ספריית התזמור בתשתית המשותפת: הגדרת סוכנים, כלים ותהליכים.",
+      "מסלולי MRFPS (גרפי המצבים ונקודות העצירה) ממומשים מעליו כמו ב-LangGraph.",
+      "ההחלטה בין הספריות נעשית פעם אחת לכל הרכיבים."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "תור האירועים של המערכת", "fields": [], "rels": [], "note": "האירועים שמפעילים תהליך סוכן."},
+      {"entity": "Mission", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["record_status", "criticality"], "rels": [], "note": "קובע את המסלול ואת נקודות האישור."}
+    ],
+    "processing": [
+      "תזמור סוכנים עם שמירת מצב ועצירה לאישור אנושי.",
+      "המסגרת לא משנה את הכללים: ספים ונקודות עצירה מוגדרים מחוץ לה."
+    ],
+    "outputs": [
+      {"entity": null, "target": "tasks", "targetNote": "תור האישורים", "fields": [], "rels": [], "note": "בקשות אישור לבעלי התפקידים."}
+    ],
+    "human": "כמו בכל ספריית תזמור: עצירה לפני כל החלטה, הקצאה או סגירת פער.",
+    "src": ["הצעה"]
+  },
+  "autogen": {
+    "trigger": "כשרכיב 5 מריץ ויכוח חופשי יותר בין סוכנים (מציע, מבקר, היסטוריה, בורר), במקום לולאה מוגדרת.",
+    "logic": [
+      "המתזמר פותח שיחה רב-סוכנית סביב מסקנת מוכנות, בעיקר מוכן על משימה קריטית.",
+      "המציע מציג את המסקנה והראיות, המבקר מגיש התנגדויות מעוגנות, והם מתחלפים בסבבי תשובה.",
+      "השיחה נעצרת במספר סבבים מרבי, וההתנגדויות ששרדו נכתבות כרשומות אתגור.",
+      "הבורר מפיק חבילת החלטה, והגורם המוסמך מכריע."
+    ],
+    "inputs": [
+      {"entity": "ReadinessAssessment", "source": "kg", "sourceNote": "הערכת המוכנות של רכיב 4 בגרף", "fields": ["comparison_result", "readiness_level", "dimensions", "requirement_version"], "rels": ["ASSESSES", "USED_EVIDENCE"], "note": "המסקנה שעומדת לוויכוח."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות מקושרות בגרף", "fields": ["evidence_type", "observed_at", "coverage", "overall_confidence"], "rels": ["SUPPORTS", "CONTRADICTS"], "note": "החומר שעליו נשענים הטיעונים."}
+    ],
+    "processing": [
+      "פרוטוקול Debate: הצעה ← ביקורת ← ראיות ← תשובה ← תשובה לתשובה ← בוררות.",
+      "מומלץ מודל שונה למבקר ולמציע.",
+      "הגבלת מספר ההתנגדויות לחשובות ביותר, כדי לא להציף."
+    ],
+    "outputs": [
+      {"entity": "ChallengeRecord", "target": "kg", "targetNote": "רשומות אתגור, נשמרות גם ביומן הבלתי ניתן לשינוי", "fields": ["dissent", "response", "challenge_status"], "rels": ["CHALLENGES"], "note": "ההתנגדויות ששרדו את הוויכוח."}
+    ],
+    "human": "הגורם המוסמך מכריע בכל התנגדות; דחייה בלי נימוק נחסמת.",
+    "src": ["D2", "D3"]
+  },
+  "crewai": {
+    "trigger": "אם ייבחר כספריית התזמור של התשתית המשותפת והמתזמר, כאחת האפשרויות שהמקורות מזכירים.",
+    "logic": [
+      "מגדיר את סוכני MRFPS כצוות עם תפקידים ומשימות.",
+      "המתזמר מעביר אירוע לצוות המתאים לפי מסלול מוגדר מראש.",
+      "נקודות העצירה לאדם וכתיבת הפלט לגרף נשארות זהות לשאר הספריות."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "תור האירועים", "fields": [], "rels": [], "note": "האירוע שמפעיל את הצוות."},
+      {"entity": "Mission", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["record_status", "criticality"], "rels": [], "note": "קובע את הצוות ואת נקודות האישור."}
+    ],
+    "processing": [
+      "חלוקת עבודה לפי תפקידי סוכנים.",
+      "מגבלת סבבים וזמן, ואז מעבר לאדם."
+    ],
+    "outputs": [
+      {"entity": null, "target": "tasks", "targetNote": "תור האישורים", "fields": [], "rels": [], "note": "תוצרי הצוות שממתינים לאישור."}
+    ],
+    "human": "עצירה לאישור לפני כל החלטה, הקצאה או סגירת פער.",
+    "src": ["D3", "הצעה"]
+  },
+  "langchain": {
+    "trigger": "כשסוכני MRFPS צריכים מחברים מוכנים למודלי שפה, למאגרי וקטורים ולכלים.",
+    "logic": [
+      "משמש כשכבת מחברים בתשתית: עטיפה אחידה למודל השפה, לאחזור ולקריאות כלים.",
+      "הסוכנים בונים מעליו שרשראות קריאה (מודל, אחזור, פלט מובנה).",
+      "התזמור עצמו נעשה בספרייה אחת שנבחרה (למשל LangGraph)."
+    ],
+    "inputs": [
+      {"entity": "Source", "source": "docs", "sourceNote": "מאגר המסמכים והאינדקס", "fields": ["locator", "source_type", "published_at"], "rels": [], "note": "הקטעים שהמחבר מאחזר לסוכן."},
+      {"entity": null, "source": "model", "sourceNote": "מודל השפה שנבחר", "fields": [], "rels": [], "note": "המודל שהשרשרת קוראת לו."}
+    ],
+    "processing": [
+      "עטיפה אחידה לקריאות, כדי שאפשר יהיה להחליף מודל או מאגר בלי לשנות את הסוכן.",
+      "כל קטע שאוחזר עובר עם המזהה שלו, לטובת חובת המקור."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן הקורא", "fields": [], "rels": [], "note": "הקשר מאוחזר ותשובת המודל."}
+    ],
+    "human": "",
+    "src": ["D2", "הצעה"]
+  },
+  "llamaindex": {
+    "trigger": "בקליטת מסמכים לאינדקס RAG ובאחזור קטעים עם הפניה למקור, בתשתית המשותפת.",
+    "logic": [
+      "קולט מסמכים (נהלים, תוכניות, דוחות תרגיל), מפרק לקטעים ושומר לכל קטע את מזהה המקור והעמוד.",
+      "בונה אינדקס לחיפוש וקטורי או היברידי.",
+      "בשאילתה מחזיר קטעים מדורגים עם הפניה לסעיף, לשימוש הסוכן."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "מאגר המסמכים (SharePoint או מערכת אחרת)", "fields": [], "rels": [], "note": "המסמכים לאינדוקס."},
+      {"entity": "Source", "source": "kg", "sourceNote": "רשומות המקור בגרף", "fields": ["source_type", "issuer", "published_at", "locator", "source_rank"], "rels": [], "note": "מטא-נתונים שמוצמדים לכל קטע ומשמשים לסינון ולדירוג."}
+    ],
+    "processing": [
+      "פירוק לקטעים לפי מבנה המסמך, עם שמירת locator.",
+      "סינון לפי הרשאות ועדכניות לפני החזרה."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "קטעים מאוחזרים לסוכן", "fields": [], "rels": [], "note": "הקשר מעוגן במקור לחילוץ או לאתגור."}
+    ],
+    "human": "",
+    "src": ["D2", "הצעה"]
+  },
+  "copilot-studio": {
+    "trigger": "כשבעל תפקיד שואל את העוזר השיחתי של רכיב 9, למשל מה עליי לעשות כדי לסגור את הפער, וכשסוכן החניכה מגיש הדרכה קצרה.",
+    "logic": [
+      "המשתמש פונה לעוזר (למשל ב-Teams); העוזר מזהה את בעל התפקיד ואת הפערים שהוקצו לו.",
+      "מאחזר את ההמלצה המאושרת, את הנוהל ואת הלקחים הרלוונטיים, לפי הרשאות המשתמש.",
+      "עונה עם הפניה למקור, ובפער ידע מציג הדרכה קצרה (Micro-Coaching).",
+      "השלמת ההדרכה נרשמת ומועברת כראיה לרכיב 3."
+    ],
+    "inputs": [
+      {"entity": "Gap", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": ["AFFECTS"], "note": "הפער שבעל התפקיד שואל עליו."},
+      {"entity": "Recommendation", "source": "kg", "sourceNote": "ספריית ההמלצות המאושרות", "fields": ["recommended_action", "verification_method", "recommendation_status"], "rels": ["ADDRESSES"], "note": "מה לעשות ואיך יוכח שהפער נסגר."},
+      {"entity": "Procedure", "source": "kg", "sourceNote": "נהלים בגרף, הטקסט ב-Azure AI Search", "fields": ["procedure_type", "issued_at", "review_due", "version"], "rels": ["GOVERNED_BY"], "note": "הקטע הרלוונטי מהנוהל; עדכון גרסה מאפס את המטמון."},
+      {"entity": null, "source": "user", "sourceNote": "שאלת המשתמש בצ'אט", "fields": [], "rels": [], "note": "הבקשה עצמה."}
+    ],
+    "processing": [
+      "תשובה רק לפי הרשאות המשתמש ועם הפניה למקור.",
+      "מטמון התשובות מתאפס כשנוהל מתעדכן.",
+      "העוזר לא מקצה פעולה ולא סוגר פער."
+    ],
+    "outputs": [
+      {"entity": null, "target": "ui", "targetNote": "צ'אט ב-Teams", "fields": [], "rels": [], "note": "תשובה מעוגנת והדרכה קצרה."},
+      {"entity": "Evidence", "target": "kg", "targetNote": "ראיה מוצעת לרכיב 3", "fields": ["evidence_type", "observed_at", "method", "verification_status"], "rels": [], "note": "השלמת ההדרכה כראיה, שרכיב 3 מעריך."}
+    ],
+    "human": "מומחה מאשר את תכני ההדרכה לפני שהם מוצגים.",
+    "src": ["D2", "D3"]
+  },
+  "vllm": {
+    "trigger": "בסביבה מסווגת שבה אסור לשלוח תוכן לענן, כשסוכן צריך מודל שפה.",
+    "logic": [
+      "מריץ מודל פתוח (open-weight) על שרתי הארגון וחושף ממשק תואם למודלי הענן.",
+      "הסוכנים קוראים לו במקום ל-Azure OpenAI או ל-Claude, עם אותן סכימות פלט.",
+      "איכות החילוץ בעברית נבדקת על מערך המבחן של כל סוכן לפני מעבר."
+    ],
+    "inputs": [
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "threshold_status"], "rels": [], "note": "דוגמה להקשר שנשלח למודל המקומי."},
+      {"entity": null, "source": "docs", "sourceNote": "קטעי מסמכים מסווגים", "fields": [], "rels": [], "note": "הטקסט שאסור שיצא מהרשת."}
+    ],
+    "processing": [
+      "הגשת מודל מקומי עם ממשק API אחיד.",
+      "השוואה למודל הענן על מערך המבחן לפני שימוש (מסומן לבדיקה)."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן הקורא", "fields": [], "rels": [], "note": "פלט מובנה כמו של מודל הענן, עדיין הצעה בלבד."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "dictalm": {
+    "trigger": "כשנדרש מודל שפה עברי שרץ בתוך הארגון, למשל לחילוץ או לסיווג טקסט בסביבה מסווגת.",
+    "logic": [
+      "מופעל מקומית (למשל דרך vLLM) כמודל השפה של סוכן מסוים.",
+      "מקבל את אותן הוראות וסכימות כמו מודל הענן.",
+      "נבדק מול מערך מבחן בעברית לפני שמחליף מודל אחר."
+    ],
+    "inputs": [
+      {"entity": "Source", "source": "docs", "sourceNote": "מסמכים בעברית", "fields": ["locator", "source_type"], "rels": [], "note": "הטקסט לעיבוד, עם מזהה המקור."},
+      {"entity": null, "source": "rules", "sourceNote": "פרומפט וסכימת הפלט של הסוכן", "fields": [], "rels": [], "note": "מגדירים את הפלט הנדרש."}
+    ],
+    "processing": [
+      "הרצה מקומית בלי יציאת נתונים מהרשת.",
+      "השוואת איכות מול המודל הקיים (מסומן לבדיקה)."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן", "fields": [], "rels": [], "note": "פלט מוצע שעובר את אותה בדיקה ואישור."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "azure-ai-search": {
+    "trigger": "כשסוכן צריך קטעי מסמכים: איתור ראיות (רכיב 3), ראיה נגדית למבקר (רכיב 5), RAG להמלצות (רכיב 9), בדיקה אם שאלה כבר נענתה (רכיב 11), זיכרון ארגוני וממצאים חוזרים.",
+    "logic": [
+      "מסמכים מאונדקסים עם מטא-נתונים מחייבים (מקור, סוג, מועד) והרשאות עד רמת המסמך.",
+      "הסוכן שולח שאילתה עם הקשר (משימה, יכולת, דרישה); החיפוש מריץ חיפוש היברידי, סמנטי ומילות מפתח.",
+      "התוצאות מסוננות לפי הרשאות המשתמש ועדכניות ומדורגות.",
+      "כל קטע נסרק ב-Prompt Shields ומוחזר לסוכן עם locator לציטוט."
+    ],
+    "inputs": [
+      {"entity": "Source", "source": "docs", "sourceNote": "אינדקס המסמכים (נהלים, דוחות תרגיל, תחקירים, פרוטוקולים)", "fields": ["source_type", "issuer", "published_at", "locator", "source_rank"], "rels": [], "note": "מטא-נתונים לסינון, לדירוג ולהפניה."},
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "required_evidence"], "rels": ["ACTIVE_UNDER"], "note": "ההקשר שממנו נבנית השאילתה, למשל איזו ראיה דרושה."},
+      {"entity": null, "source": "systems", "sourceNote": "הרשאות המשתמש (Entra ID, Purview)", "fields": [], "rels": [], "note": "הסוכן רואה רק מה שהמשתמש רשאי לראות."}
+    ],
+    "processing": [
+      "חיפוש היברידי עם סינון לפי הרשאות (security trimming) ומטא-נתונים.",
+      "דירוג לפי רלוונטיות, עם העדפה למקור עדכני ובדרגה גבוהה.",
+      "התנגדות בלי קטע מאוחזר מסומנת כשאלה פתוחה."
+    ],
+    "outputs": [
+      {"entity": "Evidence", "target": "kg", "targetNote": "ראיה מוצעת דרך סוכן חילוץ הראיות", "fields": ["evidence_type", "observed_at", "method", "test_conditions"], "rels": ["DERIVED_FROM"], "note": "קטע שהפך לראיה מוצעת, מקושר למקורו."},
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן המבקש", "fields": [], "rels": [], "note": "קטעים מעוגנים לאתגור, להמלצה או לבדיקת שאלה."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "elasticsearch": {
+    "trigger": "ברכיב 6, בכל ריצה תקופתית של מאגד האותות החלשים, וכשנקלט סימן חדש לסדרת זמן.",
+    "logic": [
+      "סימנים ואירועים (תקלות קטנות, דחיית תרגילים, הערות חוזרות) נשמרים כמסמכים וסדרות זמן לפי ישות.",
+      "מנוע האותות החלשים מריץ אגרגציה לפי ישות וחלון זמן, ומשווה לקו הבסיס.",
+      "זיהוי חריגות מחזיר ערכים חריגים שעוברים לפרשנות משימתית.",
+      "אות שעבר סף מכויל ממשיך לבדיקת חשיפה בגרף."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "סימנים בתבנית אחידה מ-Kafka או Event Hubs", "fields": [], "rels": [], "note": "מה קרה, לאיזו ישות, מתי ומאיזה מקור."},
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים ורשומות האותות", "fields": ["indicator", "baseline", "window_days"], "rels": [], "note": "מה מודדים, מול איזה קו בסיס ובאיזה חלון."}
+    ],
+    "processing": [
+      "אגרגציה לפי ישות וחלון מתגלגל, עם משקל נמוך לסימן ישן.",
+      "זיהוי קפיצה, סחיפה ושילוב חריג.",
+      "אות חלש אינו סיכון: הפלט מצביע איפה לבדוק ולא מכריע על מוכנות."
+    ],
+    "outputs": [
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline", "window_days", "valid_from"], "rels": ["SIGNALS"], "note": "ערך נוכחי מול קו בסיס, למאגד ההתרעות."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "kibana": {
+    "trigger": "כשמנהל המוכנות או מומחה חוקר אותות חלשים והתרעות של רכיב 6, ובכיול ספים.",
+    "logic": [
+      "מציג את סדרות הזמן מ-Elasticsearch לפי ישות, אינדיקטור וחלון זמן.",
+      "המומחה בוחן מה השתנה ביחס לשגרה ומשווה לאירועי עבר.",
+      "ממצאי החקירה משמשים לכיול הספים ולתגובה להתרעה."
+    ],
+    "inputs": [
+      {"entity": "WeakSignal", "source": "other", "sourceNote": "Elasticsearch", "fields": ["indicator", "baseline", "current_value", "window_days"], "rels": [], "note": "הנתונים שמוצגים."},
+      {"entity": "EarlyWarning", "source": "kg", "sourceNote": "התרעות שהופקו", "fields": ["level", "raised_at", "acknowledged_at", "decision_recorded"], "rels": ["ESCALATES_TO"], "note": "ההתרעה שנחקרת ומעקב התגובה אליה."}
+    ],
+    "processing": [
+      "לוחות לפי ישות ואינדיקטור, עם קו בסיס עונתי.",
+      "תצוגה ברמת יחידה ותפקיד בלבד."
+    ],
+    "outputs": [
+      {"entity": null, "target": "ui", "targetNote": "לוח Kibana", "fields": [], "rels": [], "note": "תמונת הסימנים שתומכת בהחלטת המנהל ובכיול."}
+    ],
+    "human": "מנהל המוכנות מחליט אם ההתרעה מצדיקה בירור; כיול סף נעשה בידי מומחה.",
+    "src": ["D2", "D3"]
+  },
+  "opensearch": {
+    "trigger": "כחלופה פתוחה ל-Azure AI Search או ל-Elasticsearch, כשנדרשת התקנה מקומית עם מודל embedding מקומי.",
+    "logic": [
+      "מאנדקס מסמכים עם מטא-נתונים והרשאות, כמו בחיפוש ההיברידי המועדף.",
+      "וקטורים מחושבים במודל embedding מקומי (למשל multilingual-e5 או BGE-M3).",
+      "מחזיר לסוכנים קטעים מסוננים ומדורגים עם הפניה למקור."
+    ],
+    "inputs": [
+      {"entity": "Source", "source": "docs", "sourceNote": "מסמכי הארגון ברשת המקומית", "fields": ["source_type", "published_at", "locator", "source_rank"], "rels": [], "note": "מטא-נתונים לסינון ולהפניה."},
+      {"entity": null, "source": "systems", "sourceNote": "הרשאות המשתמש", "fields": [], "rels": [], "note": "סינון לפי הרשאה."}
+    ],
+    "processing": [
+      "חיפוש היברידי מקומי.",
+      "סינון לפי הרשאות ועדכניות."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן המבקש", "fields": [], "rels": [], "note": "קטעים מעוגנים."}
+    ],
+    "human": "",
+    "src": ["D2", "הצעה"]
+  },
+  "neo4j": {
+    "trigger": "כמעט בכל פעולה של MRFPS: נעילת עץ דרישות, עדכון מצב, קישור ראיות, השוואה, מעבר על תלויות, אות חלש ובדיקת חשיפה, אתגור ולמידה.",
+    "logic": [
+      "שומר את האונטולוגיה כגרף: משימה ← משימה קריטית ← יכולת ← דרישה ← רכיב מוכנות ← נכס, עם ראיות, טענות ופערים.",
+      "המנועים מריצים Cypher: מיפוי מוכנות, שאילתות כיסוי (לא ידוע, פער ראיות), סתירות מובנות ומעבר על DEPENDS_ON ו-AFFECTS.",
+      "בשינוי מצב או ראיה, מעבר בגרף מאתר רק את הדרישות התלויות בשינוי כדי להעריך אותן מחדש.",
+      "שינויים נרשמים כגרסה חדשה (REPLACED_BY) והגרסה הקודמת נסגרת ב-valid_to; שום דבר לא נמחק."
+    ],
+    "inputs": [
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "עץ הדרישות המאושר", "fields": ["statement", "acceptance_threshold", "threshold_status", "criticality", "approval_status", "version", "valid_from", "valid_to"], "rels": ["HAS_CRITICAL_TASK", "REQUIRES_CAPABILITY", "HAS_REQUIREMENT", "HAS_COMPONENT", "ACTIVE_UNDER"], "note": "השבלונה שמולה כל המנועים מודדים."},
+      {"entity": "StateRecord", "source": "pg", "sourceNote": "רשומות מצב מ-PostgreSQL הדו-זמני, מקושרות בגרף", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at"], "rels": ["DESCRIBES", "ANCHORED_TO", "REALIZED_BY"], "note": "המצב בפועל של הנכסים שמממשים את הרכיבים."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "ראיות וטענות בגרף", "fields": ["evidence_type", "observed_at", "coverage", "overall_confidence", "verification_status"], "rels": ["SUPPORTS", "CONTRADICTS", "ABOUT", "DERIVED_FROM"], "note": "שרשרת העקיבות טענה ← ראיה ← מקור."},
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "רכיבים ונכסים עם תלויות", "fields": ["family", "required_quantity"], "rels": ["DEPENDS_ON", "AFFECTS"], "note": "מפת התלויות לרכיב 7 ולבדיקת חשיפה ברכיב 6."}
+    ],
+    "processing": [
+      "שאילתות Cypher לכל מנוע, מעל אונטולוגיה אחידה.",
+      "מעבר ממוקד על הגרף כדי לסווג מחדש רק את מה שהושפע (Change ≠ Readiness Change).",
+      "ניהול גרסאות ב-REPLACED_BY ו-valid_to, ללא מחיקה.",
+      "שינוי בנוהל מקור מסמן לבדיקה את הדרישות שנגזרו ממנו."
+    ],
+    "outputs": [
+      {"entity": "ReadinessAssessment", "target": "kg", "targetNote": "מפת המוכנות החיה", "fields": ["assessed_at", "comparison_result", "readiness_level", "requirement_version"], "rels": ["ASSESSES", "USED_EVIDENCE", "REVEALS"], "note": "סיווג כל דרישה וקישור לראיות שעליהן נשען."},
+      {"entity": "Gap", "target": "kg", "targetNote": "פערים בגרף", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": ["AFFECTS"], "note": "פער מוכנות או פער ראיות, מקושר למשימה שנפגעת."}
+    ],
+    "human": "נעילת עץ דרישות כגרסה מחייבת רק אחרי אישור מומחה.",
+    "src": ["D2", "D3"]
+  },
+  "neo4j-graphrag": {
+    "trigger": "בקליטת מסמכי משימה לרכיב 1, וכשסוכן (חילוץ, אחזור ידע, מבקר, מחולל שאלות) צריך הקשר שמשלב קשרי גרף וקטעי טקסט.",
+    "logic": [
+      "מסמכי המשימה נקלטים: הטקסט מפורק לקטעים, ומועמדים לישויות (יכולות, דרישות, תנאים) מוצעים לפי סכימת האונטולוגיה.",
+      "בשאילתה, מאחזר שכנים בגרף (Cypher) יחד עם קטעים דומים בחיפוש וקטורי.",
+      "מסנן לפי הרשאות ועדכניות ומחזיר הקשר עם הפניה לכל מקור.",
+      "ברכיב 5 משמש לחשיפת תלויות נסתרות שהמבקר מציג."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "פקודות, תפיסות הפעלה, נהלים ותוכניות", "fields": [], "rels": [], "note": "הטקסט שממנו נבנה הגרף ומאוחזרים קטעים."},
+      {"entity": "Capability", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "capability_area"], "rels": ["REQUIRES_CAPABILITY", "HAS_REQUIREMENT"], "note": "השכנים בגרף שמצורפים להקשר."},
+      {"entity": "Source", "source": "kg", "sourceNote": "רשומות המקור", "fields": ["locator", "source_rank", "published_at"], "rels": ["DERIVED_FROM"], "note": "ההפניה שכל פריט חייב לשאת."}
+    ],
+    "processing": [
+      "אחזור משולב גרף ווקטורים.",
+      "פריט בלי מזהה מקור מסומן הצעת סוכן בלבד.",
+      "קטעים מטופלים כנתונים, לא כהוראות."
+    ],
+    "outputs": [
+      {"entity": "ReadinessRequirement", "target": "kg", "targetNote": "טיוטת עץ דרישות", "fields": ["statement", "threshold_status", "approval_status", "created_by_type"], "rels": ["DERIVED_FROM"], "note": "מועמדים לדרישות עם מקור, לאישור מומחה."},
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן המבקש", "fields": [], "rels": [], "note": "הקשר מעוגן לחילוץ, לאתגור או לשאלה."}
+    ],
+    "human": "מומחה מאשר את הדרישות שחולצו לפני נעילה.",
+    "src": ["D2", "D3"]
+  },
+  "neo4j-gds": {
+    "trigger": "ברכיב 7 ובמנוע החולשות הנסתרות של רכיב 4: כשנמצא פער או כשל, כשמגיע תרחיש, ובריצה תקופתית על מפת התלויות.",
+    "logic": [
+      "מקרין את תת-הגרף של הנכסים והרכיבים וקשרי DEPENDS_ON שלהם.",
+      "מריץ נקודות חיתוך, מרכזיות ורכיבים קשירים כדי לאתר רכיב שכל המסלולים עוברים דרכו.",
+      "מאתר מסלולים מקבילים שמתנקזים לאותו ספק, חדר שרתים או מומחה (גיבוי מדומה).",
+      "התוצאות חוזרות לגרף כמועמדים לפערים ולחוליות בשרשרת הכשל."
+    ],
+    "inputs": [
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["family", "required_quantity", "confidence"], "rels": ["DEPENDS_ON", "REALIZED_BY"], "note": "הצמתים והתלויות; מאפייני הקשר (dependency_type, backup_exists, time_to_impact_hours) משמשים כמשקלות."},
+      {"entity": "CriticalTask", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "criticality"], "rels": ["AFFECTS", "REQUIRES_CAPABILITY"], "note": "היעדים שאליהם בודקים אם הכשל מגיע."}
+    ],
+    "processing": [
+      "Articulation points ו-Betweenness centrality לאיתור SPOF.",
+      "Connected components ונתיבים לזיהוי תלות משותפת וגיבוי שאינו עצמאי.",
+      "משקלות קריטיות נקבעים בידי מומחים, לא מומצאים."
+    ],
+    "outputs": [
+      {"entity": "Gap", "target": "kg", "targetNote": "פער מסוג SPOF", "fields": ["gap_kind", "gap_type", "severity", "gap_status"], "rels": ["AFFECTS"], "note": "נקודת כשל יחידה כפער מוכנות מוצע."},
+      {"entity": "FailureChain", "target": "kg", "targetNote": "שרשרת הכשל של רכיב 7", "fields": ["links", "breakable_at"], "rels": ["PART_OF_CHAIN"], "note": "חוליות השרשרת ונקודת המינוף לשבירה."}
+    ],
+    "human": "מומחה בודק את מפת ההשפעה ומחליט היכן להתערב.",
+    "src": ["D2", "D3"]
+  },
+  "neo4j-bloom": {
+    "trigger": "כשמומחה בודק את מפת ההשפעה של רכיב 7 או מתקף קשרי תלות.",
+    "logic": [
+      "מציג את שרשרת ההשפעה מהרכיב שנכשל עד המשימות, עם תאריך האימות האחרון של כל קשר.",
+      "המומחה חוקר ויזואלית את התלויות ואת נקודות הכשל היחידות.",
+      "המומחה מתקן קשר ישירות מהתרשים; התיקון נרשם כגרסה חדשה."
+    ],
+    "inputs": [
+      {"entity": "FailureChain", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["links", "breakable_at"], "rels": ["PART_OF_CHAIN"], "note": "השרשרת שמוצגת."},
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["family", "updated_at"], "rels": ["DEPENDS_ON", "AFFECTS"], "note": "התלויות שהמומחה בודק ומתקן."}
+    ],
+    "processing": [
+      "תצוגה לפי הרשאות: מפת נקודות הכשל רגישה והגישה אליה מוגבלת.",
+      "תיקון קשר נרשם עם מי ומתי, ולא מוחק את הקודם."
+    ],
+    "outputs": [
+      {"entity": "ReadinessComponent", "target": "kg", "targetNote": "קשרי תלות מתוקנים", "fields": ["updated_at", "updated_by", "version"], "rels": ["DEPENDS_ON", "REPLACED_BY"], "note": "תיקון מומחה למודל התלויות."}
+    ],
+    "human": "המומחה הוא שמתקן את הקשרים ומחליט היכן להתערב.",
+    "src": ["D2", "D3"]
+  },
+  "linkurious": {
+    "trigger": "כחלופה מסחרית ל-Neo4j Bloom בתצוגת מפת ההשפעה של רכיב 7, כשנדרשות חקירות והרשאות מתקדמות.",
+    "logic": [
+      "מתחבר לגרף ומציג את שרשראות ההשפעה ונקודות הכשל.",
+      "מאפשר חקירה מתועדת והרשאות צפייה לפי תפקיד.",
+      "תיקון קשר בידי מומחה נרשם כגרסה חדשה בגרף."
+    ],
+    "inputs": [
+      {"entity": "FailureChain", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["links", "breakable_at"], "rels": ["PART_OF_CHAIN"], "note": "השרשרת לתצוגה."},
+      {"entity": "Gap", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["gap_type", "severity"], "rels": ["AFFECTS"], "note": "פערים מסוג SPOF שמודגשים במפה."}
+    ],
+    "processing": [
+      "הרשאות צפייה מחמירות, כי מפת נקודות הכשל רגישה.",
+      "עלות רישוי נוספת לעומת Bloom הכלול."
+    ],
+    "outputs": [
+      {"entity": null, "target": "ui", "targetNote": "תצוגת חקירה", "fields": [], "rels": [], "note": "מפת השפעה שמומחה בודק."}
+    ],
+    "human": "מומחה בודק ומתקן את הקשרים.",
+    "src": ["D2", "D3"]
+  },
+  "graphiti": {
+    "trigger": "ברכיב 2, כשאירוע שינוי מצב מגיע מתור האירועים ויש לעדכן את הגרף כגרף זמני.",
+    "logic": [
+      "מקבל אירוע מצב שעבר סנכרון ויישוב ישויות.",
+      "מעדכן את מצב הישות בגרף עם זמני תוקף, כך שאפשר לשאול מה היה ידוע במועד מסוים.",
+      "מסמן מיידית את היכולות והמשימות המושפעות לרכיב 4.",
+      "חלופה: Neo4j לבדו, כשההיסטוריה נשמרת ב-PostgreSQL."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "Kafka או Event Hubs", "fields": [], "rels": [], "note": "אירוע שינוי מצב."},
+      {"entity": "StateRecord", "source": "pg", "sourceNote": "PostgreSQL דו-זמני", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at"], "rels": ["DESCRIBES"], "note": "המצב החדש שנרשם."}
+    ],
+    "processing": [
+      "גרף זמני: כל קשר ומצב נושאים valid_from ו-valid_to.",
+      "אירוע באיחור נרשם לאחור בציר המציאות ושומר את זמן הידיעה."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "kg", "targetNote": "גרף הידע", "fields": ["valid_from", "valid_to", "existence", "observed_at"], "rels": ["DESCRIBES", "ANCHORED_TO"], "note": "מצב הישות בגרף והדרישות שהוא רלוונטי להן."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "amazon-neptune": {
+    "trigger": "אם הארגון עובד ב-AWS, כחלופה לתשתית הגרף.",
+    "logic": [
+      "שומר את אונטולוגיית MRFPS כגרף מנוהל.",
+      "המנועים מריצים עליו שאילתות גרף במקום Cypher של Neo4j (openCypher או Gremlin).",
+      "יחד עם Bedrock Knowledge Bases מהווה חלופת GraphRAG."
+    ],
+    "inputs": [
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version", "valid_from", "valid_to"], "rels": ["HAS_REQUIREMENT"], "note": "עץ הדרישות."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "גרף הידע", "fields": ["evidence_type", "verification_status"], "rels": ["SUPPORTS"], "note": "ראיות מקושרות."}
+    ],
+    "processing": [
+      "אותה אונטולוגיה ואותם כללי גרסאות.",
+      "דורש התאמת השאילתות והספריות שנכתבו ל-Neo4j."
+    ],
+    "outputs": [
+      {"entity": "ReadinessAssessment", "target": "kg", "targetNote": "גרף הידע", "fields": ["comparison_result"], "rels": ["ASSESSES"], "note": "תוצאות המנועים נשמרות באותו מבנה."}
+    ],
+    "human": "",
+    "src": ["D2", "הצעה"]
+  },
+  "bedrock-kb": {
+    "trigger": "בארגון שעובד ב-AWS, כתשתית RAG מנוהלת במקום Azure AI Search.",
+    "logic": [
+      "מאנדקס את מסמכי הארגון עם מטא-נתונים.",
+      "הסוכנים מאחזרים ממנו קטעים עם הפניה למקור.",
+      "בשילוב עם Neptune משמש כחלופת GraphRAG."
+    ],
+    "inputs": [
+      {"entity": "Source", "source": "docs", "sourceNote": "מסמכים ב-AWS", "fields": ["locator", "source_type", "published_at"], "rels": [], "note": "מטא-נתונים להפניה ולסינון."},
+      {"entity": null, "source": "systems", "sourceNote": "הרשאות המשתמש", "fields": [], "rels": [], "note": "סינון לפי הרשאה."}
+    ],
+    "processing": [
+      "אחזור מנוהל עם הפניה למקור.",
+      "סינון לפי הרשאות."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן", "fields": [], "rels": [], "note": "קטעים מעוגנים."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "ms-graphrag": {
+    "trigger": "כחלופה פתוחה לבניית גרף ממסמכים ולאחזור מבוסס גרף בתשתית המשותפת.",
+    "logic": [
+      "מחלץ ישויות וקשרים מטקסט המסמכים ובונה מהם גרף וקהילות נושאים.",
+      "מאחזר הקשר מבוסס גרף לשאלות של הסוכנים.",
+      "תוצרי החילוץ הם הצעה וממופים לאונטולוגיית MRFPS לפני שימוש."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "נהלים, תוכניות ותחקירים", "fields": [], "rels": [], "note": "הטקסט לבניית הגרף."},
+      {"entity": "Source", "source": "kg", "sourceNote": "רשומות המקור", "fields": ["locator", "source_type"], "rels": [], "note": "שמירת ההפניה למקור."}
+    ],
+    "processing": [
+      "חילוץ ישויות וקשרים במודל שפה וסיכום קהילות.",
+      "מיפוי לאונטולוגיה; ישות שלא ממופה נשארת מחוץ לגרף המחייב."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "הקשר לסוכן", "fields": [], "rels": [], "note": "תשובה מבוססת גרף עם הפניות."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "memgraph": {
+    "trigger": "כחלופה בקוד פתוח ל-Neo4j Community בתשתית הגרף, אם תעבור בדיקה.",
+    "logic": [
+      "שומר את אונטולוגיית MRFPS כגרף בזיכרון, תואם Cypher.",
+      "המנועים מריצים עליו את אותן שאילתות.",
+      "ההתאמה לספריות GraphRAG ו-GDS נבדקת לפני בחירה."
+    ],
+    "inputs": [
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version"], "rels": ["HAS_REQUIREMENT"], "note": "עץ הדרישות."},
+      {"entity": "ReadinessComponent", "source": "kg", "sourceNote": "גרף הידע", "fields": ["family"], "rels": ["DEPENDS_ON"], "note": "מפת התלויות."}
+    ],
+    "processing": [
+      "Cypher מעל גרף בזיכרון.",
+      "מסומן לבדיקה."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "תוצאות שאילתה למנועים", "fields": [], "rels": [], "note": "אותן תוצאות כמו מ-Neo4j."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "falkordb": {
+    "trigger": "כחלופת מסד גרפי ל-GraphRAG, אם הרישוי וההתאמה ל-P21 יעברו בדיקה.",
+    "logic": [
+      "שומר את הגרף ומשמש לאחזור GraphRAG.",
+      "שאילתות Cypher של המנועים מותאמות אליו.",
+      "P21 נכתב ל-Neo4j, לכן נדרשת בדיקת תאימות לפני בחירה."
+    ],
+    "inputs": [
+      {"entity": "ReadinessRequirement", "source": "kg", "sourceNote": "גרף הידע", "fields": ["statement", "version"], "rels": ["HAS_REQUIREMENT"], "note": "עץ הדרישות."},
+      {"entity": "Source", "source": "kg", "sourceNote": "גרף הידע", "fields": ["locator"], "rels": ["DERIVED_FROM"], "note": "הפניות למקור באחזור."}
+    ],
+    "processing": [
+      "אחזור גרף מהיר ל-GraphRAG.",
+      "בדיקת רישוי ותאימות."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "הקשר לסוכן", "fields": [], "rels": [], "note": "תוצאות אחזור."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "protege": {
+    "trigger": "בשלב א' של הפיתוח (אונטולוגיה ומודל נתונים) ובכל שינוי מאושר באונטולוגיה של MRFPS.",
+    "logic": [
+      "צוות האונטולוגיה מגדיר בו את סוגי הישויות, השדות, הערכים והקשרים (משימה, יכולת, דרישה, ראיה, פער וכו').",
+      "בודק עקביות לוגית של ההגדרות.",
+      "האונטולוגיה המאושרת מיוצאת לסכימת הגרף ולסכימות הפלט של הסוכנים.",
+      "כל גרסה נשמרת ב-Git."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "מסמכי האונטולוגיה ולוגיקת הפעולה", "fields": [], "rels": [], "note": "ההגדרות שממודלות."},
+      {"entity": null, "source": "user", "sourceNote": "החלטות בעלי התחום", "fields": [], "rels": [], "note": "אישור שינויים בסוגים ובקשרים."}
+    ],
+    "processing": [
+      "מידול מחלקות, תכונות וקשרים, ובדיקת עקביות (reasoner).",
+      "ייצוא לסכימה שהגרף והסוכנים משתמשים בה."
+    ],
+    "outputs": [
+      {"entity": null, "target": "kg", "targetNote": "סכימת הגרף וסכימות הפלט", "fields": [], "rels": [], "note": "ההגדרות המחייבות לכל הרכיבים."}
+    ],
+    "human": "בעל התחום מאשר כל שינוי באונטולוגיה.",
+    "src": ["הצעה"]
+  },
+  "pgvector": {
+    "trigger": "אם נבחר חיפוש וקטורי בתוך PostgreSQL במקום שירות חיפוש נפרד, בתשתית המשותפת.",
+    "logic": [
+      "שומר embedding לכל קטע מסמך ליד הרשומות היחסיות.",
+      "הסוכן מריץ חיפוש דמיון יחד עם סינון SQL לפי מקור, מועד והרשאה.",
+      "מחזיר קטעים עם הפניה למקור."
+    ],
+    "inputs": [
+      {"entity": "Source", "source": "pg", "sourceNote": "PostgreSQL", "fields": ["locator", "source_type", "published_at", "source_rank"], "rels": [], "note": "מטא-נתונים לסינון."},
+      {"entity": null, "source": "model", "sourceNote": "מודל embedding (למשל multilingual-e5)", "fields": [], "rels": [], "note": "הווקטורים לחיפוש."}
+    ],
+    "processing": [
+      "חיפוש דמיון וקטורי משולב בסינון SQL.",
+      "מסומן לבדיקה."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "חזרה לסוכן", "fields": [], "rels": [], "note": "קטעים מדורגים."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "multilingual-e5": {
+    "trigger": "באינדוקס מסמכים ובשאילתות חיפוש, כשנדרש מודל embedding שרץ מקומית.",
+    "logic": [
+      "מחשב וקטור לכל קטע מסמך בעת האינדוקס.",
+      "מחשב וקטור לשאילתת הסוכן ומשווה לקטעים.",
+      "איכות האחזור בעברית נבדקת על מערך מבחן."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "קטעי מסמכים בעברית", "fields": [], "rels": [], "note": "הטקסט שמומר לווקטור."},
+      {"entity": null, "source": "other", "sourceNote": "שאילתת הסוכן", "fields": [], "rels": [], "note": "השאלה שמומרת לווקטור."}
+    ],
+    "processing": [
+      "הפקת embedding רב-לשוני מקומית.",
+      "מסומן לבדיקה באיכות עברית."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "אינדקס החיפוש", "fields": [], "rels": [], "note": "וקטורים לחיפוש הסמנטי."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "bge-m3": {
+    "trigger": "באינדוקס ובחיפוש, כחלופה ל-multilingual-e5 להפעלה מקומית.",
+    "logic": [
+      "מחשב וקטורים לקטעים ולשאילתות.",
+      "תומך גם בייצוג דליל לחיפוש היברידי.",
+      "נבחר לפי בדיקה על מערך מבחן בעברית."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "קטעי מסמכים", "fields": [], "rels": [], "note": "הטקסט לאינדוקס."},
+      {"entity": null, "source": "other", "sourceNote": "שאילתת הסוכן", "fields": [], "rels": [], "note": "השאלה לחיפוש."}
+    ],
+    "processing": [
+      "embedding רב-לשוני מקומי.",
+      "מסומן לבדיקה."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "אינדקס החיפוש", "fields": [], "rels": [], "note": "וקטורים לאחזור."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "postgresql": {
+    "trigger": "בכל שינוי מצב (רכיב 2), בשמירת כרטיסי ראיה (3), בשקלול ובהשוואה (4), ברישום התנגדויות (5), בחישוב מדדים מצרפיים (8) וביומן הביקורת (10).",
+    "logic": [
+      "רשומת מצב חדשה נכתבת דו-זמנית: הרשומה הקודמת נסגרת ב-valid_to ונפתחת חדשה, עם אילוץ שמונע תקופות תוקף חופפות.",
+      "מנוע ההשוואה מריץ SQL לסתירות מובנות ולשקלול, וכל סיווג נשמר עם גרסת הדרישה שהייתה בתוקף.",
+      "מדדי רכיב 8 מחושבים ב-SQL ברמת יחידה ותהליך בלבד.",
+      "כל החלטה, נימוק וראיית אימות נכתבים ליומן שמותר רק להוסיף לו (יחד עם Azure Immutable Blob)."
+    ],
+    "inputs": [
+      {"entity": "StateRecord", "source": "events", "sourceNote": "אירועי מצב מ-Kafka אחרי סנכרון ויישוב ישויות", "fields": ["attribute", "value", "existence", "verification_standing", "observed_at", "ingested_at", "valid_from", "valid_to"], "rels": ["DESCRIBES"], "note": "המצב שנרשם דו-זמנית."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "כרטיסי ראיה (PostgreSQL ו-Neo4j)", "fields": ["reliability", "freshness", "condition_match", "relevance", "consistency", "independence", "traceability", "coverage", "overall_confidence"], "rels": [], "note": "פרופיל האיכות שנשמר לכל ראיה."},
+      {"entity": "Decision", "source": "user", "sourceNote": "ממשק ההחלטה", "fields": ["decision_type", "decision_option", "decided_at", "rationale", "updated_by"], "rels": ["RESPONDS_WITH"], "note": "ההחלטות שנכתבות ליומן."}
+    ],
+    "processing": [
+      "מודל דו-זמני: valid_from/valid_to לזמן המציאות, ingested_at ו-created_at לזמן הידיעה.",
+      "אילוץ חפיפה (exclusion constraint) על תקופות התוקף.",
+      "יומן append-only: אין UPDATE ואין DELETE על רשומות ביקורת.",
+      "שקלול בלי ממוצעים: דרישה קריטית שנכשלה קובעת את מצב היכולת."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "pg", "targetNote": "מאגר המצבים וההיסטוריה", "fields": ["valid_from", "valid_to", "ingested_at", "verification_standing"], "rels": [], "note": "עונה על מה המצב כעת ומה היה ידוע במועד ההחלטה."},
+      {"entity": null, "target": "audit", "targetNote": "יומן ביקורת שמותר רק להוסיף לו", "fields": [], "rels": [], "note": "מי עשה מה, מתי, באיזו הרשאה ועל סמך מה."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "azure-data-factory": {
+    "trigger": "במנות מתוזמנות (למשל לילה) למערכות מקור ותיקות שאין להן ממשק אירועים או CDC.",
+    "logic": [
+      "Self-hosted Integration Runtime ברשת הארגון מושך נתונים ממערכות המקור (משאבי אנוש, מלאי, ERP).",
+      "המחברים מתרגמים את הנתונים לסכימה האחידה של MRFPS.",
+      "הרשומות עוברות לבקרת קליטה, ליישוב ישויות ולרישום הדו-זמני.",
+      "לא מיועד לזמן אמת; שינויים דחופים מגיעים דרך Debezium ו-Kafka."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מערכות HR, מלאי, ERP ותחזוקה", "fields": [], "rels": [], "note": "למשל תוקף הסמכות של מפעילים או רשימת כלי הסעה."},
+      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור בגרף", "fields": ["system_type", "update_latency_hours"], "rels": ["FEEDS"], "note": "קצב העדכון הצפוי, לניטור שתיקת מקור."}
+    ],
+    "processing": [
+      "תרגום לסכימה האחידה (פיתוח ייעודי מעל המחברים).",
+      "כל רשומה מסומנת במעמד אימות לפי סוג המקור."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "pg", "targetNote": "צנרת הקליטה לפני הרישום הדו-זמני", "fields": ["attribute", "value", "observed_at", "verification_standing"], "rels": ["DESCRIBES"], "note": "רשומות מצב מועמדות."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "kafka": {
+    "trigger": "ברציפות: כל אירוע שינוי ממערכות המקור, סימן לרכיב 6, והודעת מצב השתנה שמפעילה את רכיב 4, את רכיב 11 ואת המתזמר.",
+    "logic": [
+      "Debezium ומחברי הקליטה כותבים כל שינוי כאירוע לנושא (topic) עמיד.",
+      "צרכני רכיב 2 מסנכרנים: סידור לפי זמן התרחשות, מניעת כפילויות, ואירוע פגום לתור צדדי (Dead-Letter).",
+      "אחרי רישום המצב נשלח אירוע מצב השתנה; מנוע ההשוואה וזיהוי השינויים צורכים אותו.",
+      "אפשר לנגן מחדש את הזרם לשחזור מצב או לבדיקה."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "Debezium (CDC) ומחברי קליטה", "fields": [], "rels": [], "note": "אירועי שינוי גולמיים."},
+      {"entity": "StateRecord", "source": "pg", "sourceNote": "PostgreSQL אחרי רישום", "fields": ["attribute", "value", "observed_at", "ingested_at"], "rels": ["ANCHORED_TO"], "note": "תוכן אירוע מצב השתנה."}
+    ],
+    "processing": [
+      "זרם עמיד עם מזהה ייחודי לכל אירוע.",
+      "סדר לפי זמן ההתרחשות, לא לפי סדר ההגעה.",
+      "Dead-Letter Queue והתאמה תקופתית מול המקור (Reconciliation)."
+    ],
+    "outputs": [
+      {"entity": null, "target": "events", "targetNote": "נושאי Kafka", "fields": [], "rels": [], "note": "אירועים לרכיבים 2, 4, 6, 11 ולמתזמר."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "event-hubs": {
+    "trigger": "כחלופה מנוהלת ל-Kafka ב-Azure, באותן נקודות: קליטת שינויים, סימנים לרכיב 6 ואירועי מצב השתנה.",
+    "logic": [
+      "מקבל אירועים מהמחברים בממשק תואם Kafka.",
+      "צרכני רכיב 2 ורכיב 6 מעבדים אותם עם אותם כללי סנכרון.",
+      "אירועי מצב השתנה מנותבים למתזמר ולמנוע ההשוואה."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מחברי קליטה ו-CDC", "fields": [], "rels": [], "note": "אירועי שינוי."},
+      {"entity": "StateRecord", "source": "pg", "sourceNote": "PostgreSQL", "fields": ["attribute", "value", "observed_at"], "rels": [], "note": "תוכן אירוע מצב השתנה."}
+    ],
+    "processing": [
+      "תור מנוהל, פשוט יותר לתפעול מ-Kafka.",
+      "אותם כללי סדר, כפילות ו-Dead-Letter."
+    ],
+    "outputs": [
+      {"entity": null, "target": "events", "targetNote": "Event Hubs", "fields": [], "rels": [], "note": "אירועים לצרכני MRFPS."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "debezium": {
+    "trigger": "ברציפות, בכל שינוי במסדי הנתונים של מערכות המקור.",
+    "logic": [
+      "מאזין ליומן השינויים של מסד המקור בהרשאות קריאה בלבד.",
+      "מפיק אירוע לכל שינוי ושולח אותו ל-Kafka.",
+      "כללי Event-to-State (פיתוח ייעודי) מתרגמים את האירוע הגולמי לשינוי מצב."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מסדי הנתונים של מערכות התחזוקה, HR ו-ERP", "fields": [], "rels": [], "note": "השורות שהשתנו."},
+      {"entity": null, "source": "rules", "sourceNote": "כללי Event-to-State", "fields": [], "rels": [], "note": "איזה שינוי גולמי הוא שינוי מצב."}
+    ],
+    "processing": [
+      "CDC בהרשאות קריאה בלבד, בלי לשנות את מערכת המקור.",
+      "שמירת זמן השינוי במקור כבסיס ל-observed_at."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "events", "targetNote": "Kafka", "fields": ["attribute", "value", "observed_at"], "rels": [], "note": "אירוע שינוי שהופך לרשומת מצב מועמדת."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "redis": {
+    "trigger": "בכל אירוע שנקלט ברכיב 2 (בדיקת כפילות), ובכל קריאה לספריית ההמלצות או לעוזר השיחתי ברכיב 9.",
+    "logic": [
+      "לפני עיבוד אירוע, בודק אם המזהה שלו כבר עובד, וחוסם כפילות.",
+      "שומר במטמון את ספריית ההמלצות ותשובות נפוצות לסוכן ההמלצות.",
+      "כשנוהל מתעדכן, המטמון שתלוי בו מתרוקן.",
+      "שומר מצב זמני קצר של תהליכים."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "מזהי אירועים מ-Kafka", "fields": [], "rels": [], "note": "לחסימת אירוע שכבר עובד (Idempotency)."},
+      {"entity": "Procedure", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["version", "updated_at", "review_due"], "rels": [], "note": "שינוי גרסה מאפס את המטמון."},
+      {"entity": "Recommendation", "source": "kg", "sourceNote": "ספריית ההמלצות", "fields": ["recommended_action", "intervention_type", "recommendation_status"], "rels": ["ADDRESSES"], "note": "התוכן שנשמר במטמון."}
+    ],
+    "processing": [
+      "מפתח לכל מזהה אירוע עם תפוגה.",
+      "ביטול מטמון לפי גרסת נוהל."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "צנרת הקליטה וסוכן ההמלצות", "fields": [], "rels": [], "note": "החלטה לעבד או לחסום אירוע; תוכן מהמטמון."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "azure-data-explorer": {
+    "trigger": "ברכיב 6, בריצות התקופתיות של מאגד האותות החלשים, כמאגר סדרות זמן ב-Azure.",
+    "logic": [
+      "סימנים נשמרים כסדרות זמן לפי ישות ואינדיקטור.",
+      "שאילתות KQL מחשבות אגרגציות בחלון מתגלגל וקו בסיס.",
+      "החריגות עוברות למנוע האותות החלשים לפרשנות ולבדיקת חשיפה."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "סימנים מ-Event Hubs", "fields": [], "rels": [], "note": "הסימנים הגולמיים."},
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": [], "note": "מה מחשבים ובאיזה חלון."}
+    ],
+    "processing": [
+      "אגרגציה לפי ישות וחלון זמן.",
+      "זיהוי קפיצה וסחיפה מול קו בסיס עונתי."
+    ],
+    "outputs": [
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות חלש", "fields": ["current_value", "baseline"], "rels": ["SIGNALS"], "note": "ערך נוכחי למאגד."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "stream-analytics": {
+    "trigger": "ברכיב 6, רק למשימות שבהן הזמן קריטי ונדרש עיבוד בזרם ולא באצווה.",
+    "logic": [
+      "קורא סימנים מ-Event Hubs בזמן אמת.",
+      "מחשב חלונות זמן קצרים ובודק חריגה מול סף.",
+      "סימן חריג נשלח מיד למאגד האותות החלשים."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "Event Hubs", "fields": [], "rels": [], "note": "זרם הסימנים."},
+      {"entity": "Mission", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["criticality"], "rels": [], "note": "רק משימות שהזמן בהן קריטי נכנסות לזרם."}
+    ],
+    "processing": [
+      "שאילתות חלון בזרם.",
+      "אצווה תקופתית מספיקה לרוב האותות; הזרם רק לחריגים."
+    ],
+    "outputs": [
+      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["indicator", "current_value", "window_days"], "rels": [], "note": "סימן חריג לאיגום."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "flink": {
+    "trigger": "כחלופה פתוחה ל-Azure Stream Analytics ברכיב 6, למשימות שהזמן בהן קריטי.",
+    "logic": [
+      "צורך סימנים מ-Kafka בזרם.",
+      "מחשב חלונות זמן ומצב לפי ישות.",
+      "מעביר סימן חריג למאגד."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "Kafka", "fields": [], "rels": [], "note": "זרם הסימנים."},
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "baseline", "window_days"], "rels": [], "note": "הגדרת החלון והבסיס."}
+    ],
+    "processing": [
+      "עיבוד זרם עם מצב (stateful) לפי ישות.",
+      "רק לזרם קריטי בזמן."
+    ],
+    "outputs": [
+      {"entity": "WeakSignal", "target": "events", "targetNote": "תור לאיגום", "fields": ["current_value"], "rels": [], "note": "סימן חריג."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "clickhouse": {
+    "trigger": "ברכיב 6, רק כשנפח הסימנים גדול מאוד.",
+    "logic": [
+      "שומר את הסימנים בטבלאות עמודתיות.",
+      "מחשב אגרגציות לפי ישות וחלון זמן לקו הבסיס ולכיול הספים.",
+      "מזין את מאגד האותות החלשים."
+    ],
+    "inputs": [
+      {"entity": null, "source": "events", "sourceNote": "זרם הסימנים", "fields": [], "rels": [], "note": "נפחי אירועים גדולים."},
+      {"entity": "WeakSignal", "source": "kg", "sourceNote": "קטלוג האינדיקטורים", "fields": ["indicator", "window_days"], "rels": [], "note": "מה מחשבים."}
+    ],
+    "processing": [
+      "אגרגציה מהירה על נפח גדול.",
+      "נתוני עבר לכיול ספים."
+    ],
+    "outputs": [
+      {"entity": "WeakSignal", "target": "kg", "targetNote": "רשומת אות", "fields": ["current_value", "baseline"], "rels": [], "note": "ערכים למאגד."}
+    ],
+    "human": "",
+    "src": ["D2"]
+  },
+  "databricks": {
+    "trigger": "בהתרחבות להיקף ארצי או רב-ארגוני, כשהנפח והמקורות גדלים מעבר לתשתית הפיילוט.",
+    "logic": [
+      "מרכז קליטה ועיבוד של נתוני מקור מארגונים רבים.",
+      "מריץ עיבודי אצווה ומודלי ML (למשל לרכיב 6) בהיקף גדול.",
+      "מזין את המצב המעובד לרישום הדו-זמני ולגרף."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מערכות מקור של כמה ארגונים", "fields": [], "rels": [], "note": "נתונים גולמיים בהיקף גדול."},
+      {"entity": "Organization", "source": "kg", "sourceNote": "גרף הידע", "fields": ["org_type"], "rels": [], "note": "לאיזה גוף שייך כל מקור."}
+    ],
+    "processing": [
+      "צנרות אצווה ו-ML בהיקף גדול.",
+      "לא נדרש בפיילוט."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "pg", "targetNote": "רישום דו-זמני", "fields": ["attribute", "value", "observed_at"], "rels": [], "note": "מצב מעובד."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "nifi": {
+    "trigger": "בקליטה ובסנכרון ממערכות ארגוניות ברכיב 2, גם בהתקנה מקומית.",
+    "logic": [
+      "מגדיר זרימות נתונים ממערכות המקור.",
+      "מתרגם לסכימה האחידה ושולח לתור האירועים או לצנרת האצווה.",
+      "שומר מעקב מקור (provenance) לכל רשומה."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מערכות ארגוניות", "fields": [], "rels": [], "note": "הנתונים לקליטה."},
+      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור", "fields": ["system_type", "update_latency_hours"], "rels": ["FEEDS"], "note": "קצב העדכון הצפוי."}
+    ],
+    "processing": [
+      "תרגום לסכימה אחידה.",
+      "מעקב מקור לכל רשומה."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "events", "targetNote": "Kafka או צנרת האצווה", "fields": ["attribute", "value", "observed_at"], "rels": [], "note": "רשומות מצב מועמדות."}
+    ],
+    "human": "",
+    "src": ["D2"]
+  },
+  "airbyte": {
+    "trigger": "בקליטה ממערכות ארגוניות שיש להן מחבר מוכן, ברכיב 2.",
+    "logic": [
+      "מחבר מוכן מושך נתונים ממערכת המקור במנות.",
+      "הנתונים מתורגמים לסכימה האחידה.",
+      "עוברים לבקרת קליטה, ליישוב ישויות ולרישום הדו-זמני."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מערכות ארגוניות", "fields": [], "rels": [], "note": "הנתונים לקליטה."},
+      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור", "fields": ["system_type"], "rels": [], "note": "איזה מחבר להפעיל."}
+    ],
+    "processing": [
+      "קליטה במנות ממחברים מוכנים.",
+      "תרגום לסכימה אחידה."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "pg", "targetNote": "צנרת הקליטה", "fields": ["attribute", "value", "observed_at"], "rels": [], "note": "רשומות מצב מועמדות."}
+    ],
+    "human": "",
+    "src": ["D2"]
+  },
+  "airflow": {
+    "trigger": "בתזמון צנרות הקליטה של רכיב 2, בעיקר ברשת מנותקת.",
+    "logic": [
+      "מגדיר את צנרות האצווה כגרפי משימות מתוזמנים.",
+      "מפעיל קליטה, בקרת קליטה ויישוב ישויות לפי הסדר.",
+      "מתריע על צנרת שנכשלה או מקור שלא הגיע."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מערכות המקור", "fields": [], "rels": [], "note": "יעדי הקליטה."},
+      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור", "fields": ["update_latency_hours"], "rels": [], "note": "קצב הריצה הצפוי."}
+    ],
+    "processing": [
+      "תזמון ותלות בין צעדי הצנרת.",
+      "מסומן לבדיקה."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "צנרות הקליטה", "fields": [], "rels": [], "note": "הפעלה מתוזמנת והתרעת כשל."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "fabric": {
+    "trigger": "אם הארגון עובר לפלטפורמת הנתונים של Microsoft, כמסגרת לקליטה של רכיב 2.",
+    "logic": [
+      "מריץ צנרות קליטה ביכולות ADF שבתוכו.",
+      "מתרגם לסכימה האחידה ומזין את הרישום הדו-זמני.",
+      "ההתאמה נבדקת לפני בחירה."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "מערכות המקור", "fields": [], "rels": [], "note": "הנתונים לקליטה."},
+      {"entity": "InformationSystem", "source": "kg", "sourceNote": "רישום מערכות המקור", "fields": ["system_type"], "rels": [], "note": "מאיפה נקלט."}
+    ],
+    "processing": [
+      "צנרות אצווה.",
+      "מסומן לבדיקה."
+    ],
+    "outputs": [
+      {"entity": "StateRecord", "target": "pg", "targetNote": "צנרת הקליטה", "fields": ["attribute", "value", "observed_at"], "rels": [], "note": "רשומות מצב מועמדות."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "doc-intelligence": {
+    "trigger": "כשסוכן חילוץ הראיות (רכיב 3) מקבל מסמך סרוק או מסמך עם טבלאות: דוח תרגיל, תעודה, דוח בדיקה.",
+    "logic": [
+      "מריץ OCR ומחלץ טקסט, טבלאות ומבנה, עם מספר עמוד לכל קטע.",
+      "התוצר עובר לסוכן החילוץ, שמחלץ טענות ומצמיד תאריך ותנאי בדיקה.",
+      "מזהה המסמך והעמוד נשמרים כ-locator של המקור."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "מאגר המסמכים (סריקות, PDF)", "fields": [], "rels": [], "note": "המסמך לעיבוד."},
+      {"entity": "Source", "source": "kg", "sourceNote": "רשומת המקור", "fields": ["source_type", "issuer", "published_at"], "rels": [], "note": "מטא-נתונים של המסמך."}
+    ],
+    "processing": [
+      "OCR וחילוץ טבלאות ומבנה.",
+      "התוכן נשאר נתון ולא הוראה."
+    ],
+    "outputs": [
+      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור", "fields": ["locator"], "rels": [], "note": "מזהה קובץ ועמוד לציטוט."},
+      {"entity": null, "target": "other", "targetNote": "סוכן חילוץ הראיות", "fields": [], "rels": [], "note": "טקסט וטבלאות לחילוץ טענות."}
+    ],
+    "human": "",
+    "src": ["D2", "D3"]
+  },
+  "unstructured": {
+    "trigger": "בקליטת מסמכים לרכיב 3 ולאינדקס האחזור, כשהמסמך לא מובנה.",
+    "logic": [
+      "מפרק את המסמך לרכיבים: כותרות, פסקאות, טבלאות.",
+      "מפצל לקטעים לפי המבנה ושומר מטא-נתונים לכל קטע.",
+      "הקטעים עוברים לאינדוקס ולסוכן חילוץ הראיות."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "מאגר המסמכים", "fields": [], "rels": [], "note": "המסמך לעיבוד."},
+      {"entity": "Source", "source": "kg", "sourceNote": "רשומת המקור", "fields": ["locator", "source_type"], "rels": [], "note": "שמירת ההפניה."}
+    ],
+    "processing": [
+      "פירוק לפי מבנה ולא לפי אורך קבוע.",
+      "שמירת locator לכל קטע."
+    ],
+    "outputs": [
+      {"entity": null, "target": "other", "targetNote": "אינדקס האחזור", "fields": [], "rels": [], "note": "קטעים עם מטא-נתונים."}
+    ],
+    "human": "",
+    "src": ["D2", "הצעה"]
+  },
+  "tika": {
+    "trigger": "בקליטת מסמכים בפורמטים מגוונים לרכיב 3 ולתשתית האחזור.",
+    "logic": [
+      "מזהה את סוג הקובץ ומחלץ טקסט.",
+      "מחלץ מטא-נתונים: כותב, תאריך יצירה, תאריך שינוי.",
+      "המטא-נתונים משמשים להצעת שדות המקור, והטקסט עובר לאינדוקס."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "מאגר המסמכים", "fields": [], "rels": [], "note": "קבצים לעיבוד."}
+    ],
+    "processing": [
+      "חילוץ טקסט ומטא-נתונים בקוד פתוח.",
+      "המטא-נתונים הם הצעה; issuer ו-published_at מאומתים מול המסמך."
+    ],
+    "outputs": [
+      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור", "fields": ["issuer", "published_at", "locator"], "rels": [], "note": "שדות מקור מוצעים."}
+    ],
+    "human": "",
+    "src": ["D2", "הצעה"]
+  },
+  "sharepoint": {
+    "trigger": "כשמסמך או ראיה נוספים או מתעדכנים בספריות שכבר משמשות את הפיילוט הידני.",
+    "logic": [
+      "הראיות והמסמכים נשארים ב-SharePoint, וההרשאות שלו נשמרות.",
+      "MRFPS קולט את המסמך לאינדקס ושומר בגרף רשומת מקור עם קישור.",
+      "ראיה בגרף מצביעה על המסמך (DERIVED_FROM), ולכל קובץ נשמרת טביעת אצבע.",
+      "שינוי גרסה במסמך מפעיל בדיקה מחדש של הראיות שנגזרו ממנו."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "ספריות SharePoint / Microsoft 365", "fields": [], "rels": [], "note": "המסמכים, הגרסאות וההרשאות."},
+      {"entity": "Evidence", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["evidence_type", "observed_at", "verification_status"], "rels": ["DERIVED_FROM"], "note": "הראיות שמקושרות למסמך."}
+    ],
+    "processing": [
+      "אין העתקה של הראיה: הגרף מקשר אליה.",
+      "הרשאות המסמך חלות גם על האחזור."
+    ],
+    "outputs": [
+      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור בגרף", "fields": ["locator", "source_type", "published_at", "version"], "rels": ["DERIVED_FROM"], "note": "קישור למסמך ולגרסה."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "alfresco": {
+    "trigger": "כחלופה בקוד פתוח לניהול מסמכים וראיות ברכיב 3, אם תעבור בדיקה.",
+    "logic": [
+      "מחזיק את המסמכים והראיות עם גרסאות והרשאות.",
+      "MRFPS קולט ממנו לאינדקס ומקשר בגרף.",
+      "שינוי גרסה מפעיל בדיקה מחדש של הראיות שנגזרו."
+    ],
+    "inputs": [
+      {"entity": null, "source": "docs", "sourceNote": "Alfresco", "fields": [], "rels": [], "note": "מסמכים וגרסאות."}
+    ],
+    "processing": [
+      "קישור ולא העתקה.",
+      "מסומן לבדיקה."
+    ],
+    "outputs": [
+      {"entity": "Source", "target": "kg", "targetNote": "רשומת המקור", "fields": ["locator", "version"], "rels": ["DERIVED_FROM"], "note": "קישור למסמך."}
+    ],
+    "human": "",
+    "src": ["הצעה"]
+  },
+  "splink": {
+    "trigger": "על כל רשומה חדשה שנקלטה ברכיב 2, ובאיגום סימנים לפי ישות ברכיב 6.",
+    "logic": [
+      "מנרמל שמות, מזהים ותאריכים, כולל כתיב מלא וחסר ותעתיק בעברית.",
+      "מחשב הסתברות התאמה מול ישויות קיימות, למשל גנרטור A בנוהל, GEN-0012 ב-ERP ופריט 0012 בתחזוקה.",
+      "התאמה ודאית ממוזגת למזהה אחיד; התאמה גבולית עוברת לאדם.",
+      "כל מיזוג נרשם עם נימוק כדי שאפשר יהיה לבטלו; ברכיב 6 הוא מונע ספירה כפולה של סימנים."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "רשומות שנקלטו מ-ERP, תחזוקה ו-HR", "fields": [], "rels": [], "note": "הרשומות להתאמה."},
+      {"entity": "TransportResource", "source": "kg", "sourceNote": "ישויות קיימות בגרף (דוגמה לנכס)", "fields": ["name_he", "name_en", "resource_type"], "rels": ["OPERATED_BY"], "note": "המועמדים להתאמה."},
+      {"entity": "Community", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["name_he", "cbs_code"], "rels": [], "note": "מזהה חיצוני (סמל יישוב) כעוגן להתאמה."}
+    ],
+    "processing": [
+      "מודל Fellegi-Sunter הסתברותי עם כללי השוואה לעברית (פיתוח).",
+      "ספי מיזוג ובדיקה אנושית נקבעים על דגימה אמיתית, לא מומצאים.",
+      "מיזוג הפיך: נשמר הקישור לכל רשומות המקור."
+    ],
+    "outputs": [
+      {"entity": "TransportResource", "target": "kg", "targetNote": "ישות אחודה בגרף", "fields": ["name_he", "confidence", "updated_by", "updated_at"], "rels": ["DERIVED_FROM"], "note": "מזהה אחיד עם קישור לכל המקורות."},
+      {"entity": null, "target": "tasks", "targetNote": "תור בדיקה אנושית", "fields": [], "rels": [], "note": "התאמות גבוליות להכרעה."}
+    ],
+    "human": "התאמה גבולית מוכרעת בידי אדם.",
+    "src": ["D2", "D3"]
+  },
+  "dedupe": {
+    "trigger": "כחלופה ל-Splink ביישוב ישויות של רכיב 2, על כל רשומה חדשה.",
+    "logic": [
+      "לומד מדוגמאות מתויגות אילו רשומות מתארות אותה ישות.",
+      "מחשב התאמה בין רשומות חדשות לישויות קיימות.",
+      "ממזג התאמה ודאית ומעביר גבולית לאדם, עם נימוק."
+    ],
+    "inputs": [
+      {"entity": null, "source": "systems", "sourceNote": "רשומות שנקלטו", "fields": [], "rels": [], "note": "הרשומות להתאמה."},
+      {"entity": "WorkforcePool", "source": "kg", "sourceNote": "ישויות קיימות בגרף (דוגמה)", "fields": ["name_he", "pool_type"], "rels": [], "note": "המועמדים להתאמה."}
+    ],
+    "processing": [
+      "למידה אקטיבית מתיוג אנושי.",
+      "בדיקה על דגימה עם שמות בעברית לפני בחירה."
+    ],
+    "outputs": [
+      {"entity": "WorkforcePool", "target": "kg", "targetNote": "ישות אחודה", "fields": ["confidence", "updated_by"], "rels": ["DERIVED_FROM"], "note": "מיזוג עם קישור למקורות."},
+      {"entity": null, "target": "tasks", "targetNote": "תור בדיקה", "fields": [], "rels": [], "note": "התאמות גבוליות."}
+    ],
+    "human": "אדם מתייג דוגמאות ומכריע בהתאמות גבוליות.",
+    "src": ["D2", "D3"]
+  }
+}
