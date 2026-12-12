@@ -84,6 +84,9 @@
   const badge = (k) => `<span class="kind k-${k}">${kindLabel[k]}</span>`;
   const link = (id) => `<a href="${hrefOf(id)}">${esc(titleOf(id))}</a>`;
   const chipLink = (id, extra = "") => `<a class="chip" href="${hrefOf(id)}">${esc(titleOf(id))}${extra}</a>`;
+  // פריט וקישור לדוגמה הפיקטיבית שלו באתר הדוגמאות, צמודים זה לזה
+  const exLink = (id) => `<a class="ex-link" href="${EXAMPLES_URL}#/item/${encodeURIComponent(id)}" target="_blank" rel="noopener" title="דוגמה פיקטיבית: ${esc(titleOf(id))} בהרצה, עם ערכי השדות" aria-label="דוגמה פיקטיבית: ${esc(titleOf(id))}">דוגמה ↗</a>`;
+  const chipWithExample = (id) => `<span class="chip-ex-pair">${chipLink(id)}${exLink(id)}</span>`;
 
   function toolCards(ids, opts = {}) {
     const groups = {};
@@ -163,12 +166,12 @@
 
   function viewTool(id) {
     const t = TOOLS[id], r = REF[id];
-    const sec = (title, ids) => ids.length ? `<h3>${title} (${ids.length})</h3><div class="chips">${ids.map((x) => chipLink(x)).join("")}</div>` : "";
+    const sec = (title, ids, withExample) => ids.length ? `<h3>${title} (${ids.length})</h3><div class="chips">${ids.map((x) => withExample ? chipWithExample(x) : chipLink(x)).join("")}</div>` : "";
     $main.innerHTML = `
       <p>${badge("tool")}<a class="chip" href="#/tools/${t.cat}">${esc(CATS[t.cat].name)}</a></p>
       <h1>${esc(t.name)}</h1>
       <p class="lead">${esc(t.desc)}</p>
-      <p><a class="chip" href="${hrefOf(id)}/logic">לוגיקת פעולה, קלט ופלט ↓</a></p>
+      <p><a class="chip" href="${hrefOf(id)}/logic">לוגיקת פעולה, קלט ופלט ↓</a> <a class="chip" href="${EXAMPLES_URL}#/item/${encodeURIComponent(id)}" target="_blank" rel="noopener">דוגמה פיקטיבית של הכלי ↗</a></p>
       <div class="panel"><dl class="facts">
         <dt>אתר רשמי</dt><dd>${t.url ? `<a class="ltr" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url)}</a>` : `<span class="muted">לא נוסף: לא נמצאה כתובת מאומתת</span>`}</dd>
         <dt>מקורות</dt><dd><div class="chips">${srcLinks(t.src)}</div></dd>
@@ -176,9 +179,9 @@
       <h2>איפה הכלי משמש</h2>
       ${sec("שכבות טכנולוגיות", t.layers)}
       ${sec("שכבות תפקודיות", [...r.func].sort((a, b) => LAYERS[a].num - LAYERS[b].num))}
-      ${sec("רכיבים", r.components)}
-      ${sec("מנועים ומנגנונים", r.engines)}
-      ${sec("סוכני AI", r.agents)}
+      ${sec("רכיבים", r.components, true)}
+      ${sec("מנועים ומנגנונים", r.engines, true)}
+      ${sec("סוכני AI", r.agents, true)}
       ${logicSection(id)}
       ${footer()}`;
   }

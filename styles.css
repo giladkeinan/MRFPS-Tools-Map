@@ -140,3 +140,4 @@ table.io th { background: var(--chip); font-weight: 600; }
 details.panel summary { cursor: pointer; font-weight: 600; }
 .ex-link { font-size: 12px; white-space: nowrap; color: var(--muted); margin-inline-start: 4px; }
 .ex-link:hover { color: inherit; }
+.chip-ex-pair { display: inline-flex; align-items: baseline; gap: 2px; max-width: 100%; }
