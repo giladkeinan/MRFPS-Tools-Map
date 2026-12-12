@@ -239,12 +239,12 @@
       <h1>מטריצת רכיבים × כלים</h1>
       <p class="lead">● הכלי מופיע ברשימת הכלים של הרכיב. ○ הכלי משמש רק במנוע או בסוכן שבתוך הרכיב.</p>
       <div class="scroll-x"><table class="matrix"><thead><tr><th>כלי</th>${cols.map((c) => `<th title="${esc(c.name)}"><a href="${hrefOf(c.id)}">${esc(c.num)}</a></th>`).join("")}</tr></thead>
-      <tbody>${rows.map((t) => `<tr><td class="name"><a href="${hrefOf(t)}">${esc(TOOLS[t].name)}</a></td>${cols.map((c) => {
+      <tbody>${rows.map((t) => `<tr><td class="name"><a href="${hrefOf(t)}">${esc(TOOLS[t].name)}</a>${exLink(t)}</td>${cols.map((c) => {
         const direct = c.tools.includes(t);
         const via = !direct && [...REF[t].engines, ...REF[t].agents].some((e) => ENG[e].components.includes(c.id));
         return `<td class="${direct ? "on" : ""}">${direct ? "●" : via ? "○" : ""}</td>`;
       }).join("")}</tr>`).join("")}</tbody></table></div>
-      <p class="muted">מקרא העמודות: ${cols.map((c) => `${esc(c.num)} = ${esc(c.name)}`).join(" · ")}</p>${footer()}`;
+      <p class="muted">מקרא העמודות: ${cols.map((c) => `${esc(c.num)} = <a href="${hrefOf(c.id)}">${esc(c.name)}</a>${exLink(c.id)}`).join(" · ")}</p>${footer()}`;
   }
 
   function viewAbout() {
