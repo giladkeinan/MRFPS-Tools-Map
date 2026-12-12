@@ -93,19 +93,19 @@
     for (const id of ids) (groups[TOOLS[id].cat] = groups[TOOLS[id].cat] || []).push(id);
     return D.categories.filter((c) => groups[c.id]).map((c) => `
       ${opts.flat ? "" : `<h3>${esc(c.name)} <span class="muted">(${groups[c.id].length})</span></h3>`}
-      <div class="cards">${groups[c.id].sort(toolSort).map((id) => toolCard(id)).join("")}</div>`).join("");
+      <div class="cards">${groups[c.id].sort(toolSort).map((id) => toolCard(id, opts.example)).join("")}</div>`).join("");
   }
-  function toolCard(id) {
+  function toolCard(id, withExample) {
     const t = TOOLS[id], r = REF[id];
     const n = r.components.length + r.engines.length + r.agents.length;
     return `<div class="card link" data-href="${hrefOf(id)}">
       <h4><a href="${hrefOf(id)}">${esc(t.name)}</a></h4>
       <p>${esc(t.desc)}</p>
-      <div class="meta">${esc(CATS[t.cat].name)} · משמש ב-${n} רכיבים, מנועים וסוכנים</div></div>`;
+      <div class="meta">${esc(CATS[t.cat].name)} · משמש ב-${n} רכיבים, מנועים וסוכנים${withExample ? ` · ${exLink(id)}` : ""}</div></div>`;
   }
-  function itemCard(id) {
+  function itemCard(id, withExample) {
     return `<div class="card link" data-href="${hrefOf(id)}"><h4>${badge(kindOf(id))}<a href="${hrefOf(id)}">${esc(titleOf(id))}</a></h4>
-      <p>${esc(descOf(id))}</p><div class="meta">${toolsOf(kindOf(id) === "agent" ? "engine" : kindOf(id), id).length} כלים</div></div>`;
+      <p>${esc(descOf(id))}</p><div class="meta">${toolsOf(kindOf(id) === "agent" ? "engine" : kindOf(id), id).length} כלים${withExample ? ` · ${exLink(id)}` : ""}</div></div>`;
   }
   const srcLinks = (ids) => (ids || []).map((s) => `<a class="chip" href="${esc(SRC[s].url)}" target="_blank" rel="noopener" title="${esc(SRC[s].title)}">${s}: ${esc(SRC[s].title)}</a>`).join("");
 
@@ -193,11 +193,11 @@
       <p>${badge("component")}${(compFunc[id] || []).map((l) => chipLink(l)).join(" ")}</p>
       <h1>${esc(titleOf(id))} <span class="en">${esc(c.en)}</span></h1>
       <p class="lead">${esc(c.desc)}</p>
-      <p><a class="chip" href="${hrefOf(id)}/logic">לוגיקת פעולה, קלט ופלט ↓</a></p>
+      <p><a class="chip" href="${hrefOf(id)}/logic">לוגיקת פעולה, קלט ופלט ↓</a> <a class="chip" href="${EXAMPLES_URL}#/item/${encodeURIComponent(id)}" target="_blank" rel="noopener">דוגמה פיקטיבית של הרכיב ↗</a></p>
       <h2>כלים שמממשים את הרכיב (${c.tools.length})</h2>
-      ${toolCards(c.tools)}
+      ${toolCards(c.tools, { example: true })}
       ${inside.length ? `<h2>מנועים וסוכנים ברכיב (${inside.length})</h2>
-        <div class="cards">${inside.map((e) => itemCard(e.id)).join("")}</div>` : ""}
+        <div class="cards">${inside.map((e) => itemCard(e.id, true)).join("")}</div>` : ""}
       ${logicSection(id)}
       ${footer()}`;
     markActive(id);
