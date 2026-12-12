@@ -209,10 +209,11 @@
       <p>${badge(e.kind)}${e.components.map((c) => chipLink(c)).join(" ")}</p>
       <h1>${esc(e.name)}</h1>
       <p class="lead"><b>${esc(e.he)}.</b> ${esc(e.desc)}</p>
+      <p><a class="chip" href="${EXAMPLES_URL}#/item/${encodeURIComponent(id)}" target="_blank" rel="noopener">דוגמה פיקטיבית של ה${e.kind === "agent" ? "סוכן" : "מנוע"} ↗</a></p>
       <div class="panel"><dl class="facts"><dt>מקורות</dt><dd><div class="chips">${srcLinks(e.src)}</div></dd></dl></div>
       ${logicSection(id)}
       <h2>כלים (${e.tools.length})</h2>
-      ${toolCards(e.tools)}${footer()}`;
+      ${toolCards(e.tools, { example: true })}${footer()}`;
     markActive(id);
   }
 
