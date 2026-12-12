@@ -147,7 +147,7 @@
       <p class="examples">${["נקודת כשל יחידה", "התממת מידע אישי", "מניעת כפילויות באירועים", "מי מוודא שהתיקון עבד", "גרף ידע", "Kafka"].map((q) =>
         `<a class="chip" href="#/search/${/^[\x00-\x7F]+$/.test(q) ? "text" : "sem"}/${encodeURIComponent(q)}">${esc(q)}</a>`).join("")}</p>
       <h2>הרכיבים</h2>
-      <div class="cards">${coreComps.map((c) => itemCard(c.id)).join("")}</div>
+      <div class="cards">${coreComps.map((c) => itemCard(c.id, true)).join("")}</div>
       <h2>כלים לפי קטגוריה</h2>
       <div class="chips">${D.categories.map((c) => `<a class="chip" href="#/tools/${c.id}">${esc(c.name)} <small>(${D.tools.filter((t) => t.cat === c.id).length})</small></a>`).join("")}</div>
       ${footer()}`;
