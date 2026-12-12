@@ -254,7 +254,7 @@
       <p>ב-D1 וב-D5 יש ארכיטקטורה טכנולוגית של שש שכבות, וב-D2 יש תשע שכבות תפקודיות ושכבת רוחב. אלה שני מבטים שונים ולא סתירה, ולכן האתר מציג את שניהם.
       כלי משויך לשכבה טכנולוגית ישירות. לשכבה תפקודית הוא משויך דרך הרכיבים שמממשים אותה.</p>
       <h2>חיפוש</h2>
-      <p><b>טקסט:</b> התאמת מילים בשם, בתיאור ובשמות הקשורים, עם נרמול עברית: אותיות סופיות, ניקוד ותחיליות כמו ה-, ו-, ב-, ל-.</p>
+      <p><b>טקסט:</b> התאמת מילים בשם, בתיאור, בשמות הקשורים ובלוגיקת הפעולה (קלט, עיבוד ופלט), עם נרמול עברית: אותיות סופיות, ניקוד ותחיליות כמו ה-, ו-, ב-, ל-. פריט שנמצא רק בזכות הלוגיקה מוצג עם הקטע הרלוונטי, והקישור מוביל לסעיף הלוגיקה שלו.</p>
       <p><b>סמנטי:</b> אינדקס embeddings מחושב מראש (embeddings.js) עם המודל multilingual-e5-small. בחיפוש הראשון הדפדפן מוריד גרסה מכווצת של אותו מודל (כ-118MB, נשמרת במטמון הדפדפן) דרך transformers.js, ומקודד את השאילתה. אין שרת ואין מפתח API.
       אם המודל לא נטען, למשל בלי חיבור לאינטרנט, החיפוש עובר לחלופה: הוא מוצא התאמות טקסט ומדרג את שאר הפריטים לפי דמיון וקטורי אליהן.</p>
       ${footer()}`;
@@ -367,7 +367,7 @@
     return [...new Set(v)];
   }
   const ALL_IDS = [...D.tools, ...D.components, ...D.engines, ...D.layers].map((x) => x.id);
-  const FIELDS = {};
+  const FIELDS = {}, LOGIC_SENT = {};
   for (const id of ALL_IDS) {
     const x = TOOLS[id] || COMPS[id] || ENG[id] || LAYERS[id];
     const k = kindOf(id);
@@ -375,6 +375,22 @@
       : toolsOf(k === "agent" ? "engine" : k, id).map((t) => TOOLS[t].name).join(" ");
     FIELDS[id] = [[norm(titleOf(id) + " " + (x.he || "") + " " + (x.en || "")), 5], [norm(x.desc || x.q || ""), 2],
       [norm((x.cat ? CATS[x.cat].name : "") + " " + rel), 1]];
+    if (LOGIC[id]) { // logic of operation: lowest weight, so name and description matches rank first
+      LOGIC_SENT[id] = logicSentences(LOGIC[id]);
+      FIELDS[id].push([norm(LOGIC_SENT[id].join(" ")), 0.6, "logic"]);
+    }
+  }
+  function logicSentences(L) {
+    const io = (x) => `${x.entity ? entName(x.entity) + " " + x.entity : (x.sourceNote || x.targetNote || "")}: ${x.note || ""} (${[...(x.fields || []), ...(x.rels || [])].join(", ")})`;
+    return [L.trigger, ...(L.logic || []), ...(L.processing || []), L.human, ...(L.inputs || []).map((x) => "קלט: " + io(x)),
+      ...(L.outputs || []).map((x) => "פלט: " + io(x))].filter(Boolean);
+  }
+  function logicSnippet(id, tok) {
+    const vs = variants(tok);
+    const sent = (LOGIC_SENT[id] || []).find((t) => vs.some((v) => norm(t).includes(v))) || "";
+    if (sent.length <= 180) return sent;
+    const at = Math.max(0, Math.min(...vs.map((v) => norm(sent).indexOf(v)).filter((i) => i >= 0)) - 70);
+    return (at ? "…" : "") + sent.slice(at, at + 180) + (at + 180 < sent.length ? "…" : "");
   }
   function textSearch(q) {
     const toks = norm(q).split(" ").filter((t) => t.length > 1);
@@ -382,15 +398,20 @@
     const run = (needAll) => {
       const out = [];
       for (const id of ALL_IDS) {
-        let score = 0, matched = 0;
+        let score = 0, matched = 0, mainMatched = 0, logicTok = null;
         for (const tok of toks) {
-          let best = 0;
-          for (const [text, w] of FIELDS[id]) for (const v of variants(tok)) if (text.includes(v)) best = Math.max(best, w * (v === tok ? 1 : 0.8));
-          if (best) { matched++; score += best; }
+          let best = 0, bestMain = 0;
+          for (const [text, w, tag] of FIELDS[id]) for (const v of variants(tok)) if (text.includes(v)) {
+            const sc = w * (v === tok ? 1 : 0.8);
+            best = Math.max(best, sc);
+            if (tag !== "logic") bestMain = Math.max(bestMain, sc);
+          }
+          if (best) { matched++; score += best; if (bestMain) mainMatched++; else if (!logicTok) logicTok = tok; }
         }
-        if (needAll ? matched === toks.length : matched > 0) out.push({ id, score: score + matched });
+        if (needAll ? matched === toks.length : matched > 0) out.push({ id, score: score + mainMatched, logic: logicTok }); // a word found only in the logic gets no bonus
       }
-      return out.sort((a, b) => b.score - a.score);
+      // items found without the logic keep their old order; items that needed the logic come after them
+      return out.sort((a, b) => (a.logic ? 1 : 0) - (b.logic ? 1 : 0) || b.score - a.score);
     };
     const all = run(true);
     return all.length ? { hits: all, all: true } : { hits: run(false), all: false };
@@ -467,8 +488,9 @@
   let searchSeq = 0;
   function resultRow(r, q, showScore) {
     const k = kindOf(r.id);
-    return `<a class="result" href="${hrefOf(r.id)}">${showScore ? `<span class="score" title="דמיון קוסינוס">${r.score.toFixed(3)}</span>` : ""}
-      <span class="t">${badge(k)}${highlight(titleOf(r.id), q)}</span><div class="d">${highlight(descOf(r.id), q)}</div></a>`;
+    const snip = r.logic ? logicSnippet(r.id, r.logic) : "";
+    return `<a class="result" href="${hrefOf(r.id)}${r.logic ? "/logic" : ""}">${showScore ? `<span class="score" title="דמיון קוסינוס">${r.score.toFixed(3)}</span>` : ""}
+      <span class="t">${badge(k)}${highlight(titleOf(r.id), q)}</span><div class="d">${highlight(descOf(r.id), q)}</div>${snip ? `<div class="d small"><span class="chip">בלוגיקת הפעולה</span> ${highlight(snip, q)}</div>` : ""}</a>`;
   }
   function kindFilter(results) {
     const counts = {};
