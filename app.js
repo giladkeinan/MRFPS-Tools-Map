@@ -160,7 +160,7 @@
       <p class="lead">${list.length} כלים. לחיצה על כלי מציגה את השכבות, הרכיבים, המנועים והסוכנים שבהם הוא משמש.</p>
       <div class="chips"><a class="chip${cat ? "" : " on"}" href="#/tools">הכול</a>${D.categories.map((c) =>
         `<a class="chip${c.id === cat ? " on" : ""}" href="#/tools/${c.id}">${esc(c.name)}</a>`).join("")}</div>
-      ${toolCards(list, { flat: !!cat })}${footer()}`;
+      ${toolCards(list, { flat: !!cat, example: true })}${footer()}`;
     markActive(cat ? "cat-" + cat : null);
   }
 
