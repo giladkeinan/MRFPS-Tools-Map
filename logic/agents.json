@@ -108,6 +108,19 @@
      "BASED_ON"
     ],
     "note": "הבסיס המחייב שממנו נגזרות דרישות חובה."
+   },
+   {
+    "entity": "MissionObjective",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "success_definition"
+    ],
+    "rels": [
+     "HAS_OBJECTIVE"
+    ],
+    "note": "בודק שלכל יעד יש הגדרת הצלחה מדידה."
    }
   ],
   "processing": [
@@ -226,7 +239,8 @@
   "human": "מומחה התחום ובעל המשימה מאשרים את העץ לפני נעילתו כגרסה. דרישה בקריטיות CRITICAL דורשת אישור נוסף (approved_by). הקריטיות עצמה נקבעת בידי בעל המשימה.",
   "src": [
    "D3",
-   "D2"
+   "D2",
+   "הצעה"
   ]
  },
  "a-mission-context": {
@@ -315,6 +329,19 @@
      "SUPPORTS"
     ],
     "note": "בודק אם הראיות לדרישה נאספו רק בתנאי שגרה."
+   },
+   {
+    "entity": "OrganizationalPurpose",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "beneficiary"
+    ],
+    "rels": [
+     "IS_REALIZED_BY"
+    ],
+    "note": "התכלית שהמשימה מממשת, כהקשר לפירוש הדרישות."
    }
   ],
   "processing": [

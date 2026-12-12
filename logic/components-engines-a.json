@@ -121,6 +121,22 @@
      "UPDATES"
     ],
     "note": "לקחים מאומתים מרכיב 10 שמעדכנים תבניות ודרישות."
+   },
+   {
+    "entity": "PlanApproval",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "approval_status",
+     "approved_at",
+     "expires_at",
+     "conditions"
+    ],
+    "rels": [
+     "APPROVED_THROUGH",
+     "SIGNED_BY"
+    ],
+    "note": "מעמד האישור של התוכנית. אישור חסר או שפג תוקפו הוא ממצא (כלל R7)."
    }
   ],
   "processing": [
@@ -241,7 +257,8 @@
   "human": "לפני נעילת עץ הדרישות: מומחה התחום מאשר כל דרישה קריטית בנפרד, ודרישה קריטית דורשת אישור נוסף (approved_by). קריטיות המשימה נקבעת בידי בעל המשימה, וסתירה בין מסמכי מקור מוכרעת בידי אדם.",
   "src": [
    "D2",
-   "D3"
+   "D3",
+   "הצעה"
   ]
  },
  "c2": {
@@ -774,6 +791,22 @@
     "fields": [],
     "rels": [],
     "note": "ספי הקבלה וכללי הסיווג והצבירה, שאושרו בידי הנהלת הארגון."
+   },
+   {
+    "entity": "PopulationGroup",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "group_type",
+     "estimated_size",
+     "evacuation_priority",
+     "transport_need"
+    ],
+    "rels": [
+     "HAS_GROUP",
+     "SERVES"
+    ],
+    "note": "השוואת הנדרש לקבוצות המיוחדות מול מה שקיים בפועל."
    }
   ],
   "processing": [
@@ -859,7 +892,8 @@
   "human": "סתירה על דרישה קריטית עוברת קודם לאדם, והמנוע לא מכריע בה מעצמו. כללי הצבירה מיכולת למשימה מאושרים בידי הנהלת הארגון.",
   "src": [
    "D2",
-   "D3"
+   "D3",
+   "הצעה"
   ]
  },
  "c5": {
@@ -2694,6 +2728,32 @@
     ],
     "rels": [],
     "note": "שלבי הפינוי לשיוך המטלות."
+   },
+   {
+    "entity": "OrganizationalPurpose",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement"
+    ],
+    "rels": [
+     "IS_REALIZED_BY"
+    ],
+    "note": "התכלית שממנה נגזרים יעדי המשימה."
+   },
+   {
+    "entity": "MissionObjective",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "statement",
+     "success_definition"
+    ],
+    "rels": [
+     "HAS_OBJECTIVE",
+     "BELONGS_TO_OBJECTIVE"
+    ],
+    "note": "כל משימה קריטית משויכת ליעד. יעד בלי משימה הוא פער."
    }
   ],
   "processing": [
@@ -2825,6 +2885,41 @@
      "REALIZED_BY"
     ],
     "note": "רכיבי המוכנות והנכסים שמממשים אותם."
+   },
+   {
+    "entity": "EvacuationZone",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "sector",
+     "band_min_km",
+     "band_max_km",
+     "includes_cities",
+     "population_estimate",
+     "unprotected_share_pct"
+    ],
+    "rels": [
+     "COVERS_ZONE",
+     "IN_ZONE"
+    ],
+    "note": "היקף האוכלוסייה שהמשימה מכסה, לחישוב הכמויות הנדרשות."
+   },
+   {
+    "entity": "PopulationGroup",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "group_type",
+     "estimated_size",
+     "size_basis",
+     "evacuation_priority",
+     "transport_need",
+     "vetting_required"
+    ],
+    "rels": [
+     "HAS_GROUP"
+    ],
+    "note": "קבוצות עם צרכים מיוחדים, שמגדירות רכיבי מוכנות נפרדים."
    }
   ],
   "processing": [
@@ -2928,6 +3023,72 @@
     "fields": [],
     "rels": [],
     "note": "תלויות מוצעות שממתינות לאישור."
+   },
+   {
+    "entity": "Route",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "route_role",
+     "security_status",
+     "coordinated_with_military"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "FROM",
+     "TO"
+    ],
+    "note": "תלויות של השינוע בצירים."
+   },
+   {
+    "entity": "ServiceArrangement",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "service_type",
+     "max_start_days",
+     "staff_required",
+     "staff_reserve"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "UNDER_AGREEMENT",
+     "SERVES",
+     "LED_BY"
+    ],
+    "note": "תלויות של השירותים בהסכמים, בכוח אדם ובמובילים."
+   },
+   {
+    "entity": "CommunicationChannel",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "channel_type",
+     "two_way",
+     "languages",
+     "includes_operational_instructions"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "SERVES"
+    ],
+    "note": "תלויות בערוצי התקשורת לציבור ולמפעילים."
+   },
+   {
+    "entity": "ControlCenter",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "hq_level",
+     "single_point_of_contact",
+     "activation_hours"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "LED_BY",
+     "GOVERNED_BY"
+    ],
+    "note": "תלויות במרכזי השליטה ובמי שמוביל אותם."
    }
   ],
   "processing": [
@@ -3106,6 +3267,20 @@
     "fields": [],
     "rels": [],
     "note": "הגדרת מה נחשב סתירה וכפילות."
+   },
+   {
+    "entity": "PlanApproval",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "approval_status",
+     "expires_at",
+     "conditions"
+    ],
+    "rels": [
+     "APPROVED_THROUGH"
+    ],
+    "note": "דרישה שנשענת על תוכנית שלא אושרה, או שאישורה פג."
    }
   ],
   "processing": [
@@ -4416,6 +4591,35 @@
      "REQUIRES_CAPABILITY"
     ],
     "note": "המטלות שנחשפות."
+   },
+   {
+    "entity": "CommunicationChannel",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "channel_type",
+     "two_way",
+     "languages"
+    ],
+    "rels": [
+     "DEPENDS_ON"
+    ],
+    "note": "ערוץ יחיד או חד-כיווני הוא נקודת כשל יחידה."
+   },
+   {
+    "entity": "ControlCenter",
+    "source": "kg",
+    "sourceNote": "גרף הידע (Neo4j)",
+    "fields": [
+     "hq_level",
+     "single_point_of_contact",
+     "activation_hours"
+    ],
+    "rels": [
+     "DEPENDS_ON",
+     "LED_BY"
+    ],
+    "note": "מרכז שליטה בלי גיבוי, או בלי איש קשר יחיד."
    }
   ],
   "processing": [
@@ -4458,7 +4662,8 @@
   "human": "המפה רגישה והגישה אליה מוגבלת; מומחה מאשר את התלויות שעליהן היא נשענת.",
   "src": [
    "D2",
-   "D3"
+   "D3",
+   "הצעה"
   ]
  },
  "e-readiness-assessment": {

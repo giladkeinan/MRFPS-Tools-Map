@@ -87,7 +87,9 @@
       {"entity": "ReceptionSite", "source": "kg", "sourceNote": "גרף הידע (Neo4j), נכסים", "fields": ["capacity_persons", "status"], "rels": ["DEPENDS_ON", "UNDER_AGREEMENT"], "note": "דוגמה לנכס בשרשרת: קיבולת וצרכנים משותפים."},
       {"entity": "CriticalTask", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["statement", "criticality", "max_start_hours"], "rels": ["REQUIRES_CAPABILITY", "HAS_REQUIREMENT", "HAS_CRITICAL_TASK"], "note": "יעד ההתפשטות: אילו משימות נפגעות ומתי."},
       {"entity": "Procedure", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["procedure_type", "review_due"], "rels": ["GOVERNED_BY"], "note": "שכבת הגנה במודל המחסומים."},
-      {"entity": null, "source": "pg", "sourceNote": "היסטוריית תקלות ותרגילים מרכיב 10 (PostgreSQL)", "fields": [], "rels": [], "note": "נתוני עבר להסתברויות ולתיקוף מול אירועים אמיתיים."}
+      {"entity": null, "source": "pg", "sourceNote": "היסטוריית תקלות ותרגילים מרכיב 10 (PostgreSQL)", "fields": [], "rels": [], "note": "נתוני עבר להסתברויות ולתיקוף מול אירועים אמיתיים."},
+      {"entity": "EvacuationZone", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["sector", "population_estimate", "includes_cities"], "rels": ["COVERS_ZONE", "IN_ZONE"], "note": "כמה אנשים בכל אזור נפגעים מהכשל."},
+      {"entity": "Route", "source": "kg", "sourceNote": "גרף הידע (Neo4j)", "fields": ["route_role", "security_status", "coordinated_with_military", "travel_minutes"], "rels": ["FROM", "TO", "DEPENDS_ON"], "note": "כשל בציר מתפשט לשינוע ולקליטה."}
     ],
     "processing": [
       "מעבר גרף ב-Cypher, ונקודות חיתוך ומרכזיות ב-Neo4j Graph Data Science לאיתור SPOF.",
@@ -102,7 +104,7 @@
       {"entity": null, "target": "ui", "targetNote": "Neo4j Bloom או Linkurious", "fields": [], "rels": [], "note": "מפת השפעה לבדיקת מומחה, עם תאריך אימות לכל קשר."}
     ],
     "human": "מומחה התחום בודק את מפת ההשפעה ומתקן קשרים. בעל המשימה מחליט היכן להתערב. מפת נקודות הכשל מוגבלת בהרשאות.",
-    "src": ["D2", "D3"]
+    "src": ["D2", "D3", "הצעה"]
   },
   "e-risk": {
     "trigger": "כשמגיע אות חלש או התרעה מרכיב 6, פער מרכיב 4 או שרשרת כשל מרכיב 7, ובבקשת Risk Analyst מתוך ויכוח רכיב 5.",
