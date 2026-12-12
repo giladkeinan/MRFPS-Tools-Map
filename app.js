@@ -509,8 +509,9 @@
   function resultRow(r, q, showScore) {
     const k = kindOf(r.id);
     const snip = r.logic ? logicSnippet(r.id, r.logic) : "";
-    return `<a class="result" href="${hrefOf(r.id)}${r.logic ? "/logic" : ""}">${showScore ? `<span class="score" title="דמיון קוסינוס">${r.score.toFixed(3)}</span>` : ""}
-      <span class="t">${badge(k)}${highlight(titleOf(r.id), q)}</span><div class="d">${highlight(descOf(r.id), q)}</div>${snip ? `<div class="d small"><span class="chip">בלוגיקת הפעולה</span> ${highlight(snip, q)}</div>` : ""}</a>`;
+    // הקישור לדוגמה יושב מחוץ לקישור של התוצאה (אסור לקנן קישורים), וממוקם בפינה התחתונה שלה
+    return `<div class="result-item"><a class="result" href="${hrefOf(r.id)}${r.logic ? "/logic" : ""}">${showScore ? `<span class="score" title="דמיון קוסינוס">${r.score.toFixed(3)}</span>` : ""}
+      <span class="t">${badge(k)}${highlight(titleOf(r.id), q)}</span><div class="d">${highlight(descOf(r.id), q)}</div>${snip ? `<div class="d small"><span class="chip">בלוגיקת הפעולה</span> ${highlight(snip, q)}</div>` : ""}</a>${LOGIC[r.id] ? exLink(r.id).replace('class="ex-link"', 'class="ex-link result-ex"') : ""}</div>`;
   }
   function kindFilter(results) {
     const counts = {};
