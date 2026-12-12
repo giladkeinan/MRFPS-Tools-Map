@@ -138,3 +138,5 @@ table.io th { background: var(--chip); font-weight: 600; }
 .btn-link { display: inline-block; background: var(--accent); color: #fff; padding: 6px 14px; border-radius: 8px; font-weight: 600; }
 .btn-link:hover { text-decoration: none; filter: brightness(1.08); }
 details.panel summary { cursor: pointer; font-weight: 600; }
+.ex-link { font-size: 12px; white-space: nowrap; color: var(--muted); margin-inline-start: 4px; }
+.ex-link:hover { color: inherit; }

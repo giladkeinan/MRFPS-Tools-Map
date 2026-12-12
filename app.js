@@ -319,13 +319,13 @@
       const ids = Object.keys(bag);
       if (!ids.length) return `<h3>${title} (0)</h3><p class="muted">אין.</p>`;
       return `<h3>${title} (${ids.length})</h3><div class="scroll-x"><table class="io"><thead><tr><th>פריט</th><th>שדות</th></tr></thead><tbody>${ids.sort((a, b) => kindOf(a).localeCompare(kindOf(b)) || titleOf(a).localeCompare(titleOf(b))).map((id) =>
-        `<tr><td>${badge(kindOf(id))}<a href="${hrefOf(id)}/logic">${esc(titleOf(id))}</a></td><td class="flds">${[...bag[id]].map((f) => `<span class="fld"><bdi>${esc(f)}</bdi>${fieldLabel(label, f) ? `<small>${esc(fieldLabel(label, f))}</small>` : ""}</span>`).join("") || '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+        `<tr><td>${badge(kindOf(id))}<a href="${hrefOf(id)}/logic">${esc(titleOf(id))}</a> <a class="ex-link" href="${EXAMPLES_URL}#/item/${encodeURIComponent(id)}" target="_blank" rel="noopener" title="דוגמה פיקטיבית: ${esc(titleOf(id))} בהרצה, עם ערכי השדות" aria-label="דוגמה פיקטיבית: ${esc(titleOf(id))}">דוגמה ↗</a></td><td class="flds">${[...bag[id]].map((f) => `<span class="fld"><bdi>${esc(f)}</bdi>${fieldLabel(label, f) ? `<small>${esc(fieldLabel(label, f))}</small>` : ""}</span>`).join("") || '<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>`;
     };
     $main.innerHTML = `
       <p><span class="kind k-layer">ישות מידע</span>${t ? `<span class="chip">שכבה ${esc(t.layer)} · ${esc(ENT.layers[t.layer] || "")}</span>` : ""}</p>
       <h1>${esc(entName(label))} <span class="en">${esc(label)}</span></h1>
-      <p class="lead">ישות במודל האונטולוגי של MRFPS. כאן מופיעים הרכיבים, המנועים, הסוכנים והכלים שקוראים אותה או כותבים אליה.</p>
-      <p><a class="btn-link" href="${ontoHref(label)}" target="_blank" rel="noopener">ההגדרה המלאה של הישות באפליקציית האונטולוגיה ↗</a></p>
+      <p class="lead">ישות במודל האונטולוגי של MRFPS. כאן מופיעים הרכיבים, המנועים, הסוכנים והכלים שקוראים אותה או כותבים אליה. ליד כל פריט יש קישור לדוגמה פיקטיבית של הרצה שלו.</p>
+      <p><a class="btn-link" href="${ontoHref(label)}" target="_blank" rel="noopener">ההגדרה המלאה של הישות באפליקציית האונטולוגיה ↗</a> <a class="btn-link" href="${EXAMPLES_URL}" target="_blank" rel="noopener" title="הרצה בדויה לכל פריט, עם ערכי השדות בכל צומת">דוגמאות פיקטיביות ↗</a></p>
       ${t ? `<details class="panel"><summary>שדות הישות במודל (${Object.keys(t.fields).length})</summary><div class="flds">${Object.entries(t.fields).map(([f, l]) => `<span class="fld"><bdi>${esc(f)}</bdi><small>${esc(l)}</small></span>`).join("")}</div></details>` : ""}
       ${block("קוראים את הישות (קלט)", u.reads)}
       ${block("כותבים את הישות (פלט)", u.writes)}
