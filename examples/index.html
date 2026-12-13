@@ -20,9 +20,9 @@ var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');};
 var RX=new RegExp(list.map(function(x){return esc(x[0]);}).join('|'),'g');
 var ROLE={};list.forEach(function(x){ROLE[x[0]]=x[1];});
 var SKIP='a,button,script,style,textarea,input,select,option,svg,code,pre,summary,h1,h2,h3,h4,h5,h6,label,[contenteditable],.ha-btn,nav,header,title';
-var BLOCK='p,li,td,th,dd,dt,blockquote,figcaption,section,article,div';
-var seen=new WeakMap();
-function btn(r){var a=document.createElement('a');var R=D.roles[r];a.className='ha-btn';a.href=D.ha+R[0];a.target='_blank';a.rel='noopener';
+var BLOCK='p,li,td,th,dd,dt,blockquote,figcaption,section,article,div,footer,aside,main,form,body';
+var done=new WeakSet();
+function btn(r){var a=document.createElement('a');var R=D.roles[r];a.className='ha-btn';a.setAttribute('data-r',r);a.href=D.ha+R[0];a.target='_blank';a.rel='noopener';
  a.title='אדם מבצע: '+R[1]+' – כל הפעולות של בעל התפקיד באתר הפעולות האנושיות';a.textContent='אדם מבצע: '+R[1]+' ↗';
  a.addEventListener('click',function(e){e.stopPropagation();});return a;}
 function ok(t,m,i){var a=t.slice(i+m.length,i+m.length+12),b=t.slice(Math.max(0,i-7),i);
@@ -30,13 +30,13 @@ function ok(t,m,i){var a=t.slice(i+m.length,i+m.length+12),b=t.slice(Math.max(0,
  for(k=0;k<D.nb.length;k++)if(b.slice(-D.nb[k].length)===D.nb[k])return false;return true;}
 function scan(root){
  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
-  if(!n.nodeValue||n.nodeValue.length<4)return NodeFilter.FILTER_REJECT;
+  if(!n.nodeValue||n.nodeValue.length<4||done.has(n))return NodeFilter.FILTER_REJECT;
   var p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;
   RX.lastIndex=0;return RX.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
  var nodes=[],n;while((n=w.nextNode()))nodes.push(n);
  nodes.forEach(function(node){
-  var blk=node.parentElement.closest(BLOCK)||node.parentElement;var s=seen.get(blk);if(!s){s={};seen.set(blk,s);}
-  var t=node.nodeValue,m,hits=[];RX.lastIndex=0;
+  var pe0=node.parentElement,inl=/^(SPAN|B|STRONG|EM|SMALL|I)$/.test(pe0.tagName)&&pe0.textContent.trim().length<=40;var blk=(inl&&pe0.parentElement?pe0.parentElement:pe0).closest(BLOCK)||pe0.parentElement||pe0;var s={};blk.querySelectorAll('.ha-btn').forEach(function(b){s[b.getAttribute('data-r')]=1;});
+  done.add(node);var t=node.nodeValue,m,hits=[];RX.lastIndex=0;
   while((m=RX.exec(t))){var r=ROLE[m[0]];if(!s[r]&&ok(t,m[0],m.index)){s[r]=1;hits.push([m.index+m[0].length,r]);}}
   var pe=node.parentElement;
   if(hits.length&&/^(SPAN|B|STRONG|EM|SMALL|I)$/.test(pe.tagName)&&pe.textContent.trim().length<=40){
