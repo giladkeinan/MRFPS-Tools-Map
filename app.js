@@ -271,6 +271,11 @@
     user: "משתמש", rules: "טבלאות כללים", model: "מודל", audit: "יומן ביקורת", ui: "ממשק", tasks: "מערכת משימות", other: "אחר" };
   const entHref = (label) => "#/entity/" + encodeURIComponent(label);
   const ontoHref = (label) => ONTO + "#/type/" + encodeURIComponent(label);
+  /* "הצג בגרף": גרף הפיילוט האינטראקטיבי. #node=<מזהה> פותח צומת, #type=<תווית> מסמן את כל הצמתים מהסוג.
+     הרשימות כאן הן הצמתים והסוגים שבגרף (מתוך neo4j-graph-enrich/build_enrich.py). */
+  const GRAPH_URL = "https://giladkeinan.github.io/MRFPS-Piliot-Ontology/graph/";
+  const GRAPH_TYPES = new Set(["OrganizationalPurpose", "MissionTemplate", "Mission", "MissionCondition", "MissionConstraint", "PerformanceCriterion", "Finding", "MissionObjective", "CriticalTask"]);
+  const GRAPH_IDS = new Set(["CON-DURATION-14D", "CON-GEO-2KM", "CTR-AUTH-SPLIT", "CTR-PRIVACY-DATA", "FND-LOC01-01", "FND-LOC01-02", "FND-NAT01-01", "FND-NAT01-02", "FND-NAT01-03", "FND-NAT02-01", "FND-NAT02-02", "FND-NAT03-01", "MIS-EVAC-LOC-01", "MIS-EVAC-NAT-01", "MIS-EVAC-NAT-02", "MIS-EVAC-NAT-03", "OBJ-01", "OBJ-02", "OBJ-03", "OBJ-04", "OBJ-05", "OBJ-06", "PCR-EVAC-TIME", "PCR-NAT-CAPACITY", "PUR-001", "TPL-MIS-EVAC-001", "TSK-01", "TSK-02", "TSK-03", "TSK-04", "TSK-05", "TSK-06", "TSK-07", "TSK-08", "TSK-09", "TSK-10", "TSK-11", "TSK-12"]);
   const entName = (label) => (ENT.types[label] ? ENT.types[label].he : label);
   const fieldLabel = (label, f) => (ENT.types[label] && ENT.types[label].fields[f]) || "";
   // קשר ברשומת לוגיקה: {type, dir: "out" | "in", other: [...]}. "out" יוצא מהישות של השורה, "in" נכנס אליה.
@@ -329,7 +334,7 @@
       <p><span class="kind k-layer">ישות מידע</span>${t ? `<span class="chip">שכבה ${esc(t.layer)} · ${esc(ENT.layers[t.layer] || "")}</span>` : ""}</p>
       <h1>${esc(entName(label))} <span class="en">${esc(label)}</span></h1>
       <p class="lead">ישות במודל האונטולוגי של MRFPS. כאן מופיעים הרכיבים, המנועים, הסוכנים והכלים שקוראים אותה או כותבים אליה. ליד כל פריט יש קישור לדוגמה פיקטיבית של הרצה שלו.</p>
-      <p><a class="btn-link" href="${ontoHref(label)}" target="_blank" rel="noopener">ההגדרה המלאה של הישות באפליקציית האונטולוגיה ↗</a> <a class="btn-link" href="${EXAMPLES_URL}" target="_blank" rel="noopener" title="הרצה בדויה לכל פריט, עם ערכי השדות בכל צומת">דוגמאות פיקטיביות ↗</a></p>
+      <p><a class="btn-link" href="${ontoHref(label)}" target="_blank" rel="noopener">ההגדרה המלאה של הישות באפליקציית האונטולוגיה ↗</a> <a class="btn-link" href="${EXAMPLES_URL}" target="_blank" rel="noopener" title="הרצה בדויה לכל פריט, עם ערכי השדות בכל צומת">דוגמאות פיקטיביות ↗</a>${GRAPH_TYPES.has(label) ? ` <a class="btn-link" href="${GRAPH_URL}#type=${encodeURIComponent(label)}" target="_blank" rel="noopener" title="הצמתים מהסוג הזה בגרף הפיילוט">הצג בגרף ↗</a>` : ""}</p>
       ${t ? `<details class="panel"><summary>שדות הישות במודל (${Object.keys(t.fields).length})</summary><div class="flds">${Object.entries(t.fields).map(([f, l]) => `<span class="fld"><bdi>${esc(f)}</bdi><small>${esc(l)}</small></span>`).join("")}</div></details>` : ""}
       ${block("קוראים את הישות (קלט)", u.reads)}
       ${block("כותבים את הישות (פלט)", u.writes)}
